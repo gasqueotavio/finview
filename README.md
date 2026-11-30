@@ -59,6 +59,7 @@ Pré-requisitos: Node.js 22+ e um projeto no Supabase.
    | `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, usada só no servidor: envio diário, devolução de leituras com IA que falharam e limpeza dos arquivos de comprovantes excluídos (nunca com `NEXT_PUBLIC_`) |
    | `GEMINI_API_KEY` | Chave do Google AI Studio para ler boletos com IA ([criar](https://aistudio.google.com/apikey)). Só no servidor; sem ela o botão não aparece |
    | `GEMINI_MODEL` | Modelo "flash" gratuito usado na leitura (padrão: `gemini-3.6-flash`) |
+   | `FINVIEW_EMAILS_DONO` | E-mail(s), separados por vírgula, de quem vê "Saúde do FinView" em Minha conta (crons e erros do servidor) e recebe o aviso de falha no celular |
 
 3. Aplique as migrations no banco e gere os tipos:
 

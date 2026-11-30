@@ -198,8 +198,10 @@ export default function PrivacidadePage() {
       <p>
         Seus dados ficam guardados enquanto sua conta existir. Quando você exclui a conta, seus dados são apagados do banco de
         dados na hora, e os arquivos anexados são apagados do armazenamento logo em seguida (no máximo em um dia). O mesmo
-        vale para um arquivo que você remover ou para os anexos de um gasto que você excluir. Registros técnicos mantidos pelos provedores (como logs de acesso) seguem os prazos de cada um e são
-        eliminados ao fim deles.
+        vale para um arquivo que você remover ou para os anexos de um gasto que você excluir. Quando uma tela ou ação falha,
+        o FinView registra a página, o horário e uma mensagem técnica do erro (sem o conteúdo dos seus dados) para poder
+        corrigir o problema; esses registros são apagados depois de 30 dias. Registros técnicos mantidos pelos provedores
+        (como logs de acesso) seguem os prazos de cada um e são eliminados ao fim deles.
       </p>
 
       <h2>9. Seus direitos</h2>

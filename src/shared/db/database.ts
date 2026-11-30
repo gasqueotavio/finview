@@ -397,6 +397,63 @@ export type Database = {
           },
         ]
       }
+      monitor_erros: {
+        Row: {
+          ambiente: string
+          digest: string | null
+          id: number
+          mensagem: string
+          origem: string
+          quando: string
+          rota: string | null
+        }
+        Insert: {
+          ambiente?: string
+          digest?: string | null
+          id?: never
+          mensagem: string
+          origem: string
+          quando?: string
+          rota?: string | null
+        }
+        Update: {
+          ambiente?: string
+          digest?: string | null
+          id?: never
+          mensagem?: string
+          origem?: string
+          quando?: string
+          rota?: string | null
+        }
+        Relationships: []
+      }
+      monitor_execucoes: {
+        Row: {
+          detalhe: string | null
+          fim: string | null
+          id: number
+          inicio: string
+          ok: boolean | null
+          tarefa: string
+        }
+        Insert: {
+          detalhe?: string | null
+          fim?: string | null
+          id?: never
+          inicio?: string
+          ok?: boolean | null
+          tarefa: string
+        }
+        Update: {
+          detalhe?: string | null
+          fim?: string | null
+          id?: never
+          inicio?: string
+          ok?: boolean | null
+          tarefa?: string
+        }
+        Relationships: []
+      }
       notificacao_preferencias: {
         Row: {
           atrasadas: boolean
@@ -824,6 +881,18 @@ export type Database = {
       meses_da_frequencia: {
         Args: { f: Database["public"]["Enums"]["frequencia"] }
         Returns: number
+      }
+      monitor_tarefas_agendadas: {
+        Args: never
+        Returns: {
+          agenda: string
+          ativa: boolean
+          falhas_7_dias: number
+          tarefa: string
+          ultima_execucao: string
+          ultima_mensagem: string
+          ultimo_status: string
+        }[]
       }
       notificacoes_do_dia: {
         Args: { p_hoje: string }

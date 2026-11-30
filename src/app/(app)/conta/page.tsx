@@ -9,6 +9,7 @@ import { getUsuario } from "@/shared/sessao";
 import { obterLembretes } from "@/modules/notificacoes/server";
 import { Agenda } from "@/modules/notificacoes/ui/agenda";
 import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
+import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
 export const metadata = { title: "Minha conta · FinView" };
@@ -93,6 +94,11 @@ export default function ContaPage() {
         >
           <ExcluirConta />
         </GrupoFormulario>
+
+        {/* Só aparece para o dono (FINVIEW_EMAILS_DONO); para os demais, não renderiza nada. */}
+        <Suspense fallback={null}>
+          <SaudeDoSistema />
+        </Suspense>
       </div>
     </div>
   );

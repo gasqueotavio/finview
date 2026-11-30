@@ -5,11 +5,18 @@ import { hojeEmBrasilia } from "@/shared/formato";
 import { montarMensagem, type ContaAvisada, type TipoAviso } from "@/modules/notificacoes";
 import { enviarPush } from "@/modules/notificacoes/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
+import { avisarDonoSeHouverProblema, limparRegistrosAntigos, registrarExecucao } from "@/modules/monitoramento/server";
 import { createAdminClient } from "@/shared/db/admin";
+import { erroDoBanco } from "@/shared/db/erro";
 
-// Envio diário dos lembretes de vencimento. Chamado pelo cron da Vercel (vercel.json),
-// que manda "Authorization: Bearer <CRON_SECRET>". Pode rodar mais de uma vez no dia:
+// Tarefas diárias, chamadas pelo cron da Vercel (vercel.json), que manda
+// "Authorization: Bearer <CRON_SECRET>". Pode rodar mais de uma vez no dia:
 // notificacoes_enviadas garante que a mesma conta não é avisada duas vezes.
+//   1. Lembretes de vencimento (registrado em monitor_execucoes como "finview-lembretes").
+//   2. Limpezas: avisos antigos, arquivos de comprovantes excluídos, registros do monitoramento.
+//   3. Se alguma tarefa falhou ou parou de rodar, ou se houve erros no servidor, avisa o dono.
+
+const TAREFA = "finview-lembretes";
 
 function autorizado(request: NextRequest) {
   const segredo = process.env.CRON_SECRET;
@@ -24,10 +31,33 @@ export async function GET(request: NextRequest) {
   if (!autorizado(request)) return new Response("Não autorizado", { status: 401 });
 
   const hoje = hojeEmBrasilia();
+  let lembretes: Awaited<ReturnType<typeof enviarLembretes>> | { erro: string };
+  try {
+    lembretes = await registrarExecucao(TAREFA, async () => {
+      const r = await enviarLembretes(hoje);
+      return { resultado: r, resumo: `${r.pessoas} pessoas, ${r.enviadas} enviados, ${r.expiradas} expirados, ${r.falhas} falhas` };
+    });
+  } catch (erro) {
+    console.error("Lembretes do dia falharam", erro);
+    lembretes = { erro: "Falha ao enviar os lembretes" };
+  }
+
+  const { apagados } = await apagarArquivosPendentes();
+  await limparRegistrosAntigos();
+  // Esta execução já terminou e foi registrada: entra na conta normalmente.
+  const saude = await avisarDonoSeHouverProblema();
+
+  return Response.json(
+    { dia: hoje, lembretes, arquivosApagados: apagados, problemas: saude.problemas.length, donoAvisado: saude.avisados },
+    { status: "erro" in lembretes ? 500 : 200 },
+  );
+}
+
+async function enviarLembretes(hoje: string) {
   const supabase = createAdminClient();
 
   const { data: pendentes, error } = await supabase.rpc("notificacoes_do_dia", { p_hoje: hoje });
-  if (error) return Response.json({ erro: "Falha ao buscar contas" }, { status: 500 });
+  if (error) throw erroDoBanco(error);
 
   // Agrupa por pessoa: uma notificação por dia com todas as contas.
   const porUsuario = new Map<string, typeof pendentes>();
@@ -87,8 +117,5 @@ export async function GET(request: NextRequest) {
   limite.setUTCDate(limite.getUTCDate() - 30);
   await supabase.from("notificacoes_enviadas").delete().lt("dia", limite.toISOString().slice(0, 10));
 
-  // Arquivos de comprovantes excluídos que a limpeza logo depois da ação não conseguiu apagar.
-  const { apagados } = await apagarArquivosPendentes();
-
-  return Response.json({ dia: hoje, pessoas: porUsuario.size, enviadas, expiradas, falhas, arquivosApagados: apagados });
+  return { pessoas: porUsuario.size, enviadas, expiradas, falhas };
 }
