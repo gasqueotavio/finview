@@ -5,10 +5,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Gerenciar categorias.** Hoje só existem as categorias padrão (`modules/categorias/padrao.ts`); não há tela nem
-      action para criar, renomear, mudar a cor, arquivar ou excluir. O banco já suporta (`categorias.arquivada`, nome
-      cifrado em `nome_enc`). Cuidado: excluir uma categoria vira `categoria_id = null` nos lançamentos e compromissos
-      (`on delete set null`), então arquivar costuma ser melhor que excluir.
 - [ ] **Histórico e busca.** O início navega mês a mês (`?mes=AAAA-MM`), mas falta uma lista de lançamentos com filtros
       (categoria, situação, período, texto) e um comparativo entre meses ("gastei mais com mercado que no mês passado?").
       As descrições são cifradas na aplicação, então a busca por texto precisa acontecer depois de decifrar, no servidor,
@@ -52,6 +48,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Gerenciar categorias** (tela `/categorias`: criar, renomear, mudar a cor, arquivar, reativar e excluir; as
+      padrão só podem ser arquivadas; arquivadas continuam aparecendo nas contas antigas). PR #3.
 - [x] **Renda mensal e saldo do mês** (rendas recorrentes e avulsas, valor variável, "sobram R$ X depois das contas"
       no início). PR #2.
 - [x] **Next.js 16.4.3 → 16.4.6** (vulnerabilidades moderadas; o `next dev` encerrava sozinho). PR #2.
