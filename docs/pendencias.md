@@ -13,15 +13,16 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 - [ ] **Captcha no cadastro e na recuperação de senha.** `[auth.captcha]` está desligado no `supabase/config.toml`
       (o Supabase suporta Turnstile e hCaptcha).
-- [ ] **Rotação da `FINVIEW_ENCRYPTION_KEY`.** O formato do texto cifrado já tem versão (`v1.`), mas a chave não:
-      se ela vazar, não há como trocar sem perder os dados. Falta versionar a chave e um script de recifragem.
-
 ## Pendências que apareceram no caminho
 
-- [ ] **Máscara nos campos de porcentagem.** Taxa de juros e rendimento anual ficaram sem máscara (a de reais não
-      serve para eles). Uma máscara própria de porcentagem é opcional.
+## Descartado
+
+- **Rotação da `FINVIEW_ENCRYPTION_KEY`** (versionar a chave e recifrar os dados). Decisão do dono em 30/11/2026: não
+  fazer. Se a chave vazar, não há como trocá-la sem perder os textos cifrados; guarde-a só no `.env.local` e na Vercel.
+
 ## Concluído
 
+- [x] **Máscara nos campos de porcentagem** (taxa de juros e rendimento anual, com o "%" fixo). PR #13.
 - [x] **Monitoramento de erros** (sem serviço externo: resumo do pg_cron, execuções do cron da Vercel e erros do
       servidor no banco por 30 dias; quadro "Saúde do FinView" e push para `FINVIEW_EMAILS_DONO`; migrations 19 e 20
       aplicadas em produção). PR #12. Falta definir `FINVIEW_EMAILS_DONO` na Vercel.
