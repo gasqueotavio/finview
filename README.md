@@ -7,6 +7,7 @@ Desenvolvido por Otávio Gasque.
 ## Funcionalidades
 
 - **Início:** quanto falta pagar no mês, vencimentos agrupados por dia, pagamento em um toque (com "Desfazer") e gastos por categoria.
+- **Renda:** salário e outras entradas mensais (ou avulsas, como 13º e freela), com valor variável para comissões. O início mostra quanto entra no mês e quanto sobra depois das contas; confirmar um recebimento é um toque.
 - **Compromissos:** contas fixas, assinaturas, parcelamentos, financiamentos e consórcios, geradas automaticamente mês a mês. Dá para editar, quitar antecipadamente, cancelar (mantendo o histórico) ou excluir.
 - **Contas anuais:** IPVA e IPTU com planejamento por ano (cota única ou parcelado) e uma comparação de qual opção compensa.
 - **Ler boleto com IA:** envie a foto ou o PDF de um boleto ou conta e o formulário de novo gasto é preenchido (quem cobra, valor, vencimento, categoria e linha digitável) para você conferir e salvar. Opcional, com aviso de privacidade na primeira vez e limite de 10 leituras por dia.
@@ -96,7 +97,7 @@ Invoke-RestMethod http://localhost:3000/api/cron/notificacoes -Headers @{ Author
 ```
 src/
   app/
-    (app)/          telas logadas: início, compromissos, lançamentos, minha conta
+    (app)/          telas logadas: início, compromissos, lançamentos, renda, minha conta
     (auth)/         login, cadastro, recuperação de senha
     (legal)/        política de privacidade e termos de uso
     agenda/         link .ics da agenda (autenticado pelo token)

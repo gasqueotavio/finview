@@ -30,3 +30,39 @@ export function prazoRelativo(vencimento: string, hoje: string): string {
   if (d <= 7) return `Vence em ${d} dias`;
   return `Vence ${vencimento.slice(8, 10)}/${vencimento.slice(5, 7)}`;
 }
+
+/** Dígitos antes da vírgula: até 999.999.999.999,99, o máximo de numeric(14,2) no banco. */
+export const MAX_DIGITOS_REAIS = 12;
+
+/**
+ * Máscara de valor em reais enquanto a pessoa digita: "3500" → "3.500", "3500,5" → "3.500,5".
+ * Os pontos são sempre de milhar (a máscara os coloca sozinha); a primeira vírgula separa os
+ * centavos (no máximo 2). Devolve null se passar de MAX_DIGITOS_REAIS antes da vírgula.
+ */
+export function mascararValor(texto: string): string | null {
+  const virgula = texto.indexOf(",");
+  const parteInteira = (virgula === -1 ? texto : texto.slice(0, virgula)).replace(/\D/g, "");
+  const centavos = virgula === -1 ? null : texto.slice(virgula + 1).replace(/\D/g, "").slice(0, 2);
+
+  let inteiros = parteInteira.replace(/^0+(?=\d)/, "");
+  if (inteiros.length > MAX_DIGITOS_REAIS) return null;
+  if (centavos !== null && inteiros === "") inteiros = "0";
+
+  const comMilhar = inteiros.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return centavos === null ? comMilhar : `${comMilhar},${centavos}`;
+}
+
+/** Ao sair do campo, completa os centavos: "3.500" → "3.500,00", "3.500,5" → "3.500,50". */
+export function completarCentavos(mascarado: string): string {
+  if (mascarado === "") return "";
+  const [inteiros, centavos = ""] = mascarado.split(",");
+  return `${inteiros || "0"},${centavos.padEnd(2, "0")}`;
+}
+
+/** Texto colado de outro lugar: "R$ 3.500,50", "3500.50" (ponto decimal, como em planilhas e no Pix). */
+export function normalizarValorColado(texto: string): string {
+  const limpo = texto.replace(/[^\d.,]/g, "");
+  // Sem vírgula e com um único ponto seguido de 1 ou 2 dígitos no fim: o ponto é decimal.
+  if (!limpo.includes(",") && /^\d+\.\d{1,2}$/.test(limpo)) return limpo.replace(".", ",");
+  return limpo;
+}

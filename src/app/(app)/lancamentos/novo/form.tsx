@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AreaTexto, Campo, CampoValor, GrupoFormulario, Interruptor, RodapeFormulario, SeloIA, Selecao, estiloInput } from "@/components/app/campos";
+import { AreaTexto, Campo, GrupoFormulario, Interruptor, RodapeFormulario, SeloIA, Selecao, estiloInput } from "@/components/app/campos";
+import { CampoValor } from "@/components/app/campo-valor";
 import { CampoData } from "@/components/app/campo-data";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

@@ -33,7 +33,9 @@ export default function PrivacidadePage() {
         </li>
         <li>
           <strong>Dados financeiros que você cadastra:</strong> descrições e observações de gastos e compromissos, nomes de
-          categorias, valores, datas de vencimento e de pagamento, número de parcelas e situação de cada conta.
+          categorias, valores, datas de vencimento e de pagamento, número de parcelas e situação de cada conta. Se você
+          cadastrar sua renda, também a descrição de cada entrada (por exemplo, &quot;Salário&quot;), o valor, o dia previsto e
+          quando foi recebida.
         </li>
         <li>
           <strong>Notificações (opcional):</strong> se você ativar os lembretes, guardamos o endereço de entrega que o seu

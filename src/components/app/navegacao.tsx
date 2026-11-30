@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowRight, CalendarClock, House, Plus, Receipt, Repeat, UserRound, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarClock, House, Plus, Receipt, Repeat, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import { Painel } from "@/components/app/painel";
 import { cn } from "@/lib/utils";
 
 const ITENS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
   { href: "/dashboard", rotulo: "Início", Icone: House },
   { href: "/compromissos", rotulo: "Compromissos", Icone: CalendarClock },
+  { href: "/renda", rotulo: "Renda", Icone: Wallet },
   { href: "/conta", rotulo: "Minha conta", Icone: UserRound },
 ];
 
 function ativo(pathname: string, href: string) {
-  return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`) && !pathname.endsWith("/novo"));
+  return pathname === href || (href !== "/dashboard" && pathname.startsWith(`${href}/`) && !/\/nov[oa]$/.test(pathname));
 }
 
 export function NavegacaoLateral() {
@@ -138,6 +139,12 @@ function PainelAdicionar({ aberto, aoMudar }: { aberto: boolean; aoMudar: (v: bo
       Icone: Repeat,
       titulo: "Conta recorrente ou parcelada",
       descricao: "Aluguel, plano de saúde, financiamento, IPVA…",
+    },
+    {
+      href: "/renda/nova",
+      Icone: Wallet,
+      titulo: "Renda",
+      descricao: "Salário, freela, 13º… o que entra no mês",
     },
   ];
 

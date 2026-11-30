@@ -1,5 +1,7 @@
 // Cálculos financeiros puros (rodam no servidor e no navegador).
 
+import type { Recebimento } from "@/lib/dados/rendas";
+
 export type Pagamento = { data: string; valor: number };
 
 const MS_DIA = 86_400_000;
@@ -101,4 +103,33 @@ export function parcelasParaQuitar(saldo: number, parcela: number, taxaPercentua
   if (saldo * i >= parcela) return null;
   // Tolerância: centavos de arredondamento no saldo não devem criar uma parcela extra.
   return Math.ceil(-Math.log(1 - (saldo * i) / parcela) / Math.log(1 + i) - 1e-3);
+}
+
+export type ResumoRenda = {
+  /** O que entra no mês: o recebido conta pelo valor real, o resto pelo previsto. */
+  previsto: number;
+  recebido: number;
+  aReceber: number;
+  temEstimativa: boolean;
+};
+
+/** Soma o que entra no mês. Em centavos, para não acumular erro de ponto flutuante. */
+export function resumirRenda(recebimentos: Recebimento[]): ResumoRenda {
+  const emCentavos = (n: number) => Math.round(n * 100);
+  let previsto = 0;
+  let recebido = 0;
+  for (const r of recebimentos) {
+    if (r.valorRecebido !== null) {
+      previsto += emCentavos(r.valorRecebido);
+      recebido += emCentavos(r.valorRecebido);
+    } else {
+      previsto += emCentavos(r.valor);
+    }
+  }
+  return {
+    previsto: previsto / 100,
+    recebido: recebido / 100,
+    aReceber: (previsto - recebido) / 100,
+    temEstimativa: recebimentos.some((r) => r.valorEstimado && r.valorRecebido === null),
+  };
 }

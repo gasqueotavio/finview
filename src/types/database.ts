@@ -365,6 +365,98 @@ export type Database = {
         }
         Relationships: []
       }
+      recebimentos: {
+        Row: {
+          atualizado_em: string
+          competencia: string
+          criado_em: string
+          data_prevista: string
+          data_recebimento: string | null
+          descricao_enc: string
+          id: string
+          renda_id: string | null
+          user_id: string
+          valor: number
+          valor_estimado: boolean
+          valor_recebido: number | null
+        }
+        Insert: {
+          atualizado_em?: string
+          competencia: string
+          criado_em?: string
+          data_prevista: string
+          data_recebimento?: string | null
+          descricao_enc: string
+          id?: string
+          renda_id?: string | null
+          user_id?: string
+          valor: number
+          valor_estimado?: boolean
+          valor_recebido?: number | null
+        }
+        Update: {
+          atualizado_em?: string
+          competencia?: string
+          criado_em?: string
+          data_prevista?: string
+          data_recebimento?: string | null
+          descricao_enc?: string
+          id?: string
+          renda_id?: string | null
+          user_id?: string
+          valor?: number
+          valor_estimado?: boolean
+          valor_recebido?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "recebimentos_renda_id_user_id_fkey"
+            columns: ["renda_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "rendas"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      rendas: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          descricao_enc: string
+          dia_recebimento: number
+          encerrada_em: string | null
+          id: string
+          inicio: string
+          user_id: string
+          valor: number
+          valor_variavel: boolean
+        }
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          descricao_enc: string
+          dia_recebimento: number
+          encerrada_em?: string | null
+          id?: string
+          inicio: string
+          user_id?: string
+          valor: number
+          valor_variavel?: boolean
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          descricao_enc?: string
+          dia_recebimento?: number
+          encerrada_em?: string | null
+          id?: string
+          inicio?: string
+          user_id?: string
+          valor?: number
+          valor_variavel?: boolean
+        }
+        Relationships: []
+      }
     }
     Views: {
       vw_compromissos_resumo: {
@@ -517,6 +609,7 @@ export type Database = {
         Returns: undefined
       }
       devolver_leitura_ia: { Args: { p_user_id: string }; Returns: undefined }
+      dia_no_mes: { Args: { p_dia: number; p_mes: string }; Returns: string }
       editar_compromisso: {
         Args: {
           p_categoria_id?: string
@@ -526,6 +619,20 @@ export type Database = {
           p_valor_parcela: number
           p_valor_variavel: boolean
         }
+        Returns: undefined
+      }
+      editar_renda: {
+        Args: {
+          p_descricao_enc: string
+          p_dia: number
+          p_renda_id: string
+          p_valor: number
+          p_valor_variavel: boolean
+        }
+        Returns: undefined
+      }
+      encerrar_renda: {
+        Args: { p_data?: string; p_renda_id: string }
         Returns: undefined
       }
       excluir_minha_conta: { Args: never; Returns: undefined }
@@ -547,6 +654,11 @@ export type Database = {
         Returns: number
       }
       gerar_lancamentos_recorrentes: { Args: never; Returns: number }
+      gerar_recebimentos: {
+        Args: { p_horizonte?: string; p_renda_id: string }
+        Returns: number
+      }
+      gerar_recebimentos_recorrentes: { Args: never; Returns: number }
       inserir_parcelas_do_ano: {
         Args: {
           p_ano: number

@@ -60,57 +60,6 @@ export function AreaTexto({ className, ...props }: React.ComponentProps<"textare
   return <textarea className={cn(baseControle, "h-auto py-2", className)} {...props} />;
 }
 
-/** Valor em destaque no topo do formulário, alinhado à esquerda como num extrato. */
-export function CampoValor({
-  id,
-  name,
-  rotulo,
-  defaultValue,
-  erro,
-  autoFocus,
-  destaque,
-}: {
-  id: string;
-  name: string;
-  rotulo: string;
-  defaultValue?: string;
-  erro?: string;
-  autoFocus?: boolean;
-  /** Valor sugerido pela IA (ver Campo). */
-  destaque?: boolean;
-}) {
-  return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="flex items-center text-[13px] font-medium">
-        {rotulo}
-        {destaque && <SeloIA />}
-      </label>
-      <div
-        className={cn(
-          "flex items-baseline gap-2 border-b border-input pb-2 transition-colors focus-within:border-foreground",
-          destaque && "border-b-2 border-alerta/70",
-          erro && "border-critico focus-within:border-critico",
-        )}
-      >
-        <span className="text-xl text-muted-foreground">R$</span>
-        <input
-          id={id}
-          name={name}
-          required
-          inputMode="decimal"
-          autoComplete="off"
-          placeholder="0,00"
-          defaultValue={defaultValue}
-          autoFocus={autoFocus}
-          aria-invalid={Boolean(erro)}
-          className="w-full min-w-0 bg-transparent text-[40px] leading-none font-medium tracking-[-0.035em] tabular-nums outline-none placeholder:text-muted-foreground/35 aria-invalid:text-critico"
-        />
-      </div>
-      {erro && <p className="text-xs text-critico">{erro}</p>}
-    </div>
-  );
-}
-
 /** Checkbox com visual de interruptor; continua um input nativo (envia "on" no formulário). */
 export function Interruptor({
   name,
