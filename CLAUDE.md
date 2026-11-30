@@ -25,11 +25,11 @@ atualize o arquivo (marque `[x]`, anote o PR e mova para "Concluído").
 ## Cuidados
 
 - **Antes de dizer que terminou:** `npx tsc --noEmit`, `npm run lint` e `npm test`.
-- **`npm run db:types` esvazia `src/shared/db/database.ts` se falhar** (ex.: 403 do Supabase CLI). Confira o arquivo
-  depois de rodar; para recuperar, `git checkout -- src/shared/db/database.ts`.
+- **Tipos do banco:** `npm run db:types` (`scripts/db-types.mjs`) gera `src/shared/db/database.ts` a partir do banco
+  de produção e só substitui o arquivo se o Supabase CLI devolver os tipos; se falhar, o arquivo fica como estava.
 - **Migrations:** `npx supabase db push --linked` aplica no banco de produção (é o mesmo banco do `next dev`). O
-  usuário autorizou aplicar por padrão: assim que uma migration nova passar em `npm test`, aplique, regenere os tipos
-  (num arquivo temporário; ver o item acima) e diga no resumo o que foi aplicado. Antes, confira com
+  usuário autorizou aplicar por padrão: assim que uma migration nova passar em `npm test`, aplique, rode
+  `npm run db:types` e diga no resumo o que foi aplicado. Antes, confira com
   `npx supabase migration list --linked` o que está pendente, e não aplique nada que apague dados sem perguntar.
 - **Erro estranho no navegador depois de mover arquivos** (componente `undefined`, `Module not found` de um caminho
   que não existe mais): é o cache do `next dev`. Pare o servidor, apague `.next` e suba de novo.
