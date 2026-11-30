@@ -11,8 +11,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Engenharia
 
-- [ ] **Monitoramento de erros.** Não há Sentry nem nada parecido. Se os crons (`pg_cron` das recorrências e da renda,
-      lembretes na Vercel) falharem, ninguém fica sabendo. No mínimo, registrar a última execução e avisar quando falhar.
 - [ ] **Captcha no cadastro e na recuperação de senha.** `[auth.captcha]` está desligado no `supabase/config.toml`
       (o Supabase suporta Turnstile e hCaptcha).
 - [ ] **Rotação da `FINVIEW_ENCRYPTION_KEY`.** O formato do texto cifrado já tem versão (`v1.`), mas a chave não:
@@ -24,6 +22,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
       serve para eles). Uma máscara própria de porcentagem é opcional.
 ## Concluído
 
+- [x] **Monitoramento de erros** (sem serviço externo: resumo do pg_cron, execuções do cron da Vercel e erros do
+      servidor no banco por 30 dias; quadro "Saúde do FinView" e push para `FINVIEW_EMAILS_DONO`; migrations 19 e 20
+      aplicadas em produção). PR #12. Falta definir `FINVIEW_EMAILS_DONO` na Vercel.
 - [x] **Manutenção** (`db:types` só substitui os tipos se o CLI devolver; `npm audit fix` zerou as 12 vulnerabilidades
       moderadas; worktree `../finview-next` e branch `chore/next-16.4.6` removidas). PR #11.
 - [x] **Testes do núcleo financeiro** (27 testes das funções de compromissos no PGlite e cálculos puros; 157 no
