@@ -75,3 +75,16 @@ export function somarMeses(iso: string, meses: number): string {
   alvo.setUTCDate(Math.min(dia, ultimoDia));
   return alvo.toISOString().slice(0, 10);
 }
+
+/**
+ * Máscara de porcentagem enquanto digita: só números e uma vírgula ("1.49" vira "1,49"),
+ * até 3 dígitos inteiros e 4 decimais (taxa ao mês como 0,8735; rendimento como 10,5).
+ * Diferente da de reais: sem milhar e sem completar casas.
+ */
+export function mascararPorcentagem(texto: string): string {
+  const limpo = texto.replace(/\./g, ",").replace(/[^\d,]/g, "");
+  const [inteiro, ...resto] = limpo.split(",");
+  const parteInteira = inteiro.replace(/^0+(?=\d)/, "").slice(0, 3);
+  if (resto.length === 0) return parteInteira;
+  return `${parteInteira || "0"},${resto.join("").slice(0, 4)}`;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { InputPorcentagem } from "@/shared/componentes/campo-porcentagem";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
@@ -112,10 +113,9 @@ export function FormEditarCompromisso({ compromisso: c, categorias }: { compromi
                           : "Sem juros: cada parcela abate o valor inteiro. Informe a taxa do contrato (ex.: 1,99)."
                   }
                 >
-                  <Input
+                  <InputPorcentagem
                     id="taxaJuros"
                     name="taxaJuros"
-                    inputMode="decimal"
                     placeholder="Ex.: 1,49"
                     required={exigeTaxa}
                     defaultValue={v?.taxaJuros ?? taxaAtual}

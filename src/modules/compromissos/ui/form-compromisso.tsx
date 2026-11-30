@@ -1,5 +1,6 @@
 "use client";
 
+import { InputPorcentagem } from "@/shared/componentes/campo-porcentagem";
 import { useActionState, useState } from "react";
 import { Info } from "lucide-react";
 import { AreaTexto, Campo, GrupoFormulario, Interruptor, RodapeFormulario, Selecao, estiloInput } from "@/shared/componentes/campos";
@@ -240,10 +241,9 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
                       : "Parcelado com juros? Informe a taxa do contrato (ex.: 1,99). Sem juros, deixe em branco."
                   }
                 >
-                  <Input
+                  <InputPorcentagem
                     id="taxaJuros"
                     name="taxaJuros"
-                    inputMode="decimal"
                     placeholder="Ex.: 1,49"
                     required={exigeTaxa}
                     defaultValue={v?.taxaJuros ?? ""}

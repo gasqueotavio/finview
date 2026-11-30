@@ -1,11 +1,11 @@
 "use client";
 
+import { InputPorcentagem } from "@/shared/componentes/campo-porcentagem";
 import { useActionState, useState } from "react";
 import { CircleCheck, Scale } from "lucide-react";
 import { CampoData } from "@/shared/componentes/campo-data";
 import { Campo, Selecao, estiloInput } from "@/shared/componentes/campos";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 import { InputValor, valorMascarado } from "@/shared/componentes/campo-valor";
 import { compararCotaUnica, dividirEmParcelas } from "../financeiro";
 import { formatarMoeda } from "@/shared/formato";
@@ -124,14 +124,13 @@ export function FormPlanoAno({ compromissoId, ano, total, parcelas, primeiroVenc
         </div>
         <label className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
           Seu dinheiro guardado rende
-          <Input
-            inputMode="decimal"
+          <InputPorcentagem
             value={rendimento}
-            onChange={(e) => setRendimento(e.target.value)}
-            className="dinheiro h-8 w-16 rounded-md text-center"
+            onValueChange={setRendimento}
+            className="dinheiro h-8 w-20 rounded-md text-center"
             aria-label="Rendimento anual em porcentagem"
           />
-          % ao ano, já sem IR
+          ao ano, já sem IR
         </label>
         {comparacao && (
           <p aria-live="polite" className="flex gap-2 border-t pt-3 text-sm">

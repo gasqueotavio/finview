@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { completarCentavos, mascararValor, normalizarValorColado } from "@/shared/formato";
+import { completarCentavos, mascararPorcentagem, mascararValor, normalizarValorColado } from "@/shared/formato";
 import { paraNumero } from "@/shared/valores";
 
 describe("máscara de valor enquanto digita", () => {
@@ -62,5 +62,27 @@ describe("o servidor entende o que a máscara produz", () => {
     ["999.999.999.999,99", 999999999999.99],
   ])("%s → %d", (texto, numero) => {
     expect(paraNumero(texto)).toBe(numero);
+  });
+});
+
+describe("mascararPorcentagem", () => {
+  it("aceita vírgula ou ponto e limita as casas", () => {
+    expect(mascararPorcentagem("1,49")).toBe("1,49");
+    expect(mascararPorcentagem("1.49")).toBe("1,49");
+    expect(mascararPorcentagem("0,87351")).toBe("0,8735");
+    expect(mascararPorcentagem("12345")).toBe("123");
+  });
+
+  it("tira letras, %, espaços e vírgulas a mais", () => {
+    expect(mascararPorcentagem("1,99% a.m.")).toBe("1,99");
+    expect(mascararPorcentagem("10,5,3")).toBe("10,53");
+    expect(mascararPorcentagem("abc")).toBe("");
+  });
+
+  it("vírgula sozinha vira 0, e zeros à esquerda saem", () => {
+    expect(mascararPorcentagem(",5")).toBe("0,5");
+    expect(mascararPorcentagem("007")).toBe("7");
+    expect(mascararPorcentagem("0")).toBe("0");
+    expect(mascararPorcentagem("0,")).toBe("0,");
   });
 });
