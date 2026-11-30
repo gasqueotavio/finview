@@ -32,6 +32,21 @@ export type Database = {
         }
         Relationships: []
       }
+      arquivos_para_apagar: {
+        Row: {
+          caminho: string
+          criado_em: string
+        }
+        Insert: {
+          caminho: string
+          criado_em?: string
+        }
+        Update: {
+          caminho?: string
+          criado_em?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           arquivada: boolean
@@ -154,6 +169,54 @@ export type Database = {
           },
         ]
       }
+      comprovantes: {
+        Row: {
+          caminho: string
+          criado_em: string
+          id: string
+          lancamento_id: string
+          nome_enc: string
+          tamanho: number
+          tipo: string
+          user_id: string
+        }
+        Insert: {
+          caminho: string
+          criado_em?: string
+          id?: string
+          lancamento_id: string
+          nome_enc: string
+          tamanho: number
+          tipo: string
+          user_id?: string
+        }
+        Update: {
+          caminho?: string
+          criado_em?: string
+          id?: string
+          lancamento_id?: string
+          nome_enc?: string
+          tamanho?: number
+          tipo?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comprovantes_lancamento_id_user_id_fkey"
+            columns: ["lancamento_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "comprovantes_lancamento_id_user_id_fkey"
+            columns: ["lancamento_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "vw_lancamentos"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       ia_consentimentos: {
         Row: {
           aceito_em: string
@@ -192,6 +255,7 @@ export type Database = {
           ano_referencia: number | null
           atualizado_em: string
           categoria_id: string | null
+          codigo_pagamento_enc: string | null
           compromisso_id: string | null
           criado_em: string
           data_pagamento: string | null
@@ -211,6 +275,7 @@ export type Database = {
           ano_referencia?: number | null
           atualizado_em?: string
           categoria_id?: string | null
+          codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string
           data_pagamento?: string | null
@@ -230,6 +295,7 @@ export type Database = {
           ano_referencia?: number | null
           atualizado_em?: string
           categoria_id?: string | null
+          codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string
           data_pagamento?: string | null
@@ -506,6 +572,7 @@ export type Database = {
           ano_referencia: number | null
           atualizado_em: string | null
           categoria_id: string | null
+          codigo_pagamento_enc: string | null
           compromisso_id: string | null
           criado_em: string | null
           data_pagamento: string | null
@@ -526,6 +593,7 @@ export type Database = {
           ano_referencia?: number | null
           atualizado_em?: string | null
           categoria_id?: string | null
+          codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string | null
           data_pagamento?: string | null
@@ -546,6 +614,7 @@ export type Database = {
           ano_referencia?: number | null
           atualizado_em?: string | null
           categoria_id?: string | null
+          codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string | null
           data_pagamento?: string | null

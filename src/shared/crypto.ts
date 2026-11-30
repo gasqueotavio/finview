@@ -44,6 +44,31 @@ export function decifrar(cifrado: string, userId: string): string {
   return Buffer.concat([decipher.update(Buffer.from(dados, "base64url")), decipher.final()]).toString("utf8");
 }
 
+// Arquivos (comprovantes): mesmo AES-256-GCM e mesma chave do usuário, em binário.
+// Formato: [versão: 1 byte = 1][iv: 12 bytes][tag: 16 bytes][dados].
+const VERSAO_BINARIA = 1;
+const TAG_BYTES = 16;
+const CABECALHO_BYTES = 1 + IV_BYTES + TAG_BYTES;
+
+export function cifrarBytes(bytes: Uint8Array, userId: string): Buffer {
+  const iv = randomBytes(IV_BYTES);
+  const cipher = createCipheriv("aes-256-gcm", chaveDoUsuario(userId), iv);
+  const dados = Buffer.concat([cipher.update(bytes), cipher.final()]);
+  return Buffer.concat([Buffer.from([VERSAO_BINARIA]), iv, cipher.getAuthTag(), dados]);
+}
+
+export function decifrarBytes(cifrado: Uint8Array, userId: string): Buffer {
+  const buffer = Buffer.from(cifrado);
+  if (buffer.length < CABECALHO_BYTES || buffer[0] !== VERSAO_BINARIA) {
+    throw new Error("Arquivo cifrado em formato inválido");
+  }
+  const iv = buffer.subarray(1, 1 + IV_BYTES);
+  const tag = buffer.subarray(1 + IV_BYTES, CABECALHO_BYTES);
+  const decipher = createDecipheriv("aes-256-gcm", chaveDoUsuario(userId), iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(buffer.subarray(CABECALHO_BYTES)), decipher.final()]);
+}
+
 export function cifrarOpcional(texto: string | null | undefined, userId: string): string | null {
   return texto ? cifrar(texto, userId) : null;
 }

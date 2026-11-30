@@ -7,7 +7,7 @@ const CONTATO = "otavioscamattig@gmail.com";
 
 export default function PrivacidadePage() {
   return (
-    <Documento titulo="Política de Privacidade" vigencia="3 de novembro de 2026">
+    <Documento titulo="Política de Privacidade" vigencia="30 de novembro de 2026">
       <p>
         Esta política explica quais dados pessoais o FinView trata, para quê, com quem compartilha e como você exerce seus
         direitos. Ela foi elaborada em conformidade com a <strong>Lei Geral de Proteção de Dados Pessoais</strong> (LGPD, Lei nº
@@ -36,6 +36,11 @@ export default function PrivacidadePage() {
           categorias, valores, datas de vencimento e de pagamento, número de parcelas e situação de cada conta. Se você
           cadastrar sua renda, também a descrição de cada entrada (por exemplo, &quot;Salário&quot;), o valor, o dia previsto e
           quando foi recebida.
+        </li>
+        <li>
+          <strong>Boletos e comprovantes (opcional):</strong> a linha digitável do boleto ou o código Pix copia e cola que você
+          informar, e os arquivos (PDF ou foto) que você anexar a um gasto, com o nome, o tipo e o tamanho de cada um. Esses
+          documentos podem conter dados como nome do pagador, endereço e dados do banco.
         </li>
         <li>
           <strong>Notificações (opcional):</strong> se você ativar os lembretes, guardamos o endereço de entrega que o seu
@@ -85,9 +90,10 @@ export default function PrivacidadePage() {
       <h2>4. Como protegemos seus dados</h2>
       <ul>
         <li>
-          <strong>Criptografia dos textos:</strong> descrições, observações e nomes de categorias são cifrados com AES-256-GCM,
-          com uma chave própria para cada usuário, antes de chegar ao banco de dados. Quem acessasse o banco veria só texto
-          embaralhado.
+          <strong>Criptografia dos textos e arquivos:</strong> descrições, observações, nomes de categorias, códigos de pagamento
+          e os arquivos anexados (com seus nomes) são cifrados com AES-256-GCM, com uma chave própria para cada usuário, antes
+          de chegar ao banco de dados ou ao armazenamento de arquivos. Quem acessasse o banco ou o armazenamento veria só
+          dados embaralhados.
         </li>
         <li>
           <strong>Valores e datas</strong> ficam sem essa camada extra de cifra, porque são necessários para calcular os totais
@@ -111,7 +117,8 @@ export default function PrivacidadePage() {
       <p>Usamos fornecedores (operadores) que tratam dados apenas para fazer o FinView funcionar:</p>
       <ul>
         <li>
-          <strong>Supabase</strong>: banco de dados e autenticação. Os dados ficam em servidores nos Estados Unidos (Oregon).
+          <strong>Supabase</strong>: banco de dados, armazenamento dos arquivos anexados (cifrados) e autenticação. Os dados
+          ficam em servidores nos Estados Unidos (Oregon).
         </li>
         <li>
           <strong>Vercel</strong>: hospedagem do site, com servidores nos Estados Unidos.
@@ -158,9 +165,11 @@ export default function PrivacidadePage() {
           pagador, endereço, valor e código de barras). Não enviamos seu e-mail, seus outros dados nem seu histórico.
         </li>
         <li>
-          <strong>O que fica no FinView:</strong> o arquivo não é guardado. Ele passa pela memória do servidor só durante a
-          leitura e não vai para banco de dados, disco ou registros (logs). Ficam apenas os dados que você confirmar ao salvar o
-          gasto, com a descrição e a observação cifradas, e um contador de quantas leituras você fez em cada dia (limite de 10).
+          <strong>O que fica no FinView:</strong> para a leitura, o arquivo passa pela memória do servidor e não vai para banco
+          de dados, disco ou registros (logs). Depois, o arquivo lido já aparece anexado ao gasto, e só fica guardado (cifrado,
+          ver seção 4) se você salvar o gasto com ele anexado; dá para tirar o anexo antes de salvar ou removê-lo depois.
+          Ficam também os dados que você confirmar ao salvar, cifrados, e um contador de quantas leituras você fez em cada dia
+          (limite de 10).
         </li>
         <li>
           <strong>Uso pelo Google:</strong> o FinView usa o plano gratuito do Gemini. Nesse plano, o Google pode usar o conteúdo
@@ -187,7 +196,8 @@ export default function PrivacidadePage() {
       <h2>8. Por quanto tempo guardamos</h2>
       <p>
         Seus dados ficam guardados enquanto sua conta existir. Quando você exclui a conta, seus dados são apagados do banco de
-        dados na hora. Registros técnicos mantidos pelos provedores (como logs de acesso) seguem os prazos de cada um e são
+        dados na hora, e os arquivos anexados são apagados do armazenamento logo em seguida (no máximo em um dia). O mesmo
+        vale para um arquivo que você remover ou para os anexos de um gasto que você excluir. Registros técnicos mantidos pelos provedores (como logs de acesso) seguem os prazos de cada um e são
         eliminados ao fim deles.
       </p>
 

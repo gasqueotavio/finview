@@ -4,6 +4,7 @@ import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 import type { LinhaLancamento } from "@/shared/db/views";
 import { combinaComTexto, type FiltrosHistorico } from "./historico";
+import { comprovantesPorLancamento, type Comprovante } from "./comprovantes";
 
 export type Situacao = "pendente" | "pago" | "cancelado" | "atrasado";
 
@@ -25,6 +26,9 @@ export type Lancamento = {
   /** Só em contas anuais: a parcela pertence a este ano. */
   anoReferencia: number | null;
   situacao: Situacao;
+  /** Linha digitável do boleto ou Pix copia e cola. */
+  codigoPagamento: string | null;
+  comprovantes: Comprovante[];
 };
 
 export type ResumoMensal = {
@@ -41,7 +45,7 @@ function intervaloDoMes(ano: number, mes: number) {
 }
 
 const COLUNAS =
-  "id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao";
+  "id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, codigo_pagamento_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -57,6 +61,7 @@ async function paraLancamentos(supabase: Supabase, linhas: LinhaLancamento[], us
     if (erroCompromissos) throw erroCompromissos;
     for (const c of compromissos) totais.set(c.id, c.total_parcelas);
   }
+  const comprovantes = await comprovantesPorLancamento(supabase, linhas.map((l) => l.id), userId);
 
   return linhas.map((l) => ({
     id: l.id,
@@ -74,6 +79,8 @@ async function paraLancamentos(supabase: Supabase, linhas: LinhaLancamento[], us
     totalParcelas: l.compromisso_id ? (totais.get(l.compromisso_id) ?? null) : null,
     anoReferencia: l.ano_referencia,
     situacao: l.situacao as Situacao,
+    codigoPagamento: decifrarOpcional(l.codigo_pagamento_enc, userId),
+    comprovantes: comprovantes.get(l.id) ?? [],
   }));
 }
 

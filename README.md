@@ -21,7 +21,7 @@ Desenvolvido por Otávio Gasque.
 ## Tecnologias
 
 - [Next.js 16](https://nextjs.org) (App Router, Server Actions, Turbopack) e React 19
-- [Supabase](https://supabase.com): Postgres, autenticação e `pg_cron`
+- [Supabase](https://supabase.com): Postgres, autenticação, Storage (comprovantes cifrados) e `pg_cron`
 - Tailwind CSS 4, componentes [shadcn/ui](https://ui.shadcn.com) e IBM Plex Sans/Mono
 - Zod para validação, `web-push` para notificações
 - [Gemini (Google AI Studio)](https://aistudio.google.com), plano gratuito, pelo SDK `@google/genai`: leitura de boletos com saída estruturada em JSON
@@ -56,7 +56,7 @@ Pré-requisitos: Node.js 22+ e um projeto no Supabase.
    | `FINVIEW_ENCRYPTION_KEY` | Chave mestra da criptografia (32 bytes em base64) |
    | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | Notificações push (`npx web-push generate-vapid-keys`) |
    | `CRON_SECRET` | Protege a rota do envio diário de lembretes |
-   | `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, usada só no servidor: envio diário e devolução de leituras com IA que falharam (nunca com `NEXT_PUBLIC_`) |
+   | `SUPABASE_SECRET_KEY` | Chave secreta do Supabase, usada só no servidor: envio diário, devolução de leituras com IA que falharam e limpeza dos arquivos de comprovantes excluídos (nunca com `NEXT_PUBLIC_`) |
    | `GEMINI_API_KEY` | Chave do Google AI Studio para ler boletos com IA ([criar](https://aistudio.google.com/apikey)). Só no servidor; sem ela o botão não aparece |
    | `GEMINI_MODEL` | Modelo "flash" gratuito usado na leitura (padrão: `gemini-3.6-flash`) |
 

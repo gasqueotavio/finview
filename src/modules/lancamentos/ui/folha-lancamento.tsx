@@ -21,6 +21,7 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import type { Lancamento } from "../dados";
+import { CodigoPagamento, ComprovantesLancamento } from "./anexos";
 import { formatarData, formatarMoeda, prazoRelativo } from "@/shared/formato";
 import { cn } from "@/shared/utils";
 import type { CategoriaResumida } from "./lista-contas";
@@ -129,6 +130,13 @@ function Conteudo({
           </div>
         )}
       </dl>
+
+      {modo === null && (
+        <div className="flex flex-col gap-3">
+          <CodigoPagamento l={l} />
+          <ComprovantesLancamento l={l} />
+        </div>
+      )}
 
       {pendente && modo === "pagar" && <FormPagar l={l} hoje={hoje} aoConcluir={aoFechar} />}
       {pendente && modo === "valor" && <FormValorReal l={l} aoConcluir={() => setModo(null)} />}

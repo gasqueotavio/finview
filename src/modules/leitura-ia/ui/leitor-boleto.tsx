@@ -6,33 +6,14 @@ import { FileScan, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
+import { ACEITOS_NO_NAVEGADOR } from "@/shared/arquivo";
+import { reduzirFoto } from "@/shared/imagem";
 import { aceitarLeituraIA, lerBoletoComIA } from "../acoes";
 import type { SugestaoIA } from "../sugestao";
 
-const ACEITOS = "application/pdf,image/jpeg,image/png,image/webp";
 const TAMANHO_MAXIMO = 5 * 1024 * 1024;
-// Fotos acima disso são reduzidas no navegador: o envio fica rápido e cabe com folga no
-// limite de 4,5 MB por requisição da Vercel. Boleto não precisa de mais que ~2000 px.
-const REDUZIR_ACIMA = 1.5 * 1024 * 1024;
-const LADO_MAXIMO = 2000;
 
-async function reduzirFoto(arquivo: File): Promise<File> {
-  if (!arquivo.type.startsWith("image/") || arquivo.size <= REDUZIR_ACIMA) return arquivo;
-  try {
-    const imagem = await createImageBitmap(arquivo);
-    const escala = Math.min(1, LADO_MAXIMO / Math.max(imagem.width, imagem.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(imagem.width * escala);
-    canvas.height = Math.round(imagem.height * escala);
-    canvas.getContext("2d")?.drawImage(imagem, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob | null>((ok) => canvas.toBlob(ok, "image/jpeg", 0.85));
-    return blob ? new File([blob], "boleto.jpg", { type: "image/jpeg" }) : arquivo;
-  } catch {
-    return arquivo; // Formato que o navegador não decodifica: envia como está.
-  }
-}
-
-export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: (s: SugestaoIA) => void }) {
+export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: (s: SugestaoIA, arquivo: File) => void }) {
   const entrada = useRef<HTMLInputElement>(null);
   const [aceitou, setAceitou] = useState(consentiu);
   const [avisoAberto, setAvisoAberto] = useState(false);
@@ -62,8 +43,9 @@ export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: 
       return;
     }
     iniciar(async () => {
+      const reduzido = await reduzirFoto(arquivo);
       const dados = new FormData();
-      dados.set("arquivo", await reduzirFoto(arquivo));
+      dados.set("arquivo", reduzido);
       try {
         const r = await lerBoletoComIA(dados);
         if (!r.ok) {
@@ -74,7 +56,7 @@ export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: 
           toast.error(r.mensagem);
           return;
         }
-        aoLer(r.sugestao);
+        aoLer(r.sugestao, reduzido);
         toast.success("Boleto lido. Confira os campos destacados antes de salvar.", {
           description: `${r.restantes} ${r.restantes === 1 ? "leitura restante" : "leituras restantes"} hoje.`,
         });
@@ -99,7 +81,7 @@ export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: 
         <input
           ref={entrada}
           type="file"
-          accept={ACEITOS}
+          accept={ACEITOS_NO_NAVEGADOR}
           className="sr-only"
           tabIndex={-1}
           aria-hidden
@@ -115,8 +97,8 @@ export function LeitorBoleto({ consentiu, aoLer }: { consentiu: boolean; aoLer: 
         <div className="flex flex-col gap-4 text-sm">
           <p>
             Para ler o boleto, o arquivo é enviado ao <strong className="font-semibold">Google Gemini</strong>, um serviço de IA do
-            Google. O FinView não guarda o arquivo: só usa os dados lidos para preencher o formulário, e nada é salvo sem você
-            confirmar.
+            Google. O FinView usa os dados lidos para preencher o formulário, e nada é salvo sem você confirmar. O arquivo
+            só fica guardado (cifrado) se você mantiver ele anexado ao gasto.
           </p>
           <p className="text-muted-foreground">
             Como usamos o plano gratuito, o Google pode usar o conteúdo enviado para melhorar os produtos dele, conforme os termos

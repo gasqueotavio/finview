@@ -19,7 +19,8 @@ atualize o arquivo (marque `[x]`, anote o PR e mova para "Concluído").
 - **Valores em reais:** use `CampoValor` (valor grande do formulário) ou `InputValor` (campo normal) de
   `@/shared/componentes/campo-valor`; nunca um `<Input>` puro. No servidor, valide com `valorEmReais` de `@/shared/valores`.
 - **Testes:** `npm test` (Vitest). Regras do banco são testadas com as migrations rodando no PGlite (`tests/banco.ts`);
-  migrations com `cron` no nome são puladas lá, então deixe o `cron.schedule` numa migration separada.
+  migrations com `cron` ou `storage` no nome são puladas lá (o PGlite não tem `pg_cron` nem o schema `storage`), então
+  deixe `cron.schedule` e buckets/policies do Storage em migrations separadas.
 
 ## Cuidados
 

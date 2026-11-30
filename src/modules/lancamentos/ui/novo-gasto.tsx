@@ -27,6 +27,7 @@ export function NovoGasto({
   consentiuIA: boolean;
 }) {
   const [sugestao, setSugestao] = useState<SugestaoIA | null>(null);
+  const [arquivoIA, setArquivoIA] = useState<File | null>(null);
   // Cada leitura remonta o formulário com os valores novos.
   const [versao, setVersao] = useState(0);
 
@@ -36,8 +37,9 @@ export function NovoGasto({
         <div className="flex flex-col gap-3">
           <LeitorBoleto
             consentiu={consentiuIA}
-            aoLer={(s) => {
+            aoLer={(s, arquivo) => {
               setSugestao(s);
+              setArquivoIA(arquivo);
               setVersao((v) => v + 1);
             }}
           />
@@ -61,7 +63,7 @@ export function NovoGasto({
           )}
         </div>
       )}
-      <FormAvulso key={versao} categorias={categorias} hoje={hoje} sugestao={sugestao} />
+      <FormAvulso key={versao} categorias={categorias} hoje={hoje} sugestao={sugestao} arquivoIA={arquivoIA} />
     </div>
   );
 }

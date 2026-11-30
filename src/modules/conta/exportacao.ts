@@ -40,7 +40,7 @@ export async function exportarMeusDados() {
   if (erroAceite) throw erroAceite;
   if (erroUso) throw erroUso;
 
-  const [categorias, compromissos, lancamentos, rendas, recebimentos] = await Promise.all([
+  const [categorias, compromissos, lancamentos, rendas, recebimentos, comprovantes] = await Promise.all([
     todas((de, ate) =>
       supabase.from("categorias").select("id, chave, nome_enc, cor, arquivada, criado_em").order("criado_em").range(de, ate),
     ),
@@ -57,7 +57,7 @@ export async function exportarMeusDados() {
       supabase
         .from("lancamentos")
         .select(
-          "id, compromisso_id, categoria_id, tipo, descricao_enc, observacao_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, status, criado_em",
+          "id, compromisso_id, categoria_id, tipo, descricao_enc, observacao_enc, codigo_pagamento_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, status, criado_em",
         )
         .order("data_vencimento")
         .order("id")
@@ -77,6 +77,9 @@ export async function exportarMeusDados() {
         .order("data_prevista")
         .order("id")
         .range(de, ate),
+    ),
+    todas((de, ate) =>
+      supabase.from("comprovantes").select("id, lancamento_id, nome_enc, tipo, tamanho, criado_em").order("criado_em").range(de, ate),
     ),
   ]);
 
@@ -128,6 +131,7 @@ export async function exportarMeusDados() {
       id: l.id,
       descricao: decifrar(l.descricao_enc, id),
       observacao: decifrarOpcional(l.observacao_enc, id),
+      codigo_para_pagamento: decifrarOpcional(l.codigo_pagamento_enc, id),
       compromisso_id: l.compromisso_id,
       categoria_id: l.categoria_id,
       tipo: l.tipo,
@@ -140,6 +144,17 @@ export async function exportarMeusDados() {
       ano_referencia: l.ano_referencia,
       status: l.status,
       criado_em: l.criado_em,
+    })),
+    // Os arquivos em si não entram no JSON (seriam vários MB em base64): cada um abre, já
+    // decifrado, no endereço indicado, com a sessão da própria pessoa.
+    comprovantes: comprovantes.map((c) => ({
+      id: c.id,
+      lancamento_id: c.lancamento_id,
+      nome: decifrar(c.nome_enc, id),
+      tipo: c.tipo,
+      tamanho_em_bytes: c.tamanho,
+      baixar_em: `/comprovantes/${c.id}?baixar`,
+      anexado_em: c.criado_em,
     })),
     rendas: rendas.map((r) => ({
       id: r.id,

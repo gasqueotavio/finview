@@ -29,6 +29,8 @@ function lancamento(parcial: Partial<Lancamento>): Lancamento {
     totalParcelas: null,
     anoReferencia: null,
     situacao: "pendente",
+    codigoPagamento: null,
+    comprovantes: [],
     ...parcial,
   };
 }

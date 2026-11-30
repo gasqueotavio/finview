@@ -3,11 +3,13 @@
 import { z } from "zod";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getUsuario } from "@/shared/sessao";
 import { cifrar, cifrarOpcional } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { createClient } from "@/shared/db/server";
-import { avulsoSchema, edicaoAvulsoSchema, pagamentoSchema, valorRealSchema } from "./validacoes";
+import { apagarArquivosPendentes, salvarComprovante } from "./comprovantes";
+import { avulsoSchema, codigoPagamentoSchema, edicaoAvulsoSchema, pagamentoSchema, valorRealSchema } from "./validacoes";
 
 export type EstadoAcao = {
   mensagem?: string;
@@ -97,25 +99,42 @@ export async function pagarAgora(id: string): Promise<EstadoAcao> {
   return { ok: true };
 }
 
+/** Arquivo opcional de um formulário: o navegador manda um File vazio quando nada foi escolhido. */
+function arquivoDo(formData: FormData, campo = "arquivo") {
+  const arquivo = formData.get(campo);
+  return arquivo instanceof File && arquivo.size > 0 ? arquivo : null;
+}
+
 export async function criarLancamentoAvulso(_prev: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
   const usuario = await getUsuario();
   const valores = valoresDo(formData);
   const parsed = avulsoSchema.safeParse(valores);
   if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors, valores };
   const d = parsed.data;
+  const arquivo = arquivoDo(formData);
 
   const supabase = await createClient();
-  const { error } = await supabase.from("lancamentos").insert({
+  const { data: criado, error } = await supabase.from("lancamentos").insert({
     user_id: usuario.id,
     tipo: "avulso",
     categoria_id: d.categoriaId ?? null,
     descricao_enc: cifrar(d.descricao, usuario.id),
     observacao_enc: cifrarOpcional(d.observacao, usuario.id),
+    codigo_pagamento_enc: cifrarOpcional(d.codigo, usuario.id),
     valor: d.valor,
     data_vencimento: d.dataVencimento,
     ...(d.dataPagamento && { status: "pago", data_pagamento: d.dataPagamento, valor_pago: d.valor }),
-  });
+  }).select("id").single();
   if (error) return { mensagem: "Não foi possível salvar o gasto.", valores };
+
+  if (arquivo) {
+    const anexo = await salvarComprovante(supabase, usuario.id, criado.id, arquivo);
+    if (!anexo.ok) {
+      // Sem o arquivo, desfaz o gasto: a pessoa corrige e salva de novo, sem ficar duplicado.
+      await supabase.from("lancamentos").delete().eq("id", criado.id);
+      return { erros: { arquivo: [anexo.mensagem] }, valores };
+    }
+  }
 
   redirect(`/dashboard?mes=${d.dataVencimento.slice(0, 7)}`);
 }
@@ -165,6 +184,56 @@ export async function excluirLancamentoAvulso(id: string): Promise<EstadoAcao> {
   const { data, error } = await supabase.from("lancamentos").delete().eq("id", parsed.data).eq("tipo", "avulso").select("id");
   if (error || data.length === 0) return { mensagem: "Não foi possível excluir o gasto." };
 
+  after(apagarArquivosPendentes);
+  refresh();
+  return { ok: true };
+}
+
+/** Linha digitável ou Pix de qualquer lançamento (inclusive parcelas de compromisso). Vazio remove. */
+export async function definirCodigoPagamento(_prev: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
+  const usuario = await getUsuario();
+  const valores = valoresDo(formData);
+  const parsed = codigoPagamentoSchema.safeParse(valores);
+  if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors, valores };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lancamentos")
+    .update({ codigo_pagamento_enc: cifrarOpcional(parsed.data.codigo, usuario.id) })
+    .eq("id", parsed.data.id)
+    .select("id");
+  if (error || data.length === 0) return { mensagem: "Não foi possível salvar o código.", valores };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function anexarComprovante(formData: FormData): Promise<EstadoAcao> {
+  const usuario = await getUsuario();
+  const id = z.uuid().safeParse(formData.get("lancamentoId"));
+  const arquivo = arquivoDo(formData);
+  if (!id.success) return { mensagem: "Lançamento inválido." };
+  if (!arquivo) return { mensagem: "Escolha um arquivo." };
+
+  const supabase = await createClient();
+  const r = await salvarComprovante(supabase, usuario.id, id.data, arquivo);
+  if (!r.ok) return { mensagem: r.mensagem };
+
+  refresh();
+  return { ok: true };
+}
+
+export async function removerComprovante(id: string): Promise<EstadoAcao> {
+  await getUsuario();
+  const parsed = z.uuid().safeParse(id);
+  if (!parsed.success) return { mensagem: "Arquivo inválido." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("comprovantes").delete().eq("id", parsed.data).select("id");
+  if (error || data.length === 0) return { mensagem: "Não foi possível remover o arquivo." };
+
+  // O trigger pôs o arquivo na fila; o Storage é limpo depois da resposta.
+  after(apagarArquivosPendentes);
   refresh();
   return { ok: true };
 }

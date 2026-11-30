@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { AreaTexto, Campo, GrupoFormulario, Interruptor, RodapeFormulario, SeloIA, Selecao, estiloInput } from "@/shared/componentes/campos";
+import { AreaTexto, Campo, GrupoFormulario, Interruptor, RodapeFormulario, Selecao, estiloInput } from "@/shared/componentes/campos";
 import { CampoValor } from "@/shared/componentes/campo-valor";
 import { CampoData } from "@/shared/componentes/campo-data";
 import { Button } from "@/shared/ui/button";
@@ -9,12 +9,24 @@ import { Input } from "@/shared/ui/input";
 import type { Categoria } from "@/modules/categorias";
 import { criarLancamentoAvulso, type EstadoAcao } from "../acoes";
 import type { SugestaoIA } from "@/modules/leitura-ia";
+import { CampoArquivo } from "./anexos";
 
 const estadoInicial: EstadoAcao = {};
 
 const formatarValor = (n: number) => n.toFixed(2).replace(".", ",");
 
-export function FormAvulso({ categorias, hoje, sugestao }: { categorias: Categoria[]; hoje: string; sugestao?: SugestaoIA | null }) {
+export function FormAvulso({
+  categorias,
+  hoje,
+  sugestao,
+  arquivoIA,
+}: {
+  categorias: Categoria[];
+  hoje: string;
+  sugestao?: SugestaoIA | null;
+  /** O boleto lido pela IA: já vem anexado, e a pessoa pode tirar. */
+  arquivoIA?: File | null;
+}) {
   const [estado, acao, pendente] = useActionState(criarLancamentoAvulso, estadoInicial);
   const v = estado.valores;
   const erro = (campo: string) => estado.erros?.[campo]?.[0];
@@ -25,7 +37,7 @@ export function FormAvulso({ categorias, hoje, sugestao }: { categorias: Categor
     valor: sugestao?.valor != null ? formatarValor(sugestao.valor) : undefined,
     data: sugestao?.vencimento ?? undefined,
     categoriaId: sugestao?.categoriaId ?? undefined,
-    observacao: sugestao?.linhaDigitavel ? `Linha digitável: ${sugestao.linhaDigitavel}` : undefined,
+    codigo: sugestao?.linhaDigitavel ?? undefined,
   };
   const destaque = (campo: keyof typeof ia) => !v && ia[campo] !== undefined;
 
@@ -108,20 +120,34 @@ export function FormAvulso({ categorias, hoje, sugestao }: { categorias: Categor
         </div>
       </GrupoFormulario>
 
+      <GrupoFormulario titulo="Boleto e comprovante" descricao="Opcional. Ficam cifrados.">
+        <Campo
+          rotulo="Linha digitável ou Pix copia e cola"
+          htmlFor="codigo"
+          erro={erro("codigo")}
+          destaque={destaque("codigo")}
+          ajuda="Na hora de pagar, um toque copia o código para o aplicativo do banco."
+        >
+          <Input
+            id="codigo"
+            name="codigo"
+            maxLength={512}
+            defaultValue={v?.codigo ?? ia.codigo ?? ""}
+            aria-invalid={Boolean(erro("codigo"))}
+            className={`${estiloInput} font-mono`}
+          />
+        </Campo>
+        <CampoArquivo inicial={arquivoIA} erro={erro("arquivo")} destaque={Boolean(arquivoIA)} />
+      </GrupoFormulario>
+
       <GrupoFormulario titulo="Observação" descricao="Opcional. Fica cifrada.">
-        {destaque("observacao") && (
-          <p className="flex items-center text-[13px] font-medium">
-            Linha digitável do boleto
-            <SeloIA />
-          </p>
-        )}
         <AreaTexto
           id="observacao"
           name="observacao"
           aria-label="Observação"
           rows={2}
           maxLength={500}
-          defaultValue={v?.observacao ?? ia.observacao ?? ""}
+          defaultValue={v?.observacao ?? ""}
           aria-invalid={Boolean(erro("observacao"))}
         />
         {erro("observacao") && <p className="text-xs text-critico">{erro("observacao")}</p>}

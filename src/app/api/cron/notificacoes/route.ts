@@ -4,6 +4,7 @@ import { decifrar } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { montarMensagem, type ContaAvisada, type TipoAviso } from "@/modules/notificacoes";
 import { enviarPush } from "@/modules/notificacoes/server";
+import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { createAdminClient } from "@/shared/db/admin";
 
 // Envio diário dos lembretes de vencimento. Chamado pelo cron da Vercel (vercel.json),
@@ -86,5 +87,8 @@ export async function GET(request: NextRequest) {
   limite.setUTCDate(limite.getUTCDate() - 30);
   await supabase.from("notificacoes_enviadas").delete().lt("dia", limite.toISOString().slice(0, 10));
 
-  return Response.json({ dia: hoje, pessoas: porUsuario.size, enviadas, expiradas, falhas });
+  // Arquivos de comprovantes excluídos que a limpeza logo depois da ação não conseguiu apagar.
+  const { apagados } = await apagarArquivosPendentes();
+
+  return Response.json({ dia: hoje, pessoas: porUsuario.size, enviadas, expiradas, falhas, arquivosApagados: apagados });
 }

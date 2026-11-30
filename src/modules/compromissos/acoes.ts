@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { getUsuario } from "@/shared/sessao";
 import { TIPOS_COMPROMISSO } from "./catalogo";
 import { cifrar, cifrarOpcional, decifrar } from "@/shared/crypto";
@@ -12,6 +13,7 @@ import { createClient } from "@/shared/db/server";
 import type { Database } from "@/shared/db/database";
 import { TAXA_OBRIGATORIA, compromissoSchema, edicaoCompromissoSchema, planoAnoSchema } from "./validacoes";
 import { quitacaoSchema } from "@/modules/lancamentos";
+import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 
 export type EstadoForm = {
   mensagem?: string;
@@ -123,6 +125,8 @@ export async function replanejarAno(_prev: EstadoForm, formData: FormData): Prom
     };
   }
 
+  // Replanejar apaga as parcelas do ano (e os comprovantes delas).
+  after(apagarArquivosPendentes);
   redirect("/dashboard");
 }
 
@@ -236,5 +240,7 @@ export async function excluirCompromisso(formData: FormData) {
   const supabase = await createClient();
   const { data, error } = await supabase.from("compromissos").delete().eq("id", id).select("id");
   if (error || data.length === 0) throw new Error("Não foi possível excluir o compromisso.");
+  // As parcelas saem em cascata, e os comprovantes delas também.
+  after(apagarArquivosPendentes);
   redirect("/compromissos");
 }
