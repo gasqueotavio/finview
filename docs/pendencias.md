@@ -5,10 +5,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Histórico e busca.** O início navega mês a mês (`?mes=AAAA-MM`), mas falta uma lista de lançamentos com filtros
-      (categoria, situação, período, texto) e um comparativo entre meses ("gastei mais com mercado que no mês passado?").
-      As descrições são cifradas na aplicação, então a busca por texto precisa acontecer depois de decifrar, no servidor,
-      e não no SQL.
 - [ ] **Comprovante e linha digitável.** A leitura com IA preenche o gasto, mas descarta o arquivo, e a linha digitável
       vai parar no campo de observação. Ideias: guardar o comprovante (Supabase Storage, cifrado, com limite de tamanho),
       campo próprio para a linha digitável ou o Pix copia e cola e um botão "copiar código" na hora de pagar.
@@ -48,6 +44,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Histórico e busca** (tela `/lancamentos` com busca por texto e filtros de período, categoria e situação;
+      "Por categoria" no início compara com o mês anterior). PR #4.
 - [x] **Gerenciar categorias** (tela `/categorias`: criar, renomear, mudar a cor, arquivar, reativar e excluir; as
       padrão só podem ser arquivadas; arquivadas continuam aparecendo nas contas antigas). PR #3.
 - [x] **Renda mensal e saldo do mês** (rendas recorrentes e avulsas, valor variável, "sobram R$ X depois das contas"
