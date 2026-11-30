@@ -5,9 +5,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Forma de pagamento / cartão de crédito.** Gasto feito no cartão e a fatura do cartão são lançamentos soltos, e
-      é fácil contar o mesmo dinheiro duas vezes. Ideia: cadastrar cartões (dia de fechamento e de vencimento) e um
-      gasto "no cartão X" entra na fatura do mês certo em vez de virar uma conta própria.
+- [ ] **Cartão: o que ficou para depois do PR #7.** Lembretes e link de agenda por fatura (hoje avisam cada gasto do
+      cartão); pôr no cartão um compromisso já cadastrado; estorno (fatura menor que a soma dos itens, hoje recusado);
+      atalho para a fatura a partir do histórico. Mudar os dias do cartão não move o que já foi lançado (de propósito).
 
 ## Engenharia
 
@@ -30,6 +30,7 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
       temporário e só substituir se der certo. Para recuperar: `git checkout -- src/shared/db/database.ts`.
 - [ ] **Erros do Supabase aparecem cortados na tela.** As funções de dados fazem `throw error` com o objeto do
       PostgREST, e a tela de erro mostra só `{code: ..., message: ...}`. Lançar `new Error(error.message, { cause })`.
+      Já atrapalhou: um erro de runtime visto ao testar o PR #7 (depois da migration 18) ficou sem diagnóstico.
 - [ ] **`npm audit`.** Vulnerabilidades moderadas em `hono`, `minimatch` e `shadcn` (dependências de ferramentas, não do
       app em execução). Avaliar `npm audit fix`.
 - [ ] **Máscara nos campos de porcentagem.** Taxa de juros e rendimento anual ficaram sem máscara (a de reais não
@@ -40,6 +41,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Forma de pagamento / cartão de crédito** (cartões com fechamento e vencimento; gasto, parcelamento e
+      assinatura no cartão entram na fatura certa; fatura como uma linha no início, paga de uma vez com ajuste;
+      migration 18 aplicada em produção). PR #7.
 - [x] **Aviso de mudança na Política de Privacidade** (faixa uma vez por conta, versão vista no `user_metadata`;
       precisa entrar em produção junto com o PR #5). PR #6.
 - [x] **Comprovante e linha digitável** (código para pagamento com "Copiar código"; comprovantes cifrados no Storage,
