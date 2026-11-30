@@ -7,8 +7,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Engenharia
 
-- [ ] **Captcha no cadastro e na recuperação de senha.** `[auth.captcha]` está desligado no `supabase/config.toml`
-      (o Supabase suporta Turnstile e hCaptcha).
 ## Pendências que apareceram no caminho
 
 ## Descartado
@@ -18,6 +16,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Captcha no cadastro, login e recuperação de senha** (Cloudflare Turnstile; só aparece com
+      `NEXT_PUBLIC_TURNSTILE_SITE_KEY`). PR #15. Para ligar: chave no `.env.local` e na Vercel, deploy, e só depois o
+      captcha no painel do Supabase (antes disso, bloquearia o login).
 - [x] **Cartão: melhorias** (estorno como crédito na fatura; lembretes e agenda por fatura; cartão em compromisso já
       cadastrado; "Ver fatura" a partir do histórico; migration 21 aplicada em produção). PR #14.
 - [x] **Máscara nos campos de porcentagem** (taxa de juros e rendimento anual, com o "%" fixo). PR #13.
