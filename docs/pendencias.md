@@ -11,10 +11,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Engenharia
 
-- [ ] **Testes do núcleo financeiro.** A renda tem testes (`tests/renda.test.ts`, `resumo-renda`, `mascara-valor`), mas
-      compromissos continuam com pouca cobertura: geração das recorrências, quitação antecipada, cancelamento, contas
-      anuais, Tabela Price e saldo devedor (`tests/financeiro.test.ts` é pequeno). As regras do banco podem ser testadas
-      no PGlite (`tests/banco.ts`).
 - [ ] **Monitoramento de erros.** Não há Sentry nem nada parecido. Se os crons (`pg_cron` das recorrências e da renda,
       lembretes na Vercel) falharem, ninguém fica sabendo. No mínimo, registrar a última execução e avisar quando falhar.
 - [ ] **Captcha no cadastro e na recuperação de senha.** `[auth.captcha]` está desligado no `supabase/config.toml`
@@ -37,6 +33,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Testes do núcleo financeiro** (27 testes das funções de compromissos no PGlite e cálculos puros; 157 no
+      total). PR #10.
 - [x] **CI** (GitHub Actions: lint, tipos, testes e build em todo push e PR, sem segredos). PR #9.
 - [x] **Erros do Supabase aparecem cortados na tela** (`erroDoBanco()` em `src/shared/db/erro.ts`; a tela de erro
       mostra a mensagem em desenvolvimento). PR #8.
