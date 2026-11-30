@@ -4,6 +4,7 @@ import { decifrar } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 
 import type { Recebimento, Renda } from "./dominio";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export async function listarRendas(): Promise<Renda[]> {
   const usuario = await getUsuario();
@@ -12,7 +13,7 @@ export async function listarRendas(): Promise<Renda[]> {
     .from("rendas")
     .select("id, descricao_enc, valor, valor_variavel, dia_recebimento, inicio, encerrada_em")
     .order("criado_em");
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return data
     .map((r) => ({
@@ -42,7 +43,7 @@ export async function listarRecebimentosDoMes(ano: number, mes: number): Promise
     .select("id, renda_id, descricao_enc, valor, valor_estimado, data_prevista, data_recebimento, valor_recebido")
     .eq("competencia", competencia)
     .order("data_prevista");
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return data.map((r) => ({
     id: r.id,

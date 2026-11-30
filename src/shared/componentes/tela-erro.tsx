@@ -12,6 +12,8 @@ import { RotateCw } from "lucide-react";
 export function TelaErro({ error, retry, compacta }: { error: unknown; retry: () => void; compacta?: boolean }) {
   const [tentando, iniciar] = useTransition();
   const codigo = error instanceof Error && "digest" in error ? String(error.digest) : null;
+  // Só em desenvolvimento: em produção o Next já troca a mensagem por um texto genérico.
+  const detalhe = process.env.NODE_ENV === "development" && error instanceof Error ? error.message : null;
 
   useEffect(() => {
     console.error(error);
@@ -41,6 +43,11 @@ export function TelaErro({ error, retry, compacta }: { error: unknown; retry: ()
           Ir para o Início
         </Link>
       </div>
+      {detalhe && (
+        <pre className="max-w-full overflow-x-auto rounded-md border bg-muted/40 px-3 py-2 font-mono text-xs whitespace-pre-wrap text-critico">
+          {detalhe}
+        </pre>
+      )}
       {codigo && (
         <p className="text-xs text-muted-foreground">
           Se continuar, informe o código <span className="dinheiro text-foreground">{codigo}</span>.

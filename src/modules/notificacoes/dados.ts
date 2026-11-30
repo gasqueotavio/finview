@@ -1,6 +1,7 @@
 import "server-only";
 import { getUsuario } from "@/shared/sessao";
 import { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export type PreferenciasNotificacao = {
   noDia: boolean;
@@ -28,9 +29,9 @@ export async function obterLembretes(): Promise<Lembretes> {
     supabase.from("push_inscricoes").select("endpoint, dispositivo, criado_em").order("criado_em"),
     supabase.from("agenda_links").select("criado_em").maybeSingle(),
   ]);
-  if (prefs.error) throw prefs.error;
-  if (aparelhos.error) throw aparelhos.error;
-  if (agenda.error) throw agenda.error;
+  if (prefs.error) throw erroDoBanco(prefs.error);
+  if (aparelhos.error) throw erroDoBanco(aparelhos.error);
+  if (agenda.error) throw erroDoBanco(agenda.error);
 
   const p = prefs.data;
   return {

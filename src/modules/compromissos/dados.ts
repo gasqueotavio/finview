@@ -4,6 +4,7 @@ import type { Frequencia, TipoCompromisso } from "./catalogo";
 import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 import type { LinhaCompromissoResumo, SemNulos } from "@/shared/db/views";
+import { erroDoBanco } from "@/shared/db/erro";
 
 // Itens do catálogo que o usuário já tem como compromisso ativo.
 export async function modelosCadastrados(): Promise<Set<string>> {
@@ -15,7 +16,7 @@ export async function modelosCadastrados(): Promise<Set<string>> {
     .select("modelo_enc")
     .eq("status", "ativo")
     .not("modelo_enc", "is", null);
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return new Set(data.map((c) => decifrar(c.modelo_enc, usuario.id)));
 }
@@ -57,7 +58,7 @@ export async function listarCompromissos(): Promise<ResumoCompromisso[]> {
     .select(
       "id, tipo, categoria_id, descricao_enc, frequencia, valor_parcela, valor_variavel, total_parcelas, valor_anual, parcelas_por_ano, status, encerrado_em, parcelas_pagas, parcelas_atrasadas, total_pago, saldo_devedor, saldo_informado, taxa_juros_mensal, proximo_vencimento",
     );
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return (data as LinhaCompromissoResumo[])
     .map((c) => {
@@ -118,7 +119,7 @@ export async function obterCompromisso(id: string): Promise<CompromissoEditavel 
     .select("id, tipo, status, categoria_id, descricao_enc, observacao_enc, valor_parcela, valor_variavel, saldo_devedor, saldo_informado_em, taxa_juros_mensal, taxa_estimada")
     .eq("id", id)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
   if (!c) return null;
   const linha = c as SemNulos<typeof c, "id" | "tipo" | "status" | "descricao_enc" | "valor_parcela" | "valor_variavel">;
 
@@ -127,7 +128,7 @@ export async function obterCompromisso(id: string): Promise<CompromissoEditavel 
     .select("id", { count: "exact", head: true })
     .eq("compromisso_id", id)
     .eq("status", "pago");
-  if (erroContagem) throw erroContagem;
+  if (erroContagem) throw erroDoBanco(erroContagem);
 
   return {
     id: linha.id,

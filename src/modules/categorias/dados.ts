@@ -4,6 +4,7 @@ import { getUsuario } from "@/shared/sessao";
 import { CATEGORIAS_PADRAO } from "./padrao";
 import { cifrar, decifrar } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export type Categoria = {
   id: string;
@@ -21,7 +22,7 @@ export type CategoriaComUso = Categoria & { lancamentos: number; compromissos: n
 // Roda a cada login com Google: por isso uma categoria padrão excluída voltaria, e elas só podem ser arquivadas.
 export async function garantirCategoriasPadrao(supabase: SupabaseClient, userId: string) {
   const { data: existentes, error } = await supabase.from("categorias").select("chave").not("chave", "is", null);
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   const jaTem = new Set(existentes.map((c) => c.chave));
   const faltando = CATEGORIAS_PADRAO.filter((c) => !jaTem.has(c.chave)).map((c) => ({
@@ -35,7 +36,7 @@ export async function garantirCategoriasPadrao(supabase: SupabaseClient, userId:
   const { error: erroInsert } = await supabase
     .from("categorias")
     .upsert(faltando, { onConflict: "user_id,chave", ignoreDuplicates: true });
-  if (erroInsert) throw erroInsert;
+  if (erroInsert) throw erroDoBanco(erroInsert);
 }
 
 /**
@@ -49,7 +50,7 @@ export async function listarCategorias({ incluirArquivadas = false } = {}): Prom
   let consulta = supabase.from("categorias").select("id, chave, nome_enc, cor, arquivada");
   if (!incluirArquivadas) consulta = consulta.eq("arquivada", false);
   const { data, error } = await consulta;
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return data
     .map((c) => ({ id: c.id, chave: c.chave, nome: decifrar(c.nome_enc, usuario.id), cor: c.cor, arquivada: c.arquivada }))
@@ -66,9 +67,9 @@ export async function obterCategoria(id: string): Promise<CategoriaComUso | null
     supabase.from("lancamentos").select("id", { count: "exact", head: true }).eq("categoria_id", id),
     supabase.from("compromissos").select("id", { count: "exact", head: true }).eq("categoria_id", id),
   ]);
-  if (categoria.error) throw categoria.error;
-  if (lancamentos.error) throw lancamentos.error;
-  if (compromissos.error) throw compromissos.error;
+  if (categoria.error) throw erroDoBanco(categoria.error);
+  if (lancamentos.error) throw erroDoBanco(lancamentos.error);
+  if (compromissos.error) throw erroDoBanco(compromissos.error);
   if (!categoria.data) return null;
 
   const c = categoria.data;

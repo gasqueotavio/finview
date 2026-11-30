@@ -3,6 +3,7 @@ import { getUsuario } from "@/shared/sessao";
 import { decifrar } from "@/shared/crypto";
 import type { Situacao } from "@/modules/lancamentos";
 import { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export type CicloAnual = {
   compromissoId: string;
@@ -61,7 +62,7 @@ async function buscarCiclos(filtro: { compromissoId?: string; ano?: number }) {
   if (filtro.compromissoId) consultaCompromissos = consultaCompromissos.eq("id", filtro.compromissoId);
   else consultaCompromissos = consultaCompromissos.eq("status", "ativo");
   const { data: compromissos, error } = await consultaCompromissos;
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
   if (compromissos.length === 0) return [];
 
   const descricoes = new Map(compromissos.map((c) => [c.id, decifrar(c.descricao_enc, usuario.id)]));
@@ -75,7 +76,7 @@ async function buscarCiclos(filtro: { compromissoId?: string; ano?: number }) {
     .order("data_vencimento");
   if (filtro.ano) consultaParcelas = consultaParcelas.eq("ano_referencia", filtro.ano);
   const { data: linhas, error: erroParcelas } = await consultaParcelas;
-  if (erroParcelas) throw erroParcelas;
+  if (erroParcelas) throw erroDoBanco(erroParcelas);
 
   return agruparCiclos(linhas as Linha[], descricoes);
 }

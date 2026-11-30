@@ -2,6 +2,7 @@ import "server-only";
 import { getUsuario } from "@/shared/sessao";
 import { decifrar } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export type Cartao = {
   id: string;
@@ -39,7 +40,7 @@ export async function listarCartoes({ incluirArquivados = false } = {}): Promise
   let consulta = supabase.from("cartoes").select(COLUNAS);
   if (!incluirArquivados) consulta = consulta.eq("arquivado", false);
   const { data, error } = await consulta;
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return data.map((c) => paraCartao(c, usuario.id)).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
@@ -54,9 +55,9 @@ export async function obterCartao(id: string): Promise<CartaoComUso | null> {
     supabase.from("lancamentos").select("id", { count: "exact", head: true }).eq("cartao_id", id),
     supabase.from("compromissos").select("id", { count: "exact", head: true }).eq("cartao_id", id),
   ]);
-  if (cartao.error) throw cartao.error;
-  if (lancamentos.error) throw lancamentos.error;
-  if (compromissos.error) throw compromissos.error;
+  if (cartao.error) throw erroDoBanco(cartao.error);
+  if (lancamentos.error) throw erroDoBanco(lancamentos.error);
+  if (compromissos.error) throw erroDoBanco(compromissos.error);
   if (!cartao.data) return null;
 
   return { ...paraCartao(cartao.data, usuario.id), lancamentos: lancamentos.count ?? 0, compromissos: compromissos.count ?? 0 };
@@ -71,6 +72,6 @@ export async function diasDoCartao(id: string, { incluirArquivado = false } = {}
   let consulta = supabase.from("cartoes").select("dia_fechamento, dia_vencimento").eq("id", id);
   if (!incluirArquivado) consulta = consulta.eq("arquivado", false);
   const { data, error } = await consulta.maybeSingle();
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
   return data ? { diaFechamento: data.dia_fechamento, diaVencimento: data.dia_vencimento } : null;
 }

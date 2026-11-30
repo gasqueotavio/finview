@@ -4,6 +4,7 @@ import { cifrar, cifrarBytes, decifrar, decifrarBytes } from "@/shared/crypto";
 import { limparNomeArquivo, validarArquivo, type TipoAceito } from "@/shared/arquivo";
 import { createAdminClient } from "@/shared/db/admin";
 import type { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 // Comprovantes (boleto, recibo, nota) anexados a um lançamento.
 // O conteúdo vai cifrado para o Storage (bucket privado "comprovantes", pasta do usuário);
@@ -33,7 +34,7 @@ export async function comprovantesPorLancamento(supabase: Supabase, ids: string[
   );
 
   for (const { data, error } of respostas) {
-    if (error) throw error;
+    if (error) throw erroDoBanco(error);
     for (const c of data) {
       const lista = mapa.get(c.lancamento_id) ?? [];
       lista.push({ id: c.id, nome: decifrar(c.nome_enc, userId), tipo: c.tipo as TipoAceito, tamanho: c.tamanho });
@@ -91,11 +92,11 @@ export async function baixarComprovante(supabase: Supabase, id: string, userId: 
     .select("caminho, nome_enc, tipo")
     .eq("id", id)
     .maybeSingle();
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
   if (!registro) return null;
 
   const { data: blob, error: erroDownload } = await supabase.storage.from(BUCKET).download(registro.caminho);
-  if (erroDownload) throw erroDownload;
+  if (erroDownload) throw erroDoBanco(erroDownload);
 
   return {
     nome: decifrar(registro.nome_enc, userId),

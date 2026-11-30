@@ -2,6 +2,7 @@ import "server-only";
 import { getUsuario } from "@/shared/sessao";
 import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
+import { erroDoBanco } from "@/shared/db/erro";
 
 // O PostgREST devolve no máximo 1000 linhas por consulta; busca em páginas até acabar.
 const PAGINA = 1000;
@@ -10,7 +11,7 @@ async function todas<T>(buscar: (de: number, ate: number) => PromiseLike<{ data:
   const linhas: T[] = [];
   for (let de = 0; ; de += PAGINA) {
     const { data, error } = await buscar(de, de + PAGINA - 1);
-    if (error) throw error;
+    if (error) throw erroDoBanco(error);
     linhas.push(...(data ?? []));
     if (!data || data.length < PAGINA) return linhas;
   }
@@ -35,10 +36,10 @@ export async function exportarMeusDados() {
     supabase.from("ia_consentimentos").select("aceito_em").maybeSingle(),
     supabase.from("ia_uso").select("dia, leituras").order("dia"),
   ]);
-  if (erroPreferencias) throw erroPreferencias;
-  if (erroAparelhos) throw erroAparelhos;
-  if (erroAceite) throw erroAceite;
-  if (erroUso) throw erroUso;
+  if (erroPreferencias) throw erroDoBanco(erroPreferencias);
+  if (erroAparelhos) throw erroDoBanco(erroAparelhos);
+  if (erroAceite) throw erroDoBanco(erroAceite);
+  if (erroUso) throw erroDoBanco(erroUso);
 
   const [categorias, compromissos, lancamentos, rendas, recebimentos, comprovantes, cartoes] = await Promise.all([
     todas((de, ate) =>

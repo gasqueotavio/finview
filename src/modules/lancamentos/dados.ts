@@ -5,6 +5,7 @@ import { createClient } from "@/shared/db/server";
 import type { LinhaLancamento } from "@/shared/db/views";
 import { combinaComTexto, type FiltrosHistorico } from "./historico";
 import { comprovantesPorLancamento, type Comprovante } from "./comprovantes";
+import { erroDoBanco } from "@/shared/db/erro";
 
 export type Situacao = "pendente" | "pago" | "cancelado" | "atrasado";
 
@@ -64,7 +65,7 @@ async function paraLancamentos(supabase: Supabase, linhas: LinhaLancamento[], us
       .from("compromissos")
       .select("id, total_parcelas")
       .in("id", idsCompromissos);
-    if (erroCompromissos) throw erroCompromissos;
+    if (erroCompromissos) throw erroDoBanco(erroCompromissos);
     for (const c of compromissos) totais.set(c.id, c.total_parcelas);
   }
   const comprovantes = await comprovantesPorLancamento(supabase, linhas.map((l) => l.id), userId);
@@ -106,7 +107,7 @@ export async function listarLancamentosDoMes(ano: number, mes: number): Promise<
     .neq("status", "cancelado")
     .order("data_vencimento");
 
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
   return paraLancamentos(supabase, data as LinhaLancamento[], usuario.id);
 }
 
@@ -136,7 +137,7 @@ export async function buscarLancamentos(f: FiltrosHistorico): Promise<{ lancamen
     .order("data_vencimento", { ascending: false })
     .order("id")
     .limit(LIMITE_HISTORICO);
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   const linhas = data as LinhaLancamento[];
   const todos = await paraLancamentos(supabase, linhas, usuario.id);
@@ -157,7 +158,7 @@ export async function resumoDoMes(ano: number, mes: number): Promise<ResumoMensa
     .eq("mes", inicio)
     .maybeSingle();
 
-  if (error) throw error;
+  if (error) throw erroDoBanco(error);
 
   return {
     totalPrevisto: Number(data?.total_previsto ?? 0),
