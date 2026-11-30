@@ -32,7 +32,8 @@ export const valorEmReais = z
   .trim()
   .min(1, "Informe o valor")
   .transform(paraNumero)
-  .pipe(z.number({ error: "Valor inválido" }).positive("O valor deve ser maior que zero").max(999_999_999_999))
+  // Mesmo teto da máscara do campo (MAX_DIGITOS_REAIS) e de numeric(14,2) no banco.
+  .pipe(z.number({ error: "Valor inválido" }).positive("O valor deve ser maior que zero").max(999_999_999_999.99, "Valor alto demais"))
   .transform((n) => Math.round(n * 100) / 100);
 
 export const compromissoSchema = z

@@ -40,7 +40,7 @@ export async function exportarMeusDados() {
   if (erroAceite) throw erroAceite;
   if (erroUso) throw erroUso;
 
-  const [categorias, compromissos, lancamentos] = await Promise.all([
+  const [categorias, compromissos, lancamentos, rendas, recebimentos] = await Promise.all([
     todas((de, ate) =>
       supabase.from("categorias").select("id, chave, nome_enc, cor, arquivada, criado_em").order("criado_em").range(de, ate),
     ),
@@ -60,6 +60,21 @@ export async function exportarMeusDados() {
           "id, compromisso_id, categoria_id, tipo, descricao_enc, observacao_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, status, criado_em",
         )
         .order("data_vencimento")
+        .order("id")
+        .range(de, ate),
+    ),
+    todas((de, ate) =>
+      supabase
+        .from("rendas")
+        .select("id, descricao_enc, valor, valor_variavel, dia_recebimento, inicio, encerrada_em, criado_em")
+        .order("criado_em")
+        .range(de, ate),
+    ),
+    todas((de, ate) =>
+      supabase
+        .from("recebimentos")
+        .select("id, renda_id, descricao_enc, valor, valor_estimado, competencia, data_prevista, data_recebimento, valor_recebido, criado_em")
+        .order("data_prevista")
         .order("id")
         .range(de, ate),
     ),
@@ -125,6 +140,28 @@ export async function exportarMeusDados() {
       ano_referencia: l.ano_referencia,
       status: l.status,
       criado_em: l.criado_em,
+    })),
+    rendas: rendas.map((r) => ({
+      id: r.id,
+      descricao: decifrar(r.descricao_enc, id),
+      valor_por_mes: Number(r.valor),
+      valor_variavel: r.valor_variavel,
+      dia_do_recebimento: r.dia_recebimento,
+      primeiro_mes: r.inicio,
+      encerrada_em: r.encerrada_em,
+      criada_em: r.criado_em,
+    })),
+    recebimentos: recebimentos.map((r) => ({
+      id: r.id,
+      descricao: decifrar(r.descricao_enc, id),
+      renda_id: r.renda_id,
+      valor_previsto: Number(r.valor),
+      valor_estimado: r.valor_estimado,
+      mes: r.competencia,
+      data_prevista: r.data_prevista,
+      recebido_em: r.data_recebimento,
+      valor_recebido: r.valor_recebido === null ? null : Number(r.valor_recebido),
+      criado_em: r.criado_em,
     })),
   };
 }

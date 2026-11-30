@@ -5,12 +5,14 @@ import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { listarCategorias } from "@/lib/dados/categorias";
 import { listarLancamentosDoMes, resumoDoMes } from "@/lib/dados/lancamentos";
-import { somarMeses } from "@/lib/financeiro";
+import { listarRecebimentosDoMes, listarRendas } from "@/lib/dados/rendas";
+import { resumirRenda, somarMeses } from "@/lib/financeiro";
 import { hojeEmBrasilia } from "@/lib/formato";
 import { ContasAnuais } from "./contas-anuais";
 import { DestaqueDoMes } from "./destaque-mes";
 import { GastosPorCategoria } from "./gastos-categoria";
 import { ListaContas, type CategoriaResumida } from "./lista-contas";
+import { RendaDoMes } from "./renda-do-mes";
 
 export const metadata = { title: "Início · FinView" };
 
@@ -35,11 +37,14 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const mesAtual = referencia === hoje.slice(0, 7);
   const dataRef = new Date(`${referencia}-01T00:00:00Z`);
 
-  const [resumo, lancamentos, listaCategorias] = await Promise.all([
+  const [resumo, lancamentos, listaCategorias, recebimentos, rendas] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
     listarCategorias(),
+    listarRecebimentosDoMes(ano, mes),
+    listarRendas(),
   ]);
+  const resumoRenda = resumirRenda(recebimentos);
   const categorias: Record<string, CategoriaResumida> = Object.fromEntries(
     listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor }]),
   );
@@ -58,6 +63,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
       <DestaqueDoMes
         nomeDoMes={nomeDoMes.format(dataRef)}
         resumo={resumo}
+        renda={recebimentos.length > 0 ? resumoRenda : null}
         contasAtrasadas={lancamentos.filter((l) => l.situacao === "atrasado").length}
       />
 
@@ -67,6 +73,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
           <ListaContas lancamentos={lancamentos} categorias={categorias} hoje={hoje} />
         </div>
         <aside className="flex min-w-0 flex-col gap-10">
+          <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />
           <GastosPorCategoria lancamentos={lancamentos} categorias={categorias} />
           {mesAtual && <ContasAnuais hoje={hoje} />}
         </aside>
