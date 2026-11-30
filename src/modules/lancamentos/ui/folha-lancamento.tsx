@@ -19,6 +19,7 @@ import { AmostraCategoria } from "@/shared/componentes/icones";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { InputValor } from "@/shared/componentes/campo-valor";
 import type { Lancamento } from "../dados";
 import { formatarData, formatarMoeda, prazoRelativo } from "@/shared/formato";
 import { cn } from "@/shared/utils";
@@ -237,10 +238,9 @@ function FormEditarAvulso({
       </Campo>
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Valor" htmlFor="editar-valor" erro={erro("valor")}>
-          <Input
+          <InputValor
             id="editar-valor"
             name="valor"
-            inputMode="decimal"
             defaultValue={v?.valor ?? formatarValor(l.situacao === "pago" && l.valorPago !== null ? l.valorPago : l.valor)}
             aria-invalid={Boolean(erro("valor"))}
             className={estiloInput}
@@ -328,10 +328,9 @@ function FormPagar({ l, hoje, aoConcluir }: { l: Lancamento; hoje: string; aoCon
       <input type="hidden" name="id" value={l.id} />
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Valor pago" htmlFor="valorPago" erro={estado.erros?.valorPago?.[0]}>
-          <Input
+          <InputValor
             id="valorPago"
             name="valorPago"
-            inputMode="decimal"
             defaultValue={formatarValor(l.valor)}
             aria-invalid={Boolean(estado.erros?.valorPago)}
             className={estiloInput}
@@ -370,10 +369,9 @@ function FormValorReal({ l, aoConcluir }: { l: Lancamento; aoConcluir: () => voi
         erro={estado.erros?.valor?.[0] ?? estado.mensagem}
         ajuda="A conta chegou? Troque a estimativa pelo valor real."
       >
-        <Input
+        <InputValor
           id="valor"
           name="valor"
-          inputMode="decimal"
           defaultValue={formatarValor(l.valor)}
           aria-invalid={Boolean(estado.erros?.valor)}
           className={estiloInput}

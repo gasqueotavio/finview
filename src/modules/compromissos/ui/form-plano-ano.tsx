@@ -6,6 +6,7 @@ import { CampoData } from "@/shared/componentes/campo-data";
 import { Campo, Selecao, estiloInput } from "@/shared/componentes/campos";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { InputValor, valorMascarado } from "@/shared/componentes/campo-valor";
 import { compararCotaUnica, dividirEmParcelas } from "../financeiro";
 import { formatarMoeda } from "@/shared/formato";
 import { cn } from "@/shared/utils";
@@ -14,7 +15,6 @@ import { replanejarAno, type EstadoForm } from "../acoes";
 
 const estadoInicial: EstadoForm = {};
 
-const formatarValor = (n: number) => n.toFixed(2).replace(".", ",");
 
 type Props = {
   compromissoId: string;
@@ -29,9 +29,9 @@ export function FormPlanoAno({ compromissoId, ano, total, parcelas, primeiroVenc
   const v = estado.valores;
   const erro = (campo: string) => estado.erros?.[campo]?.[0];
 
-  const [valorCotaUnica, setValorCotaUnica] = useState(v?.valorCotaUnica ?? formatarValor(total));
+  const [valorCotaUnica, setValorCotaUnica] = useState(() => valorMascarado(v?.valorCotaUnica ?? total));
   const [dataCotaUnica, setDataCotaUnica] = useState(v?.dataCotaUnica ?? primeiroVencimento);
-  const [valorParcelado, setValorParcelado] = useState(v?.valorParcelado ?? formatarValor(total));
+  const [valorParcelado, setValorParcelado] = useState(() => valorMascarado(v?.valorParcelado ?? total));
   const [numParcelas, setNumParcelas] = useState(v?.parcelas ?? String(parcelas > 1 ? parcelas : 3));
   const [dataPrimeira, setDataPrimeira] = useState(v?.dataPrimeiraParcela ?? primeiroVencimento);
   const [rendimento, setRendimento] = useState("10");
@@ -55,12 +55,11 @@ export function FormPlanoAno({ compromissoId, ano, total, parcelas, primeiroVenc
       <div className="grid gap-3 md:grid-cols-2">
         <Opcao titulo="Cota única" destaque={melhor === "cota_unica"}>
           <Campo rotulo="Valor com desconto" htmlFor="valorCotaUnica" erro={erro("valorCotaUnica")}>
-            <Input
+            <InputValor
               id="valorCotaUnica"
               name="valorCotaUnica"
-              inputMode="decimal"
               value={valorCotaUnica}
-              onChange={(e) => setValorCotaUnica(e.target.value)}
+              onValueChange={setValorCotaUnica}
               aria-invalid={Boolean(erro("valorCotaUnica"))}
               className={estiloInput}
             />
@@ -81,12 +80,11 @@ export function FormPlanoAno({ compromissoId, ano, total, parcelas, primeiroVenc
 
         <Opcao titulo="Parcelado" destaque={melhor === "parcelado"}>
           <Campo rotulo="Valor total" htmlFor="valorParcelado" erro={erro("valorParcelado")}>
-            <Input
+            <InputValor
               id="valorParcelado"
               name="valorParcelado"
-              inputMode="decimal"
               value={valorParcelado}
-              onChange={(e) => setValorParcelado(e.target.value)}
+              onValueChange={setValorParcelado}
               aria-invalid={Boolean(erro("valorParcelado"))}
               className={estiloInput}
             />

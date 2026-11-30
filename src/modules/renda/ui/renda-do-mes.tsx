@@ -18,6 +18,7 @@ import { Valor } from "@/shared/componentes/dinheiro";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { InputValor } from "@/shared/componentes/campo-valor";
 import type { Recebimento, ResumoRenda } from "../dominio";
 import { formatarData, formatarMoeda } from "@/shared/formato";
 import { cn } from "@/shared/utils";
@@ -283,10 +284,9 @@ function FormEditarPrevisao({ r, aoVoltar, aoFechar }: { r: Recebimento; aoVolta
       )}
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Valor previsto" htmlFor="valorPrevisto" erro={estado.erros?.valor?.[0]}>
-          <Input
+          <InputValor
             id="valorPrevisto"
             name="valor"
-            inputMode="decimal"
             defaultValue={v?.valor ?? emReais(r.valor)}
             aria-invalid={Boolean(estado.erros?.valor)}
             className={estiloInput}
@@ -334,10 +334,9 @@ function FormConfirmar({ r, hoje, aoVoltar, aoFechar }: { r: Recebimento; hoje: 
       <input type="hidden" name="id" value={r.id} />
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Valor recebido" htmlFor="valorRecebido" erro={estado.erros?.valor?.[0]}>
-          <Input
+          <InputValor
             id="valorRecebido"
             name="valor"
-            inputMode="decimal"
             autoFocus={r.valorEstimado}
             defaultValue={estado.valores?.valor ?? emReais(r.valor)}
             aria-invalid={Boolean(estado.erros?.valor)}

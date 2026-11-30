@@ -9,6 +9,7 @@ import { CampoValor } from "@/shared/componentes/campo-valor";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { InputValor } from "@/shared/componentes/campo-valor";
 import { TIPOS_COMPROMISSO } from "../catalogo";
 import type { Categoria } from "@/modules/categorias";
 import type { CompromissoEditavel } from "../dados";
@@ -86,10 +87,9 @@ export function FormEditarCompromisso({ compromisso: c, categorias }: { compromi
               erro={erro("saldoDevedor")}
               ajuda="Mudou? Atualize com o valor do extrato: ele vira o novo ponto de partida."
             >
-              <Input
+              <InputValor
                 id="saldoDevedor"
                 name="saldoDevedor"
-                inputMode="decimal"
                 defaultValue={v?.saldoDevedor ?? saldoAtual}
                 aria-invalid={Boolean(erro("saldoDevedor"))}
                 className={estiloInput}

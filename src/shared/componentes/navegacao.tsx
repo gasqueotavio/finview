@@ -25,7 +25,8 @@ export function NavegacaoLateral() {
   useEffect(() => {
     function aoTeclar(e: KeyboardEvent) {
       const alvo = e.target as HTMLElement;
-      if (e.key.toLowerCase() !== "n" || e.ctrlKey || e.metaKey || e.altKey) return;
+      // O preenchimento automático do navegador dispara keydown sem `key`.
+      if (typeof e.key !== "string" || e.key.toLowerCase() !== "n" || e.ctrlKey || e.metaKey || e.altKey) return;
       if (alvo.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(alvo.tagName)) return;
       e.preventDefault();
       setAdicionando(true);

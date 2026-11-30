@@ -3,11 +3,14 @@
 import { useRef, useState } from "react";
 import { SeloIA } from "@/shared/componentes/campos";
 import { completarCentavos, mascararValor, normalizarValorColado } from "@/shared/formato";
+import { Input } from "@/shared/ui/input";
 import { cn } from "@/shared/utils";
 
-function valorInicial(defaultValue?: string) {
-  if (!defaultValue) return "";
-  const mascarado = mascararValor(normalizarValorColado(defaultValue));
+/** Um valor vindo de fora ("3500,00", "3500.5", 3500) já no formato da máscara: "3.500,00". */
+export function valorMascarado(valor?: string | number | null) {
+  if (valor === undefined || valor === null || valor === "") return "";
+  const texto = typeof valor === "number" ? valor.toFixed(2).replace(".", ",") : valor;
+  const mascarado = mascararValor(normalizarValorColado(texto));
   return mascarado ? completarCentavos(mascarado) : "";
 }
 
@@ -22,9 +25,74 @@ function posicaoApos(texto: string, significativos: number) {
 }
 
 /**
- * Valor em destaque no topo do formulário, alinhado à esquerda como num extrato.
- * Máscara de reais enquanto digita ("3500" → "3.500") e centavos completados ao sair do campo.
+ * Máscara de reais enquanto digita ("3500" → "3.500"), centavos completados ao sair do campo
+ * e colagem de "R$ 3.500,50" ou "3500.50". Devolve as props para espalhar no <input>.
  */
+function useMascaraValor(texto: string, mudar: (novo: string) => void) {
+  const ref = useRef<HTMLInputElement>(null);
+
+  // Aplica a máscara e devolve o cursor para junto do que a pessoa digitou.
+  function aplicar(bruto: string, cursor: number) {
+    const mascarado = mascararValor(bruto);
+    const el = ref.current;
+    if (mascarado === null) {
+      // Passou do limite: ignora a tecla e mantém o cursor onde estava.
+      const voltar = Math.max(0, cursor - (bruto.length - texto.length));
+      mudar(texto);
+      requestAnimationFrame(() => el?.setSelectionRange(voltar, voltar));
+      return;
+    }
+    const significativos = bruto.slice(0, cursor).replace(/[^\d,]/g, "").length;
+    const posicao = posicaoApos(mascarado, significativos);
+    mudar(mascarado);
+    requestAnimationFrame(() => {
+      if (el && document.activeElement === el) el.setSelectionRange(posicao, posicao);
+    });
+  }
+
+  return {
+    ref,
+    value: texto,
+    inputMode: "decimal" as const,
+    autoComplete: "off",
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) => aplicar(e.target.value, e.target.selectionStart ?? e.target.value.length),
+    onPaste: (e: React.ClipboardEvent<HTMLInputElement>) => {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const colado = normalizarValorColado(e.clipboardData.getData("text"));
+      const inicio = el.selectionStart ?? texto.length;
+      const fim = el.selectionEnd ?? texto.length;
+      aplicar(texto.slice(0, inicio) + colado + texto.slice(fim), inicio + colado.length);
+    },
+    onBlur: () => mudar(completarCentavos(texto)),
+  };
+}
+
+type PropsInputValor = Omit<
+  React.ComponentProps<typeof Input>,
+  "value" | "defaultValue" | "onChange" | "onPaste" | "onBlur" | "inputMode" | "type"
+> & {
+  /** Valor inicial (modo não controlado). */
+  defaultValue?: string;
+  /** Modo controlado: o formulário guarda o texto (já mascarado) e reage a cada mudança. */
+  value?: string;
+  onValueChange?: (texto: string) => void;
+};
+
+/** Campo de valor em reais do tamanho dos demais campos, com a mesma máscara do CampoValor. */
+export function InputValor({ defaultValue, value, onValueChange, ...props }: PropsInputValor) {
+  const [interno, setInterno] = useState(() => valorMascarado(defaultValue));
+  const controlado = value !== undefined;
+  const texto = controlado ? value : interno;
+  const mascara = useMascaraValor(texto, (novo) => {
+    if (!controlado) setInterno(novo);
+    onValueChange?.(novo);
+  });
+
+  return <Input placeholder="0,00" {...props} {...mascara} />;
+}
+
+/** Valor em destaque no topo do formulário, alinhado à esquerda como num extrato. */
 export function CampoValor({
   id,
   name,
@@ -43,27 +111,8 @@ export function CampoValor({
   /** Valor sugerido pela IA (ver Campo). */
   destaque?: boolean;
 }) {
-  const [texto, setTexto] = useState(() => valorInicial(defaultValue));
-  const ref = useRef<HTMLInputElement>(null);
-
-  // Aplica a máscara e devolve o cursor para junto do que a pessoa digitou.
-  function aplicar(bruto: string, cursor: number) {
-    const mascarado = mascararValor(bruto);
-    const el = ref.current;
-    if (mascarado === null) {
-      // Passou do limite: ignora a tecla e mantém o cursor onde estava.
-      const voltar = Math.max(0, cursor - (bruto.length - texto.length));
-      setTexto(texto);
-      requestAnimationFrame(() => el?.setSelectionRange(voltar, voltar));
-      return;
-    }
-    const significativos = bruto.slice(0, cursor).replace(/[^\d,]/g, "").length;
-    const posicao = posicaoApos(mascarado, significativos);
-    setTexto(mascarado);
-    requestAnimationFrame(() => {
-      if (el && document.activeElement === el) el.setSelectionRange(posicao, posicao);
-    });
-  }
+  const [texto, setTexto] = useState(() => valorMascarado(defaultValue));
+  const mascara = useMascaraValor(texto, setTexto);
 
   // Valores longos diminuem a fonte para caber na tela do celular.
   const tamanho = texto.length <= 10 ? "text-[40px]" : texto.length <= 14 ? "text-[32px]" : "text-[26px]";
@@ -83,24 +132,11 @@ export function CampoValor({
       >
         <span className="text-xl text-muted-foreground">R$</span>
         <input
-          ref={ref}
+          {...mascara}
           id={id}
           name={name}
           required
-          inputMode="decimal"
-          autoComplete="off"
           placeholder="0,00"
-          value={texto}
-          onChange={(e) => aplicar(e.target.value, e.target.selectionStart ?? e.target.value.length)}
-          onPaste={(e) => {
-            e.preventDefault();
-            const el = e.currentTarget;
-            const colado = normalizarValorColado(e.clipboardData.getData("text"));
-            const inicio = el.selectionStart ?? texto.length;
-            const fim = el.selectionEnd ?? texto.length;
-            aplicar(texto.slice(0, inicio) + colado + texto.slice(fim), inicio + colado.length);
-          }}
-          onBlur={() => setTexto((atual) => completarCentavos(atual))}
           autoFocus={autoFocus}
           aria-invalid={Boolean(erro)}
           className={cn(

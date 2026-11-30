@@ -7,7 +7,7 @@ import { CampoData } from "@/shared/componentes/campo-data";
 import { Campo, estiloInput } from "@/shared/componentes/campos";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
+import { InputValor } from "@/shared/componentes/campo-valor";
 import { formatarMoeda } from "@/shared/formato";
 import { cancelarCompromisso, quitarCompromisso, type EstadoForm } from "../acoes";
 
@@ -82,10 +82,9 @@ function FormQuitar({ id, saldoDevedor, hoje, aoConcluir }: { id: string; saldoD
       )}
       <div className="grid grid-cols-2 gap-3">
         <Campo rotulo="Valor da quitação" htmlFor="valorQuitacao" erro={estado.erros?.valor?.[0]}>
-          <Input
+          <InputValor
             id="valorQuitacao"
             name="valor"
-            inputMode="decimal"
             defaultValue={estado.valores?.valor ?? (saldoDevedor ? saldoDevedor.toFixed(2).replace(".", ",") : "")}
             aria-invalid={Boolean(estado.erros?.valor)}
             className={estiloInput}

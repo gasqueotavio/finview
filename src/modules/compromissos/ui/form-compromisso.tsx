@@ -7,6 +7,7 @@ import { CampoValor } from "@/shared/componentes/campo-valor";
 import { CampoData } from "@/shared/componentes/campo-data";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
+import { InputValor } from "@/shared/componentes/campo-valor";
 import { FREQUENCIAS, TIPOS_COMPROMISSO, type ModeloGasto, type TipoCompromisso } from "../catalogo";
 import type { Categoria } from "@/modules/categorias";
 import { criarCompromisso, type EstadoForm } from "../acoes";
@@ -180,10 +181,9 @@ export function FormCompromisso({ modelo, categorias }: Props) {
                 ajuda="O valor que o banco ou a administradora mostra hoje. As parcelas pagas a partir de amanhã são descontadas dele."
                 className={comJuros ? undefined : "sm:col-span-2"}
               >
-                <Input
+                <InputValor
                   id="saldoDevedor"
                   name="saldoDevedor"
-                  inputMode="decimal"
                   placeholder="Ex.: 47.000,00"
                   defaultValue={v?.saldoDevedor ?? ""}
                   aria-invalid={Boolean(erro("saldoDevedor"))}
