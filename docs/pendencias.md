@@ -11,7 +11,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Engenharia
 
-- [ ] **CI.** Não há `.github/workflows`. Rodar `npm run lint`, `npm test` e `npm run build` em todo push e PR.
 - [ ] **Testes do núcleo financeiro.** A renda tem testes (`tests/renda.test.ts`, `resumo-renda`, `mascara-valor`), mas
       compromissos continuam com pouca cobertura: geração das recorrências, quitação antecipada, cancelamento, contas
       anuais, Tabela Price e saldo devedor (`tests/financeiro.test.ts` é pequeno). As regras do banco podem ser testadas
@@ -38,6 +37,7 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **CI** (GitHub Actions: lint, tipos, testes e build em todo push e PR, sem segredos). PR #9.
 - [x] **Erros do Supabase aparecem cortados na tela** (`erroDoBanco()` em `src/shared/db/erro.ts`; a tela de erro
       mostra a mensagem em desenvolvimento). PR #8.
 - [x] **Forma de pagamento / cartão de crédito** (cartões com fechamento e vencimento; gasto, parcelamento e
