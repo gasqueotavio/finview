@@ -5,9 +5,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Aviso de mudança na Política de Privacidade.** A Política promete avisar no app antes de uma mudança relevante
-      valer, e a versão de 30/11/2026 (arquivos de comprovantes guardados) mudou sem esse aviso. Falta um aviso que
-      apareça uma vez para cada conta (guardar a versão vista) e, para quem já tem conta, a data de quando passa a valer.
 - [ ] **Forma de pagamento / cartão de crédito.** Gasto feito no cartão e a fatura do cartão são lançamentos soltos, e
       é fácil contar o mesmo dinheiro duas vezes. Ideia: cadastrar cartões (dia de fechamento e de vencimento) e um
       gasto "no cartão X" entra na fatura do mês certo em vez de virar uma conta própria.
@@ -43,6 +40,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Aviso de mudança na Política de Privacidade** (faixa uma vez por conta, versão vista no `user_metadata`;
+      precisa entrar em produção junto com o PR #5). PR #6.
 - [x] **Comprovante e linha digitável** (código para pagamento com "Copiar código"; comprovantes cifrados no Storage,
       com o boleto lido pela IA já anexado; fila para apagar os arquivos excluídos; migrations 16 e 17 aplicadas em
       produção). PR #5.
