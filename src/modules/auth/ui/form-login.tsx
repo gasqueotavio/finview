@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
+import { CampoCaptcha } from "@/shared/componentes/captcha";
 import { entrar, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -23,6 +24,7 @@ export function LoginForm() {
           Esqueci minha senha
         </Link>
       </div>
+      <CampoCaptcha reiniciar={estado} />
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}

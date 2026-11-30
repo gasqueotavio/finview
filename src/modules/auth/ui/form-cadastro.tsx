@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { CampoCaptcha } from "@/shared/componentes/captcha";
 import { cadastrar, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -36,6 +37,7 @@ export function CadastroForm() {
         erros={estado.erros?.confirmacao}
       />
       <p className="text-xs text-muted-foreground">Mínimo de 10 caracteres, com maiúscula, minúscula, número e símbolo.</p>
+      <CampoCaptcha reiniciar={estado} />
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}

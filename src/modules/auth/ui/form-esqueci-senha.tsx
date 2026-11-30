@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/shared/ui/button";
+import { CampoCaptcha } from "@/shared/componentes/captcha";
 import { pedirNovaSenha, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -27,6 +28,7 @@ export function FormEsqueciSenha() {
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Campo nome="email" rotulo="E-mail" tipo="email" autoComplete="email" erros={estado.erros?.email} />
+      <CampoCaptcha reiniciar={estado} />
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}

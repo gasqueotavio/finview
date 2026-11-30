@@ -60,6 +60,7 @@ Pré-requisitos: Node.js 22+ e um projeto no Supabase.
    | `GEMINI_API_KEY` | Chave do Google AI Studio para ler boletos com IA ([criar](https://aistudio.google.com/apikey)). Só no servidor; sem ela o botão não aparece |
    | `GEMINI_MODEL` | Modelo "flash" gratuito usado na leitura (padrão: `gemini-3.6-flash`) |
    | `FINVIEW_EMAILS_DONO` | E-mail(s), separados por vírgula, de quem vê "Saúde do FinView" em Minha conta (crons e erros do servidor) e recebe o aviso de falha no celular |
+   | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Chave do site do Cloudflare Turnstile (captcha no cadastro, login e recuperação de senha). A chave secreta fica no painel do Supabase. Sem ela, o captcha não aparece |
 
 3. Aplique as migrations no banco e gere os tipos:
 

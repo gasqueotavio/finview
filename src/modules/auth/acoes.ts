@@ -13,6 +13,15 @@ export type EstadoForm = {
   erros?: Record<string, string[] | undefined>;
 };
 
+/** Token do Cloudflare Turnstile (campo do CampoCaptcha). Sem captcha configurado, vem vazio. */
+function captchaDo(formData: FormData) {
+  const token = formData.get("captchaToken");
+  return typeof token === "string" && token ? token : undefined;
+}
+
+// Com o captcha ligado no Supabase, o token é obrigatório no cadastro, no login e na recuperação.
+const MENSAGEM_CAPTCHA = "Não conseguimos confirmar que você não é um robô. Aguarde a verificação e tente de novo.";
+
 export async function entrar(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
@@ -24,9 +33,11 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
   const { data, error } = await supabase.auth.signInWithPassword({
     email: parsed.data.email,
     password: parsed.data.senha,
+    options: { captchaToken: captchaDo(formData) },
   });
 
   if (error) {
+    if (error.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
     // Mensagem genérica para não revelar se o e-mail existe.
     if (error.code === "email_not_confirmed") {
       return { mensagem: "Confirme seu e-mail antes de entrar." };
@@ -54,10 +65,12 @@ export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`,
       // Quem se cadastra aceita a Política vigente: não precisa do aviso de mudança.
       data: { [CAMPO_VERSAO_VISTA]: VERSAO_POLITICA },
+      captchaToken: captchaDo(formData),
     },
   });
 
   if (error) {
+    if (error.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
     if (error.code === "weak_password") {
       return { mensagem: "Senha fraca ou já exposta em vazamentos. Escolha outra." };
     }
@@ -91,7 +104,11 @@ export async function pedirNovaSenha(_prev: EstadoForm, formData: FormData): Pro
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
     redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/redefinir-senha`,
+    captchaToken: captchaDo(formData),
   });
+
+  // Antes da resposta genérica: sem isso, um captcha recusado pareceria "link enviado".
+  if (error?.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
 
   if (error?.code === "over_email_send_rate_limit") {
     return { mensagem: "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo." };

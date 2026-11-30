@@ -128,6 +128,11 @@ export default function PrivacidadePage() {
           <strong>Google</strong>: apenas se você usar o login com Google.
         </li>
         <li>
+          <strong>Cloudflare Turnstile</strong>: verificação anti-robô no cadastro, no login com senha e na recuperação de
+          senha. Analisa sinais técnicos do navegador e do acesso (como IP e características do aparelho) para separar pessoas
+          de programas automáticos; não recebe seus dados financeiros.
+        </li>
+        <li>
           <strong>Provedor de envio de e-mails</strong>: para os e-mails de confirmação e recuperação de senha.
         </li>
         <li>
