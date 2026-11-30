@@ -40,13 +40,14 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const [resumo, lancamentos, listaCategorias, recebimentos, rendas] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
-    listarCategorias(),
+    // Com as arquivadas: contas antigas continuam mostrando nome e cor.
+    listarCategorias({ incluirArquivadas: true }),
     listarRecebimentosDoMes(ano, mes),
     listarRendas(),
   ]);
   const resumoRenda = resumirRenda(recebimentos);
   const categorias: Record<string, CategoriaResumida> = Object.fromEntries(
-    listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor }]),
+    listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor, arquivada: c.arquivada }]),
   );
 
   return (

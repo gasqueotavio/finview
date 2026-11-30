@@ -30,7 +30,7 @@ async function Conteudo({ params }: Pick<PageProps<"/compromissos/[id]/editar">,
   const parsed = z.uuid().safeParse((await params).id);
   if (!parsed.success) notFound();
 
-  const [compromisso, categorias] = await Promise.all([obterCompromisso(parsed.data), listarCategorias()]);
+  const [compromisso, categorias] = await Promise.all([obterCompromisso(parsed.data), listarCategorias({ incluirArquivadas: true })]);
   if (!compromisso) notFound();
 
   return (

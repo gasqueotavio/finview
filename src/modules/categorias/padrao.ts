@@ -20,3 +20,8 @@ export const CATEGORIAS_PADRAO = [
   { chave: "contribuicoes", nome: "Doações e contribuições", cor: "#78716c" },
   { chave: "outros", nome: "Outros", cor: "#94a3b8" },
 ] as const;
+
+/** Cores oferecidas ao criar ou editar uma categoria: as do catálogo e mais algumas. */
+export const CORES_CATEGORIA = [
+  ...new Set<string>([...CATEGORIAS_PADRAO.map((c) => c.cor), "#dc2626", "#ea580c", "#ca8a04", "#2563eb", "#7c3aed", "#be185d"]),
+];

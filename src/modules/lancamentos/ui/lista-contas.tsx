@@ -13,7 +13,7 @@ import { FolhaLancamento } from "./folha-lancamento";
 
 const diaDaSemana = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" });
 
-export type CategoriaResumida = { chave: string | null; nome: string; cor: string };
+export type CategoriaResumida = { chave: string | null; nome: string; cor: string; arquivada: boolean };
 
 type Props = {
   lancamentos: Lancamento[];

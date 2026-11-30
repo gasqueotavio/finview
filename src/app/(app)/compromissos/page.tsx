@@ -35,7 +35,7 @@ export default function CompromissosPage() {
 async function Conteudo() {
   await connection();
   const hoje = hojeEmBrasilia();
-  const [todos, listaCategorias] = await Promise.all([listarCompromissos(), listarCategorias()]);
+  const [todos, listaCategorias] = await Promise.all([listarCompromissos(), listarCategorias({ incluirArquivadas: true })]);
   const categorias = new Map<string, Cat>(listaCategorias.map((c) => [c.id, c]));
   const ativos = todos.filter((c) => c.status === "ativo");
   const encerrados = todos.filter((c) => c.status !== "ativo");

@@ -253,7 +253,10 @@ function FormEditarAvulso({
       <Campo rotulo="Categoria" htmlFor="editar-categoria" erro={erro("categoriaId")}>
         <Selecao id="editar-categoria" name="categoriaId" defaultValue={v?.categoriaId ?? l.categoriaId ?? ""}>
           <option value="">Sem categoria</option>
-          {Object.entries(categorias).map(([id, c]) => (
+          {/* Arquivadas não aparecem para escolher, a não ser a que o lançamento já usa. */}
+          {Object.entries(categorias)
+            .filter(([id, c]) => !c.arquivada || id === l.categoriaId)
+            .map(([id, c]) => (
             <option key={id} value={id}>
               {c.nome}
             </option>

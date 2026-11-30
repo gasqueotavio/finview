@@ -143,7 +143,8 @@ export function FormEditarCompromisso({ compromisso: c, categorias }: { compromi
           <Campo rotulo="Categoria" htmlFor="categoriaId" erro={erro("categoriaId")}>
             <Selecao id="categoriaId" name="categoriaId" defaultValue={v?.categoriaId ?? c.categoriaId ?? ""}>
               <option value="">Sem categoria</option>
-              {categorias.map((cat) => (
+              {/* Arquivadas não aparecem para escolher, a não ser a que o compromisso já usa. */}
+              {categorias.filter((cat) => !cat.arquivada || cat.id === c.categoriaId).map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.nome}
                 </option>
