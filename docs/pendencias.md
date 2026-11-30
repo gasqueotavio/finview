@@ -5,10 +5,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Cartão: o que ficou para depois do PR #7.** Lembretes e link de agenda por fatura (hoje avisam cada gasto do
-      cartão); pôr no cartão um compromisso já cadastrado; estorno (fatura menor que a soma dos itens, hoje recusado);
-      atalho para a fatura a partir do histórico. Mudar os dias do cartão não move o que já foi lançado (de propósito).
-
 ## Engenharia
 
 - [ ] **Captcha no cadastro e na recuperação de senha.** `[auth.captcha]` está desligado no `supabase/config.toml`
@@ -22,6 +18,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Cartão: melhorias** (estorno como crédito na fatura; lembretes e agenda por fatura; cartão em compromisso já
+      cadastrado; "Ver fatura" a partir do histórico; migration 21 aplicada em produção). PR #14.
 - [x] **Máscara nos campos de porcentagem** (taxa de juros e rendimento anual, com o "%" fixo). PR #13.
 - [x] **Monitoramento de erros** (sem serviço externo: resumo do pg_cron, execuções do cron da Vercel e erros do
       servidor no banco por 30 dias; quadro "Saúde do FinView" e push para `FINVIEW_EMAILS_DONO`; migrations 19 e 20
