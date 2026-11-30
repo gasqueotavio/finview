@@ -101,4 +101,7 @@ export const edicaoCompromissoSchema = z.object({
   saldoOriginal: z.preprocess(opcional, saldoEmReais.optional()),
   taxaJuros: z.preprocess(opcional, taxaMensal.optional()),
   taxaOriginal: z.preprocess(opcional, taxaMensal.optional()),
+  // Forma de pagamento: só muda se for diferente da que estava ao abrir (vazio = sem cartão).
+  cartaoId: z.preprocess(opcional, z.uuid().optional()),
+  cartaoOriginal: z.preprocess(opcional, z.uuid().optional()),
 });

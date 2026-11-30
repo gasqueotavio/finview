@@ -808,6 +808,14 @@ export type Database = {
         Returns: undefined
       }
       consumir_leitura_ia: { Args: never; Returns: number }
+      definir_cartao_compromisso: {
+        Args: {
+          p_cartao_id: string
+          p_compromisso_id: string
+          p_novo_inicio?: string
+        }
+        Returns: number
+      }
       desfazer_fatura: {
         Args: { p_cartao_id: string; p_vencimento: string }
         Returns: undefined
@@ -847,6 +855,8 @@ export type Database = {
       feed_agenda: {
         Args: { p_token_hash: string }
         Returns: {
+          cartao_id: string
+          cartao_nome_enc: string
           data_vencimento: string
           descricao_enc: string
           lancamento_id: string
@@ -897,6 +907,8 @@ export type Database = {
       notificacoes_do_dia: {
         Args: { p_hoje: string }
         Returns: {
+          cartao_id: string
+          cartao_nome_enc: string
           data_vencimento: string
           descricao_enc: string
           lancamento_id: string
@@ -912,6 +924,7 @@ export type Database = {
           p_cartao_id: string
           p_data: string
           p_descricao_ajuste_enc?: string
+          p_descricao_credito_enc?: string
           p_valor_pago?: number
           p_vencimento: string
         }

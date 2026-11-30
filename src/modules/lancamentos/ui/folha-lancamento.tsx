@@ -195,7 +195,7 @@ function Conteudo({
       {modo === null && (
         <div className="-mb-1 flex items-center justify-between gap-2 border-t pt-3">
           {l.ajusteFatura ? (
-            <p className="text-xs text-muted-foreground">Diferença entre o valor pago e os gastos da fatura. Sai ao desfazer o pagamento da fatura.</p>
+            <p className="text-xs text-muted-foreground">Diferença entre o valor pago da fatura e a soma dos gastos (juros e anuidade para mais; estorno e desconto para menos). Sai ao desfazer o pagamento da fatura.</p>
           ) : l.tipo === "avulso" ? (
             <>
               <Button variant="ghost" size="sm" className="-ml-2 rounded-md" onClick={() => setModo("editar")}>

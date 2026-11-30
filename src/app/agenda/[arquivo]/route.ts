@@ -1,5 +1,6 @@
 import type { NextRequest } from "next/server";
 import { gerarIcs, hashDoToken } from "@/modules/notificacoes/server";
+import { juntarEventosPorFatura } from "@/modules/notificacoes";
 import { decifrar } from "@/shared/crypto";
 import { createPublicClient } from "@/shared/db/publico";
 
@@ -16,7 +17,8 @@ export async function GET(_request: NextRequest, { params }: RouteContext<"/agen
   // Link trocado/desativado e conta sem lançamentos dão a mesma agenda vazia:
   // a resposta não revela se um token existe.
 
-  const ics = gerarIcs(
+  // Gastos no cartão: um evento por fatura ("Fatura Nubank"), não um por compra.
+  const eventos = juntarEventosPorFatura(
     data.map((l) => ({
       id: l.lancamento_id,
       descricao: decifrar(l.descricao_enc, l.user_id),
@@ -24,9 +26,10 @@ export async function GET(_request: NextRequest, { params }: RouteContext<"/agen
       estimado: l.valor_estimado,
       paga: l.status === "pago",
       vencimento: l.data_vencimento,
+      cartao: l.cartao_id && l.cartao_nome_enc ? { id: l.cartao_id, nome: decifrar(l.cartao_nome_enc, l.user_id) } : null,
     })),
-    { siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "" },
   );
+  const ics = gerarIcs(eventos, { siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "" });
 
   return new Response(ics, {
     headers: {

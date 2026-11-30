@@ -169,8 +169,8 @@ function FormPagarFatura({ f, hoje, aoConcluir }: { f: Fatura; hoje: string; aoC
         </Campo>
       </div>
       <p className="text-xs text-muted-foreground">
-        A soma dos gastos é <Valor valor={f.totalPendente} />. Se a fatura do banco veio maior (juros, anuidade, algo que
-        você não lançou), informe o valor dela: a diferença entra como ajuste.
+        A soma dos gastos é <Valor valor={f.totalPendente} />. Se a fatura do banco veio diferente, informe o valor dela: a
+        diferença entra como ajuste, para mais (juros, anuidade, algo que você não lançou) ou para menos (estorno, desconto).
       </p>
       {estado.mensagem && <p className="text-sm text-critico">{estado.mensagem}</p>}
       <Button size="lg" disabled={pendente} className="h-11 rounded-md text-sm">

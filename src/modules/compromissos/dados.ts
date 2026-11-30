@@ -108,6 +108,8 @@ export type CompromissoEditavel = {
   taxaJuros: number | null;
   /** A taxa foi calculada pelo app (saldo + parcelas), não informada do contrato. */
   taxaEstimada: boolean;
+  /** Cartão em que é cobrado (as parcelas entram na fatura dele). */
+  cartaoId: string | null;
 };
 
 export async function obterCompromisso(id: string): Promise<CompromissoEditavel | null> {
@@ -123,12 +125,13 @@ export async function obterCompromisso(id: string): Promise<CompromissoEditavel 
   if (!c) return null;
   const linha = c as SemNulos<typeof c, "id" | "tipo" | "status" | "descricao_enc" | "valor_parcela" | "valor_variavel">;
 
-  const { count, error: erroContagem } = await supabase
-    .from("lancamentos")
-    .select("id", { count: "exact", head: true })
-    .eq("compromisso_id", id)
-    .eq("status", "pago");
+  // vw_compromissos_resumo é anterior à coluna cartao_id (c.* foi expandido na criação).
+  const [{ count, error: erroContagem }, { data: cartao, error: erroCartao }] = await Promise.all([
+    supabase.from("lancamentos").select("id", { count: "exact", head: true }).eq("compromisso_id", id).eq("status", "pago"),
+    supabase.from("compromissos").select("cartao_id").eq("id", id).single(),
+  ]);
   if (erroContagem) throw erroDoBanco(erroContagem);
+  if (erroCartao) throw erroDoBanco(erroCartao);
 
   return {
     id: linha.id,
@@ -144,5 +147,6 @@ export async function obterCompromisso(id: string): Promise<CompromissoEditavel 
     saldoInformadoEm: linha.saldo_informado_em,
     taxaJuros: linha.taxa_juros_mensal === null ? null : Number(linha.taxa_juros_mensal),
     taxaEstimada: Boolean(linha.taxa_estimada),
+    cartaoId: cartao.cartao_id,
   };
 }

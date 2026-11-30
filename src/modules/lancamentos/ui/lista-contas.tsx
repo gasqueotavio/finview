@@ -23,6 +23,8 @@ type Props = {
   /** Por id, inclusive arquivados (faturas antigas). */
   cartoes?: Record<string, CartaoResumido>;
   hoje: string;
+  /** "cartaoId:AAAA-MM-DD": abre essa fatura ao carregar (atalho vindo do histórico). */
+  faturaInicial?: string;
 };
 
 /** Uma linha da lista: uma conta solta ou uma fatura de cartão (que junta vários gastos). */
@@ -30,7 +32,7 @@ type Entrada = { tipo: "conta"; l: Lancamento } | { tipo: "fatura"; f: Fatura };
 
 const emAberto = (l: Lancamento) => l.situacao === "pendente" || l.situacao === "atrasado";
 
-export function ListaContas({ lancamentos, categorias, cartoes = {}, hoje }: Props) {
+export function ListaContas({ lancamentos, categorias, cartoes = {}, hoje, faturaInicial }: Props) {
   const [, iniciar] = useTransition();
   // Some da lista "a pagar" na hora; o servidor confirma em seguida.
   const [lista, marcarPago] = useOptimistic(lancamentos, (atual, id: string) =>
@@ -41,7 +43,7 @@ export function ListaContas({ lancamentos, categorias, cartoes = {}, hoje }: Pro
 
   // Guarda só o id/chave: depois de pagar ou corrigir o valor, o painel mostra os dados novos.
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
-  const [faturaChave, setFaturaChave] = useState<string | null>(null);
+  const [faturaChave, setFaturaChave] = useState<string | null>(faturaInicial ?? null);
   const selecionado = lista.find((l) => l.id === selecionadoId) ?? null;
 
   // Gastos no cartão viram uma linha por fatura: o dinheiro sai uma vez só, no vencimento dela.

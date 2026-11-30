@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { CircleAlert, CircleCheck, Clock } from "lucide-react";
 import { Valor } from "@/shared/componentes/dinheiro";
 import { AmostraCategoria } from "@/shared/componentes/icones";
@@ -26,6 +27,7 @@ export function ListaHistorico({
   // Guarda só o id: depois de uma ação, o painel mostra os dados novos que vêm do servidor.
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
   const selecionado = lancamentos.find((l) => l.id === selecionadoId) ?? null;
+  const router = useRouter();
 
   return (
     <>
@@ -60,6 +62,8 @@ export function ListaHistorico({
         categorias={categorias}
         hoje={hoje}
         aoFechar={() => setSelecionadoId(null)}
+        // A fatura (todos os gastos dela, pagar, ajuste) fica no início, no mês do vencimento.
+        aoAbrirFatura={(l) => router.push(`/dashboard?mes=${l.dataVencimento.slice(0, 7)}&fatura=${l.cartaoId}:${l.dataVencimento}`)}
       />
     </>
   );

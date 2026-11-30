@@ -13,6 +13,7 @@ import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import { TIPOS_COMPROMISSO } from "../catalogo";
 import type { Categoria } from "@/modules/categorias";
+import type { Cartao } from "@/modules/cartoes";
 import type { CompromissoEditavel } from "../dados";
 import { formatarData } from "@/shared/formato";
 import { editarCompromisso, excluirCompromisso, type EstadoForm } from "../acoes";
@@ -21,7 +22,16 @@ const estadoInicial: EstadoForm = {};
 const formatarValor = (n: number) => n.toFixed(2).replace(".", ",");
 const formatarTaxa = (n: number) => n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 
-export function FormEditarCompromisso({ compromisso: c, categorias }: { compromisso: CompromissoEditavel; categorias: Categoria[] }) {
+export function FormEditarCompromisso({
+  compromisso: c,
+  categorias,
+  cartoes = [],
+}: {
+  compromisso: CompromissoEditavel;
+  categorias: Categoria[];
+  /** Cartões ativos e o atual (mesmo arquivado). */
+  cartoes?: Cartao[];
+}) {
   const [estado, acao, pendente] = useActionState(editarCompromisso, estadoInicial);
   const [confirmando, setConfirmando] = useState(false);
   const v = estado.valores;
@@ -38,6 +48,28 @@ export function FormEditarCompromisso({ compromisso: c, categorias }: { compromi
     <>
       <form action={acao} className="flex flex-col">
         <input type="hidden" name="id" value={c.id} />
+        <input type="hidden" name="cartaoOriginal" value={c.cartaoId ?? ""} />
+        {/* Sem o campo na tela (conta anual, encerrado ou sem cartões), a forma de pagamento não muda. */}
+        {!(ativo && !anual && (cartoes.length > 0 || c.cartaoId)) && <input type="hidden" name="cartaoId" value={c.cartaoId ?? ""} />}
+
+        {ativo && !anual && (cartoes.length > 0 || c.cartaoId) && (
+          <GrupoFormulario
+            titulo="Forma de pagamento"
+            descricao="Passou a pagar no cartão (ou saiu dele)? As cobranças a partir de hoje vão para as faturas certas. As pagas e as atrasadas não mudam."
+          >
+            <Campo rotulo="Como paga" htmlFor="cartaoId" erro={erro("cartaoId")}>
+              <Selecao id="cartaoId" name="cartaoId" defaultValue={v?.cartaoId ?? c.cartaoId ?? ""}>
+                <option value="">Débito, Pix, boleto ou dinheiro</option>
+                {cartoes.map((k) => (
+                  <option key={k.id} value={k.id}>
+                    Cartão {k.nome}
+                    {k.arquivado ? " (arquivado)" : ""}
+                  </option>
+                ))}
+              </Selecao>
+            </Campo>
+          </GrupoFormulario>
+        )}
 
         {ativo && (
           <GrupoFormulario

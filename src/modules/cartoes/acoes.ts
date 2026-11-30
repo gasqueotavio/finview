@@ -110,8 +110,12 @@ export async function excluirCartao(formData: FormData) {
 }
 
 const DESCRICAO_AJUSTE = "Ajuste da fatura (juros, anuidade e outros)";
+const DESCRICAO_CREDITO = "Crédito na fatura (estorno, desconto ou cashback)";
 
-/** Paga a fatura inteira. Valor maior que a soma dos itens: a diferença entra como ajuste. */
+/**
+ * Paga a fatura inteira. Valor diferente da soma dos itens: a diferença vira um ajuste já pago,
+ * positivo (juros, anuidade) ou negativo (estorno, desconto).
+ */
 export async function pagarFatura(_prev: EstadoCartao, formData: FormData): Promise<EstadoCartao> {
   const usuario = await getUsuario();
   const valores = valoresDo(formData);
@@ -127,15 +131,10 @@ export async function pagarFatura(_prev: EstadoCartao, formData: FormData): Prom
     ...(d.valorPago !== undefined && {
       p_valor_pago: d.valorPago,
       p_descricao_ajuste_enc: cifrar(DESCRICAO_AJUSTE, usuario.id),
+      p_descricao_credito_enc: cifrar(DESCRICAO_CREDITO, usuario.id),
     }),
   });
   if (error) {
-    if (error.message.includes("menor que a soma")) {
-      return {
-        erros: { valorPago: ["É menor que a soma dos itens. Confira se algum gasto é da próxima fatura ou foi estornado."] },
-        valores,
-      };
-    }
     if (error.message.includes("Nada a pagar")) return { mensagem: "Esta fatura já está paga.", valores };
     return { mensagem: "Não foi possível pagar a fatura.", valores };
   }

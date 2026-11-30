@@ -32,7 +32,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await connection();
   const hoje = hojeEmBrasilia();
-  const { mes: mesParam, senha } = await searchParams;
+  const { mes: mesParam, senha, fatura } = await searchParams;
   // ?mes=AAAA-MM; sem parâmetro (ou inválido), mês atual
   const referencia = typeof mesParam === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mesParam) ? mesParam : hoje.slice(0, 7);
   const [ano, mes] = referencia.split("-").map(Number);
@@ -82,7 +82,15 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
       {/* Desktop: vencimentos à esquerda, análise do mês à direita */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <ListaContas lancamentos={lancamentos} categorias={categorias} cartoes={cartoes} hoje={hoje} />
+          <ListaContas
+            // Remonta ao trocar de fatura pelo link, para abrir a nova.
+            key={typeof fatura === "string" ? fatura : undefined}
+            lancamentos={lancamentos}
+            categorias={categorias}
+            cartoes={cartoes}
+            hoje={hoje}
+            faturaInicial={typeof fatura === "string" && /^[0-9a-f-]{36}:\d{4}-\d{2}-\d{2}$/.test(fatura) ? fatura : undefined}
+          />
         </div>
         <aside className="flex min-w-0 flex-col gap-10">
           <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />

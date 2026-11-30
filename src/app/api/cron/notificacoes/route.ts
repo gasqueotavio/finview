@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { decifrar } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
-import { montarMensagem, type ContaAvisada, type TipoAviso } from "@/modules/notificacoes";
+import { juntarAvisosPorFatura, montarMensagem, type ContaAvisada, type TipoAviso } from "@/modules/notificacoes";
 import { enviarPush } from "@/modules/notificacoes/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { avisarDonoSeHouverProblema, limparRegistrosAntigos, registrarExecucao } from "@/modules/monitoramento/server";
@@ -76,13 +76,17 @@ async function enviarLembretes(hoje: string) {
 
     let avisos: ContaAvisada[];
     try {
-      avisos = contas.map((c) => ({
-        descricao: decifrar(c.descricao_enc, userId),
-        valor: Number(c.valor),
-        estimado: c.valor_estimado,
-        vencimento: c.data_vencimento,
-        tipo: c.tipo as TipoAviso,
-      }));
+      // Gastos no cartão: um aviso por fatura ("Fatura Nubank"), não um por compra.
+      avisos = juntarAvisosPorFatura(
+        contas.map((c) => ({
+          descricao: decifrar(c.descricao_enc, userId),
+          valor: Number(c.valor),
+          estimado: c.valor_estimado,
+          vencimento: c.data_vencimento,
+          tipo: c.tipo as TipoAviso,
+          cartao: c.cartao_id && c.cartao_nome_enc ? { id: c.cartao_id, nome: decifrar(c.cartao_nome_enc, userId) } : null,
+        })),
+      );
     } catch {
       falhas++;
       continue;
