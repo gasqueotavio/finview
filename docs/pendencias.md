@@ -5,10 +5,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Produto
 
-- [ ] **Comprovante e linha digitável.** A leitura com IA preenche o gasto, mas descarta o arquivo, e a linha digitável
-      vai parar no campo de observação. Ideias: guardar o comprovante (Supabase Storage, cifrado, com limite de tamanho),
-      campo próprio para a linha digitável ou o Pix copia e cola e um botão "copiar código" na hora de pagar.
-      Atualizar a Política de Privacidade se passar a guardar arquivos.
+- [ ] **Aviso de mudança na Política de Privacidade.** A Política promete avisar no app antes de uma mudança relevante
+      valer, e a versão de 30/11/2026 (arquivos de comprovantes guardados) mudou sem esse aviso. Falta um aviso que
+      apareça uma vez para cada conta (guardar a versão vista) e, para quem já tem conta, a data de quando passa a valer.
 - [ ] **Forma de pagamento / cartão de crédito.** Gasto feito no cartão e a fatura do cartão são lançamentos soltos, e
       é fácil contar o mesmo dinheiro duas vezes. Ideia: cadastrar cartões (dia de fechamento e de vencimento) e um
       gasto "no cartão X" entra na fatura do mês certo em vez de virar uma conta própria.
@@ -44,6 +43,9 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Comprovante e linha digitável** (código para pagamento com "Copiar código"; comprovantes cifrados no Storage,
+      com o boleto lido pela IA já anexado; fila para apagar os arquivos excluídos; migrations 16 e 17 aplicadas em
+      produção). PR #5.
 - [x] **Histórico e busca** (tela `/lancamentos` com busca por texto e filtros de período, categoria e situação;
       "Por categoria" no início compara com o mês anterior). PR #4.
 - [x] **Gerenciar categorias** (tela `/categorias`: criar, renomear, mudar a cor, arquivar, reativar e excluir; as
