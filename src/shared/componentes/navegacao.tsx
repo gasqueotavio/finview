@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
-import { ArrowRight, CalendarClock, History, House, Plus, Receipt, Repeat, Tags, UserRound, Wallet, type LucideIcon } from "lucide-react";
+import { ArrowRight, CalendarClock, CreditCard, History, House, Plus, Receipt, Repeat, Tags, UserRound, Wallet, type LucideIcon } from "lucide-react";
 import { Painel } from "@/shared/componentes/painel";
 import { cn } from "@/shared/utils";
 
@@ -12,6 +12,7 @@ const ITENS: { href: string; rotulo: string; Icone: LucideIcon }[] = [
   { href: "/compromissos", rotulo: "Compromissos", Icone: CalendarClock },
   { href: "/renda", rotulo: "Renda", Icone: Wallet },
   { href: "/lancamentos", rotulo: "Histórico", Icone: History },
+  { href: "/cartoes", rotulo: "Cartões", Icone: CreditCard },
   { href: "/categorias", rotulo: "Categorias", Icone: Tags },
   { href: "/conta", rotulo: "Minha conta", Icone: UserRound },
 ];

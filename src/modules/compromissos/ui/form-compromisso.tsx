@@ -10,6 +10,8 @@ import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import { FREQUENCIAS, TIPOS_COMPROMISSO, type ModeloGasto, type TipoCompromisso } from "../catalogo";
 import type { Categoria } from "@/modules/categorias";
+import { faturaDaCompra, type Cartao } from "@/modules/cartoes";
+import { formatarData } from "@/shared/formato";
 import { criarCompromisso, type EstadoForm } from "../acoes";
 
 const estadoInicial: EstadoForm = {};
@@ -17,9 +19,11 @@ const estadoInicial: EstadoForm = {};
 type Props = {
   modelo?: ModeloGasto;
   categorias: Categoria[];
+  /** Cartões ativos: com algum, aparece "Forma de pagamento". */
+  cartoes?: Cartao[];
 };
 
-export function FormCompromisso({ modelo, categorias }: Props) {
+export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
   const [estado, acao, pendente] = useActionState(criarCompromisso, estadoInicial);
   const v = estado.valores;
   const [tipo, setTipo] = useState<TipoCompromisso>((v?.tipo as TipoCompromisso) ?? modelo?.tipo ?? "fixo");
@@ -29,6 +33,10 @@ export function FormCompromisso({ modelo, categorias }: Props) {
   const anual = tipo === "anual";
   const categoriaPadrao = categorias.find((c) => c.chave === modelo?.categoria)?.id ?? "";
   const erro = (campo: string) => estado.erros?.[campo]?.[0];
+  const [cartaoId, setCartaoId] = useState(v?.cartaoId ?? "");
+  const [dataInicial, setDataInicial] = useState(v?.dataVencimentoInicial ?? "");
+  const cartao = cartoes.find((c) => c.id === cartaoId);
+  const fatura = cartao && dataInicial ? faturaDaCompra(dataInicial, cartao) : null;
 
   return (
     <form action={acao} className="flex flex-col">
@@ -127,15 +135,46 @@ export function FormCompromisso({ modelo, categorias }: Props) {
             </Campo>
           )}
 
+          {cartoes.length > 0 && (
+            <Campo rotulo="Forma de pagamento" htmlFor="cartaoId" erro={erro("cartaoId")}>
+              <Selecao id="cartaoId" name="cartaoId" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
+                <option value="">Débito, Pix, boleto ou dinheiro</option>
+                {cartoes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    Cartão {c.nome}
+                  </option>
+                ))}
+              </Selecao>
+            </Campo>
+          )}
+
           <Campo
-            rotulo={anual ? "1º vencimento" : temPrazo ? "Vencimento da próxima parcela" : "Próximo vencimento"}
+            rotulo={
+              cartao
+                ? temPrazo || anual
+                  ? "Quando a próxima parcela entra no cartão"
+                  : "Quando a próxima cobrança entra no cartão"
+                : anual
+                  ? "1º vencimento"
+                  : temPrazo
+                    ? "Vencimento da próxima parcela"
+                    : "Próximo vencimento"
+            }
             htmlFor="dataVencimentoInicial"
             erro={erro("dataVencimentoInicial")}
+            ajuda={
+              fatura
+                ? `Cai na fatura que vence em ${formatarData(fatura.vencimento)}; as seguintes, uma por fatura.`
+                : cartao
+                  ? "Numa compra parcelada nova, é a data da compra."
+                  : undefined
+            }
           >
             <CampoData
               id="dataVencimentoInicial"
               name="dataVencimentoInicial"
-              defaultValue={v?.dataVencimentoInicial ?? ""}
+              value={dataInicial}
+              onChange={setDataInicial}
               invalido={Boolean(erro("dataVencimentoInicial"))}
             />
           </Campo>

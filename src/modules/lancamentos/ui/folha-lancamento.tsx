@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, useTransition } from "react";
-import { Pencil, Trash2, Undo2 } from "lucide-react";
+import { CreditCard, Pencil, Trash2, Undo2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   desfazerPagamento,
@@ -35,9 +35,11 @@ type Props = {
   categorias: Record<string, CategoriaResumida>;
   hoje: string;
   aoFechar: () => void;
+  /** Gasto no cartão: leva à fatura, que é onde se paga. */
+  aoAbrirFatura?: (l: Lancamento) => void;
 };
 
-export function FolhaLancamento({ lancamento, categoria, categorias, hoje, aoFechar }: Props) {
+export function FolhaLancamento({ lancamento, categoria, categorias, hoje, aoFechar, aoAbrirFatura }: Props) {
   // Mantém o conteúdo durante a animação de fechamento.
   const [ultimo, setUltimo] = useState<Lancamento | null>(lancamento);
   if (lancamento && lancamento !== ultimo) setUltimo(lancamento);
@@ -55,7 +57,7 @@ export function FolhaLancamento({ lancamento, categoria, categorias, hoje, aoFec
         </span>
       }
     >
-      {l && <Conteudo key={l.id} l={l} categorias={categorias} hoje={hoje} aoFechar={aoFechar} />}
+      {l && <Conteudo key={l.id} l={l} categorias={categorias} hoje={hoje} aoFechar={aoFechar} aoAbrirFatura={aoAbrirFatura} />}
     </Painel>
   );
 }
@@ -65,20 +67,25 @@ function Conteudo({
   categorias,
   hoje,
   aoFechar,
+  aoAbrirFatura,
 }: {
   l: Lancamento;
   categorias: Record<string, CategoriaResumida>;
   hoje: string;
   aoFechar: () => void;
+  aoAbrirFatura?: (l: Lancamento) => void;
 }) {
   const pendente = l.situacao === "pendente" || l.situacao === "atrasado";
+  // No cartão, quem se paga é a fatura inteira (ver FolhaFatura), não cada gasto.
+  const noCartao = l.cartaoId !== null;
   const [modo, setModo] = useState<"pagar" | "valor" | "editar" | "excluir" | null>(
     l.valorEstimado && pendente ? "valor" : null,
   );
   const [desfazendo, iniciar] = useTransition();
 
   const detalhes: [string, string][] = [
-    ["Vencimento", formatarData(l.dataVencimento)],
+    ...(l.dataCompra ? [["Compra", formatarData(l.dataCompra)] as [string, string]] : []),
+    [noCartao ? "Vencimento da fatura" : "Vencimento", formatarData(l.dataVencimento)],
     ...(l.numeroParcela
       ? [["Parcela", l.totalParcelas ? `${l.numeroParcela} de ${l.totalParcelas}` : `${l.numeroParcela}${l.anoReferencia ? ` (${l.anoReferencia})` : ""}`] as [string, string]]
       : []),
@@ -138,14 +145,23 @@ function Conteudo({
         </div>
       )}
 
+      {noCartao && aoAbrirFatura && modo === null && (
+        <Button size="lg" variant={pendente ? "default" : "outline"} className="h-11 rounded-md text-sm" onClick={() => aoAbrirFatura(l)}>
+          <CreditCard />
+          {pendente ? "Abrir fatura para pagar" : "Ver fatura"}
+        </Button>
+      )}
+
       {pendente && modo === "pagar" && <FormPagar l={l} hoje={hoje} aoConcluir={aoFechar} />}
       {pendente && modo === "valor" && <FormValorReal l={l} aoConcluir={() => setModo(null)} />}
 
-      {pendente && modo === null && (
+      {pendente && modo === null && (!noCartao || l.valorEstimado) && (
         <div className="flex flex-col gap-2">
-          <Button size="lg" className="h-11 rounded-md text-sm" onClick={() => setModo("pagar")}>
-            Marcar como paga
-          </Button>
+          {!noCartao && (
+            <Button size="lg" className="h-11 rounded-md text-sm" onClick={() => setModo("pagar")}>
+              Marcar como paga
+            </Button>
+          )}
           {l.valorEstimado && (
             <Button size="lg" variant="outline" className="h-11 rounded-md text-sm" onClick={() => setModo("valor")}>
               Informar valor real
@@ -154,7 +170,7 @@ function Conteudo({
         </div>
       )}
 
-      {l.situacao === "pago" && l.tipo !== "quitacao" && (
+      {l.situacao === "pago" && l.tipo !== "quitacao" && !noCartao && (
         <Button
           size="lg"
           variant="outline"
@@ -178,7 +194,9 @@ function Conteudo({
       {/* Ações secundárias: avulso edita/exclui aqui; parcela leva ao compromisso */}
       {modo === null && (
         <div className="-mb-1 flex items-center justify-between gap-2 border-t pt-3">
-          {l.tipo === "avulso" ? (
+          {l.ajusteFatura ? (
+            <p className="text-xs text-muted-foreground">Diferença entre o valor pago e os gastos da fatura. Sai ao desfazer o pagamento da fatura.</p>
+          ) : l.tipo === "avulso" ? (
             <>
               <Button variant="ghost" size="sm" className="-ml-2 rounded-md" onClick={() => setModo("editar")}>
                 <Pencil />
@@ -254,8 +272,14 @@ function FormEditarAvulso({
             className={estiloInput}
           />
         </Campo>
-        <Campo rotulo="Data" htmlFor="editar-data" erro={erro("data")}>
-          <CampoData id="editar-data" name="data" defaultValue={v?.data ?? l.dataVencimento} invalido={Boolean(erro("data"))} />
+        {/* No cartão, a data é a da compra; o servidor recalcula em que fatura ela cai. */}
+        <Campo rotulo={l.cartaoId ? "Data da compra" : "Data"} htmlFor="editar-data" erro={erro("data")}>
+          <CampoData
+            id="editar-data"
+            name="data"
+            defaultValue={v?.data ?? l.dataCompra ?? l.dataVencimento}
+            invalido={Boolean(erro("data"))}
+          />
         </Campo>
       </div>
       <Campo rotulo="Categoria" htmlFor="editar-categoria" erro={erro("categoriaId")}>

@@ -35,6 +35,9 @@ export const compromissoSchema = z
     primeiraParcela: z.preprocess(opcional, z.coerce.number().int().min(1).max(600).default(1)),
     parcelasPorAno: z.preprocess(opcional, z.coerce.number().int().min(1).max(12).default(1)),
     dataVencimentoInicial: z.iso.date("Informe a data do vencimento"),
+    // No cartão, dataVencimentoInicial é quando a próxima cobrança entra no cartão;
+    // o vencimento de verdade é o da fatura (calculado na ação).
+    cartaoId: z.preprocess(opcional, z.uuid().optional()),
     observacao: z.preprocess(opcional, z.string().trim().max(500).optional()),
     // Saldo que o banco informa hoje (financiamento, consórcio...). Opcional.
     saldoDevedor: z.preprocess(opcional, saldoEmReais.optional()),

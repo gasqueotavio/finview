@@ -29,6 +29,12 @@ export type Lancamento = {
   /** Linha digitável do boleto ou Pix copia e cola. */
   codigoPagamento: string | null;
   comprovantes: Comprovante[];
+  /** Gasto no cartão: entra na fatura que vence em dataVencimento. */
+  cartaoId: string | null;
+  /** Só no cartão: quando a compra foi feita. */
+  dataCompra: string | null;
+  /** Diferença entre o valor pago da fatura e a soma dos gastos (juros, anuidade...). */
+  ajusteFatura: boolean;
 };
 
 export type ResumoMensal = {
@@ -45,7 +51,7 @@ function intervaloDoMes(ano: number, mes: number) {
 }
 
 const COLUNAS =
-  "id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, codigo_pagamento_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao";
+  "id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, codigo_pagamento_enc, cartao_id, data_compra, ajuste_fatura, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao";
 
 type Supabase = Awaited<ReturnType<typeof createClient>>;
 
@@ -81,6 +87,9 @@ async function paraLancamentos(supabase: Supabase, linhas: LinhaLancamento[], us
     situacao: l.situacao as Situacao,
     codigoPagamento: decifrarOpcional(l.codigo_pagamento_enc, userId),
     comprovantes: comprovantes.get(l.id) ?? [],
+    cartaoId: l.cartao_id,
+    dataCompra: l.data_compra,
+    ajusteFatura: l.ajuste_fatura ?? false,
   }));
 }
 

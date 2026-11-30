@@ -40,7 +40,7 @@ export async function exportarMeusDados() {
   if (erroAceite) throw erroAceite;
   if (erroUso) throw erroUso;
 
-  const [categorias, compromissos, lancamentos, rendas, recebimentos, comprovantes] = await Promise.all([
+  const [categorias, compromissos, lancamentos, rendas, recebimentos, comprovantes, cartoes] = await Promise.all([
     todas((de, ate) =>
       supabase.from("categorias").select("id, chave, nome_enc, cor, arquivada, criado_em").order("criado_em").range(de, ate),
     ),
@@ -48,7 +48,7 @@ export async function exportarMeusDados() {
       supabase
         .from("compromissos")
         .select(
-          "id, categoria_id, tipo, frequencia, descricao_enc, observacao_enc, modelo_enc, valor_parcela, valor_anual, parcelas_por_ano, valor_variavel, total_parcelas, primeira_parcela, data_vencimento_inicial, saldo_informado, saldo_informado_em, taxa_juros_mensal, taxa_estimada, status, encerrado_em, criado_em",
+          "id, categoria_id, cartao_id, tipo, frequencia, descricao_enc, observacao_enc, modelo_enc, valor_parcela, valor_anual, parcelas_por_ano, valor_variavel, total_parcelas, primeira_parcela, data_vencimento_inicial, saldo_informado, saldo_informado_em, taxa_juros_mensal, taxa_estimada, status, encerrado_em, criado_em",
         )
         .order("criado_em")
         .range(de, ate),
@@ -57,7 +57,7 @@ export async function exportarMeusDados() {
       supabase
         .from("lancamentos")
         .select(
-          "id, compromisso_id, categoria_id, tipo, descricao_enc, observacao_enc, codigo_pagamento_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, status, criado_em",
+          "id, compromisso_id, categoria_id, tipo, descricao_enc, observacao_enc, codigo_pagamento_enc, cartao_id, data_compra, ajuste_fatura, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, status, criado_em",
         )
         .order("data_vencimento")
         .order("id")
@@ -80,6 +80,13 @@ export async function exportarMeusDados() {
     ),
     todas((de, ate) =>
       supabase.from("comprovantes").select("id, lancamento_id, nome_enc, tipo, tamanho, criado_em").order("criado_em").range(de, ate),
+    ),
+    todas((de, ate) =>
+      supabase
+        .from("cartoes")
+        .select("id, nome_enc, dia_fechamento, dia_vencimento, cor, arquivado, criado_em")
+        .order("criado_em")
+        .range(de, ate),
     ),
   ]);
 
@@ -110,6 +117,7 @@ export async function exportarMeusDados() {
       observacao: decifrarOpcional(c.observacao_enc, id),
       item_do_catalogo: decifrarOpcional(c.modelo_enc, id),
       categoria_id: c.categoria_id,
+      cartao_id: c.cartao_id,
       tipo: c.tipo,
       frequencia: c.frequencia,
       valor_por_cobranca: Number(c.valor_parcela),
@@ -132,6 +140,9 @@ export async function exportarMeusDados() {
       descricao: decifrar(l.descricao_enc, id),
       observacao: decifrarOpcional(l.observacao_enc, id),
       codigo_para_pagamento: decifrarOpcional(l.codigo_pagamento_enc, id),
+      cartao_id: l.cartao_id,
+      data_da_compra: l.data_compra,
+      ajuste_da_fatura: l.ajuste_fatura,
       compromisso_id: l.compromisso_id,
       categoria_id: l.categoria_id,
       tipo: l.tipo,
@@ -147,6 +158,15 @@ export async function exportarMeusDados() {
     })),
     // Os arquivos em si não entram no JSON (seriam vários MB em base64): cada um abre, já
     // decifrado, no endereço indicado, com a sessão da própria pessoa.
+    cartoes: cartoes.map((c) => ({
+      id: c.id,
+      apelido: decifrar(c.nome_enc, id),
+      dia_de_fechamento: c.dia_fechamento,
+      dia_de_vencimento: c.dia_vencimento,
+      cor: c.cor,
+      arquivado: c.arquivado,
+      criado_em: c.criado_em,
+    })),
     comprovantes: comprovantes.map((c) => ({
       id: c.id,
       lancamento_id: c.lancamento_id,

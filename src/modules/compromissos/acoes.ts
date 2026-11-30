@@ -14,6 +14,8 @@ import type { Database } from "@/shared/db/database";
 import { TAXA_OBRIGATORIA, compromissoSchema, edicaoCompromissoSchema, planoAnoSchema } from "./validacoes";
 import { quitacaoSchema } from "@/modules/lancamentos";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
+import { diasDoCartao } from "@/modules/cartoes/server";
+import { vencimentoDaCompra } from "@/modules/cartoes";
 
 export type EstadoForm = {
   mensagem?: string;
@@ -57,6 +59,15 @@ export async function criarCompromisso(_prev: EstadoForm, formData: FormData): P
     }
   }
 
+  // No cartão: cada parcela vence com a fatura. Como as seguintes são calculadas a partir da
+  // primeira (+1 mês), basta o primeiro vencimento ser o de uma fatura.
+  let primeiroVencimento = d.dataVencimentoInicial;
+  if (d.cartaoId) {
+    const dias = await diasDoCartao(d.cartaoId);
+    if (!dias) return { erros: { cartaoId: ["Cartão não encontrado."] }, valores };
+    primeiroVencimento = vencimentoDaCompra(d.dataVencimentoInicial, dias);
+  }
+
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("compromissos")
@@ -78,7 +89,8 @@ export async function criarCompromisso(_prev: EstadoForm, formData: FormData): P
       taxa_juros_mensal: taxa ?? null,
       taxa_estimada: taxaEstimada,
       primeira_parcela: temPrazo ? d.primeiraParcela : 1,
-      data_vencimento_inicial: d.dataVencimentoInicial,
+      data_vencimento_inicial: primeiroVencimento,
+      cartao_id: d.cartaoId ?? null,
     })
     .select("id")
     .single();

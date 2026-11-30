@@ -44,8 +44,11 @@ export const avulsoSchema = z
     dataPagamento: z.preprocess(opcional, z.iso.date().optional()),
     observacao: z.preprocess(opcional, z.string().trim().max(500).optional()),
     codigo: codigoPagamento,
+    // No cartão, dataVencimento é a data da compra; o vencimento vem da fatura.
+    cartaoId: z.preprocess(opcional, z.uuid().optional()),
   })
-  .transform((d) => ({ ...d, dataPagamento: d.jaPago ? (d.dataPagamento ?? d.dataVencimento) : undefined }));
+  // Gasto no cartão nunca nasce pago: é pago junto com a fatura.
+  .transform((d) => ({ ...d, dataPagamento: d.jaPago && !d.cartaoId ? (d.dataPagamento ?? d.dataVencimento) : undefined }));
 
 export const quitacaoSchema = z.object({
   compromissoId: z.uuid(),

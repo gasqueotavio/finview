@@ -35,7 +35,8 @@ export default function PrivacidadePage() {
           <strong>Dados financeiros que você cadastra:</strong> descrições e observações de gastos e compromissos, nomes de
           categorias, valores, datas de vencimento e de pagamento, número de parcelas e situação de cada conta. Se você
           cadastrar sua renda, também a descrição de cada entrada (por exemplo, &quot;Salário&quot;), o valor, o dia previsto e
-          quando foi recebida.
+          quando foi recebida. Se você cadastrar cartões de crédito, o apelido de cada um (por exemplo, &quot;Nubank&quot;), a cor
+          e os dias de fechamento e de vencimento da fatura. Nunca pedimos o número do cartão.
         </li>
         <li>
           <strong>Boletos e comprovantes (opcional):</strong> a linha digitável do boleto ou o código Pix copia e cola que você
@@ -90,7 +91,7 @@ export default function PrivacidadePage() {
       <h2>4. Como protegemos seus dados</h2>
       <ul>
         <li>
-          <strong>Criptografia dos textos e arquivos:</strong> descrições, observações, nomes de categorias, códigos de pagamento
+          <strong>Criptografia dos textos e arquivos:</strong> descrições, observações, nomes de categorias e de cartões, códigos de pagamento
           e os arquivos anexados (com seus nomes) são cifrados com AES-256-GCM, com uma chave própria para cada usuário, antes
           de chegar ao banco de dados ou ao armazenamento de arquivos. Quem acessasse o banco ou o armazenamento veria só
           dados embaralhados.

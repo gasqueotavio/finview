@@ -1,14 +1,16 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { Check, ChevronDown, CircleAlert, CircleCheck, Clock } from "lucide-react";
+import { Check, ChevronDown, ChevronRight, CircleAlert, CircleCheck, Clock, CreditCard } from "lucide-react";
 import { toast } from "sonner";
 import { desfazerPagamento, pagarAgora } from "../acoes";
 import { Valor } from "@/shared/componentes/dinheiro";
 import { AmostraCategoria } from "@/shared/componentes/icones";
 import type { Lancamento } from "../dados";
+import { agruparFaturas, type Fatura } from "../faturas";
 import { diasEntre, formatarData, formatarMoeda, prazoRelativo } from "@/shared/formato";
 import { cn } from "@/shared/utils";
+import { FolhaFatura, type CartaoResumido } from "./folha-fatura";
 import { FolhaLancamento } from "./folha-lancamento";
 
 const diaDaSemana = new Intl.DateTimeFormat("pt-BR", { weekday: "short", timeZone: "UTC" });
@@ -18,10 +20,17 @@ export type CategoriaResumida = { chave: string | null; nome: string; cor: strin
 type Props = {
   lancamentos: Lancamento[];
   categorias: Record<string, CategoriaResumida>;
+  /** Por id, inclusive arquivados (faturas antigas). */
+  cartoes?: Record<string, CartaoResumido>;
   hoje: string;
 };
 
-export function ListaContas({ lancamentos, categorias, hoje }: Props) {
+/** Uma linha da lista: uma conta solta ou uma fatura de cartão (que junta vários gastos). */
+type Entrada = { tipo: "conta"; l: Lancamento } | { tipo: "fatura"; f: Fatura };
+
+const emAberto = (l: Lancamento) => l.situacao === "pendente" || l.situacao === "atrasado";
+
+export function ListaContas({ lancamentos, categorias, cartoes = {}, hoje }: Props) {
   const [, iniciar] = useTransition();
   // Some da lista "a pagar" na hora; o servidor confirma em seguida.
   const [lista, marcarPago] = useOptimistic(lancamentos, (atual, id: string) =>
@@ -30,12 +39,23 @@ export function ListaContas({ lancamentos, categorias, hoje }: Props) {
     ),
   );
 
-  // Guarda só o id: depois de pagar ou corrigir o valor, o painel mostra os dados novos.
+  // Guarda só o id/chave: depois de pagar ou corrigir o valor, o painel mostra os dados novos.
   const [selecionadoId, setSelecionadoId] = useState<string | null>(null);
+  const [faturaChave, setFaturaChave] = useState<string | null>(null);
   const selecionado = lista.find((l) => l.id === selecionadoId) ?? null;
 
-  const aPagar = lista.filter((l) => l.situacao === "pendente" || l.situacao === "atrasado");
-  const pagas = lista.filter((l) => l.situacao === "pago");
+  // Gastos no cartão viram uma linha por fatura: o dinheiro sai uma vez só, no vencimento dela.
+  const { soltos, faturas } = agruparFaturas(lista);
+  const faturaSelecionada = faturas.find((f) => f.chave === faturaChave) ?? null;
+
+  const aPagar: Entrada[] = [
+    ...soltos.filter(emAberto).map((l): Entrada => ({ tipo: "conta", l })),
+    ...faturas.filter((f) => f.situacao !== "pago").map((f): Entrada => ({ tipo: "fatura", f })),
+  ];
+  const pagas: Entrada[] = [
+    ...soltos.filter((l) => l.situacao === "pago").map((l): Entrada => ({ tipo: "conta", l })),
+    ...faturas.filter((f) => f.situacao === "pago").map((f): Entrada => ({ tipo: "fatura", f })),
+  ];
 
   function pagarRapido(l: Lancamento) {
     iniciar(async () => {
@@ -58,11 +78,43 @@ export function ListaContas({ lancamentos, categorias, hoje }: Props) {
     });
   }
 
-  // Agrupa as contas a pagar por dia de vencimento
-  const grupos = new Map<string, Lancamento[]>();
-  for (const l of aPagar) grupos.set(l.dataVencimento, [...(grupos.get(l.dataVencimento) ?? []), l]);
+  const vencimentoDe = (e: Entrada) => (e.tipo === "conta" ? e.l.dataVencimento : e.f.vencimento);
+  const atrasada = (e: Entrada) => (e.tipo === "conta" ? e.l.situacao === "atrasado" : e.f.situacao === "atrasado");
+  const valorAPagar = (e: Entrada) => (e.tipo === "conta" ? e.l.valor : e.f.totalPendente);
+  const valorPago = (e: Entrada) => (e.tipo === "conta" ? (e.l.valorPago ?? e.l.valor) : e.f.totalPago);
 
-  const totalAPagar = aPagar.reduce((soma, l) => soma + l.valor, 0);
+  // Agrupa as contas a pagar por dia de vencimento
+  const grupos = new Map<string, Entrada[]>();
+  for (const e of [...aPagar].sort((a, b) => vencimentoDe(a).localeCompare(vencimentoDe(b)))) {
+    grupos.set(vencimentoDe(e), [...(grupos.get(vencimentoDe(e)) ?? []), e]);
+  }
+
+  const totalAPagar = aPagar.reduce((soma, e) => soma + valorAPagar(e), 0);
+
+  function linha(e: Entrada, comPagar: boolean) {
+    if (e.tipo === "fatura") {
+      return (
+        <LinhaFatura
+          key={e.f.chave}
+          f={e.f}
+          cartao={cartoes[e.f.cartaoId]}
+          hoje={hoje}
+          aoAbrir={() => setFaturaChave(e.f.chave)}
+        />
+      );
+    }
+    const l = e.l;
+    return (
+      <LinhaConta
+        key={l.id}
+        l={l}
+        categoria={l.categoriaId ? categorias[l.categoriaId] : undefined}
+        hoje={hoje}
+        aoAbrir={() => setSelecionadoId(l.id)}
+        aoPagar={comPagar ? () => pagarRapido(l) : undefined}
+      />
+    );
+  }
 
   return (
     <>
@@ -89,19 +141,8 @@ export function ListaContas({ lancamentos, categorias, hoje }: Props) {
           <ol className="-mx-4 divide-y border-y bg-card md:mx-0 md:rounded-lg md:border">
             {[...grupos.entries()].map(([dia, itens]) => (
               <li key={dia} className="grid grid-cols-[3.5rem_minmax(0,1fr)] md:grid-cols-[4rem_minmax(0,1fr)]">
-                <Data iso={dia} hoje={hoje} atrasada={itens.some((l) => l.situacao === "atrasado")} />
-                <ul className="divide-y">
-                  {itens.map((l) => (
-                    <LinhaConta
-                      key={l.id}
-                      l={l}
-                      categoria={l.categoriaId ? categorias[l.categoriaId] : undefined}
-                      hoje={hoje}
-                      aoAbrir={() => setSelecionadoId(l.id)}
-                      aoPagar={() => pagarRapido(l)}
-                    />
-                  ))}
-                </ul>
+                <Data iso={dia} hoje={hoje} atrasada={itens.some(atrasada)} />
+                <ul className="divide-y">{itens.map((e) => linha(e, true))}</ul>
               </li>
             ))}
           </ol>
@@ -114,20 +155,10 @@ export function ListaContas({ lancamentos, categorias, hoje }: Props) {
             <ChevronDown className="size-3.5 -rotate-90 transition-transform group-open:rotate-0" />
             <span>
               <span className="font-medium text-foreground">Pagas</span> · {pagas.length} ·{" "}
-              <Valor valor={pagas.reduce((s, l) => s + (l.valorPago ?? l.valor), 0)} />
+              <Valor valor={pagas.reduce((s, e) => s + valorPago(e), 0)} />
             </span>
           </summary>
-          <ul className="-mx-4 mt-3 divide-y border-y bg-card md:mx-0 md:rounded-lg md:border">
-            {pagas.map((l) => (
-              <LinhaConta
-                key={l.id}
-                l={l}
-                categoria={l.categoriaId ? categorias[l.categoriaId] : undefined}
-                hoje={hoje}
-                aoAbrir={() => setSelecionadoId(l.id)}
-              />
-            ))}
-          </ul>
+          <ul className="-mx-4 mt-3 divide-y border-y bg-card md:mx-0 md:rounded-lg md:border">{pagas.map((e) => linha(e, false))}</ul>
         </details>
       )}
 
@@ -137,8 +168,68 @@ export function ListaContas({ lancamentos, categorias, hoje }: Props) {
         categorias={categorias}
         hoje={hoje}
         aoFechar={() => setSelecionadoId(null)}
+        aoAbrirFatura={(l) => {
+          setSelecionadoId(null);
+          setFaturaChave(`${l.cartaoId}:${l.dataVencimento}`);
+        }}
+      />
+      <FolhaFatura
+        fatura={faturaSelecionada}
+        cartao={faturaSelecionada ? cartoes[faturaSelecionada.cartaoId] : undefined}
+        categorias={categorias}
+        hoje={hoje}
+        aoFechar={() => setFaturaChave(null)}
+        aoAbrirItem={(id) => {
+          setFaturaChave(null);
+          setSelecionadoId(id);
+        }}
       />
     </>
+  );
+}
+
+/** A fatura como uma conta só: cartão, quantos gastos, quando fecha, total. Tocar abre os itens. */
+function LinhaFatura({ f, cartao, hoje, aoAbrir }: { f: Fatura; cartao?: CartaoResumido; hoje: string; aoAbrir: () => void }) {
+  const paga = f.situacao === "pago";
+  const gastos = f.itens.filter((l) => !l.ajusteFatura).length;
+
+  return (
+    <li className="group flex items-center gap-2 pl-3 transition-colors hover:bg-muted/50 md:pl-4">
+      <button type="button" onClick={aoAbrir} className="flex min-w-0 flex-1 items-center gap-3 py-3 text-left">
+        <span className="min-w-0 flex-1">
+          <span className={cn("flex items-center gap-1.5 truncate text-sm font-medium", paga && "text-muted-foreground")}>
+            <CreditCard className="size-3.5 shrink-0" style={{ color: cartao?.cor }} />
+            Fatura {cartao?.nome ?? "do cartão"}
+          </span>
+          <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+            {paga ? (
+              <>
+                <CircleCheck className="size-3 shrink-0 text-sucesso" />
+                Paga
+              </>
+            ) : f.situacao === "atrasado" ? (
+              <span className="flex items-center gap-1 font-medium text-critico">
+                <CircleAlert className="size-3 shrink-0" />
+                {prazoRelativo(f.vencimento, hoje)}
+              </span>
+            ) : (
+              <>
+                {gastos} {gastos === 1 ? "gasto" : "gastos"}
+              </>
+            )}
+          </span>
+        </span>
+        <Valor
+          valor={paga ? f.totalPago : f.totalPendente}
+          estimado={!paga && f.itens.some((l) => l.valorEstimado && emAberto(l))}
+          className={cn("shrink-0 text-right text-sm font-medium", paga && "font-normal text-muted-foreground")}
+        />
+      </button>
+      {/* Mesmo lugar do "pagar" das contas, mas abre a fatura: o valor do banco pode ser outro. */}
+      <span className="flex size-11 shrink-0 items-center justify-center text-muted-foreground md:mr-1" aria-hidden>
+        <ChevronRight className="size-4" />
+      </span>
+    </li>
   );
 }
 

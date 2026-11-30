@@ -9,6 +9,8 @@ import { cifrar, cifrarOpcional } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { createClient } from "@/shared/db/server";
 import { apagarArquivosPendentes, salvarComprovante } from "./comprovantes";
+import { diasDoCartao } from "@/modules/cartoes/server";
+import { vencimentoDaCompra } from "@/modules/cartoes";
 import { avulsoSchema, codigoPagamentoSchema, edicaoAvulsoSchema, pagamentoSchema, valorRealSchema } from "./validacoes";
 
 export type EstadoAcao = {
@@ -113,6 +115,14 @@ export async function criarLancamentoAvulso(_prev: EstadoAcao, formData: FormDat
   const d = parsed.data;
   const arquivo = arquivoDo(formData);
 
+  // No cartão: a data informada é a da compra, e o gasto vence com a fatura em que ela cai.
+  let vencimento = d.dataVencimento;
+  if (d.cartaoId) {
+    const dias = await diasDoCartao(d.cartaoId);
+    if (!dias) return { erros: { cartaoId: ["Cartão não encontrado."] }, valores };
+    vencimento = vencimentoDaCompra(d.dataVencimento, dias);
+  }
+
   const supabase = await createClient();
   const { data: criado, error } = await supabase.from("lancamentos").insert({
     user_id: usuario.id,
@@ -122,7 +132,8 @@ export async function criarLancamentoAvulso(_prev: EstadoAcao, formData: FormDat
     observacao_enc: cifrarOpcional(d.observacao, usuario.id),
     codigo_pagamento_enc: cifrarOpcional(d.codigo, usuario.id),
     valor: d.valor,
-    data_vencimento: d.dataVencimento,
+    data_vencimento: vencimento,
+    ...(d.cartaoId && { cartao_id: d.cartaoId, data_compra: d.dataVencimento }),
     ...(d.dataPagamento && { status: "pago", data_pagamento: d.dataPagamento, valor_pago: d.valor }),
   }).select("id").single();
   if (error) return { mensagem: "Não foi possível salvar o gasto.", valores };
@@ -136,7 +147,7 @@ export async function criarLancamentoAvulso(_prev: EstadoAcao, formData: FormDat
     }
   }
 
-  redirect(`/dashboard?mes=${d.dataVencimento.slice(0, 7)}`);
+  redirect(`/dashboard?mes=${vencimento.slice(0, 7)}`);
 }
 
 /** Edita um gasto avulso. Se já estava pago, o pagamento acompanha o novo valor e a nova data. */
@@ -150,11 +161,22 @@ export async function editarLancamentoAvulso(_prev: EstadoAcao, formData: FormDa
   const supabase = await createClient();
   const { data: atual, error: erroBusca } = await supabase
     .from("lancamentos")
-    .select("status")
+    .select("status, cartao_id, ajuste_fatura")
     .eq("id", d.id)
     .eq("tipo", "avulso")
     .single();
-  if (erroBusca) return { mensagem: "Gasto não encontrado.", valores };
+  if (erroBusca || atual.ajuste_fatura) return { mensagem: "Gasto não encontrado.", valores };
+
+  // No cartão, a data é a da compra: recalcula a fatura. Fatura paga não muda por aqui.
+  let noCartao: { cartao_id: string; data_compra: string; data_vencimento: string } | null = null;
+  if (atual.cartao_id) {
+    if (atual.status === "pago") {
+      return { mensagem: "A fatura deste gasto já foi paga. Desfaça o pagamento da fatura para editar.", valores };
+    }
+    const dias = await diasDoCartao(atual.cartao_id, { incluirArquivado: true });
+    if (!dias) return { mensagem: "Cartão não encontrado.", valores };
+    noCartao = { cartao_id: atual.cartao_id, data_compra: d.data, data_vencimento: vencimentoDaCompra(d.data, dias) };
+  }
 
   const { error } = await supabase
     .from("lancamentos")
@@ -165,6 +187,7 @@ export async function editarLancamentoAvulso(_prev: EstadoAcao, formData: FormDa
       valor: d.valor,
       data_vencimento: d.data,
       ...(atual.status === "pago" && { valor_pago: d.valor, data_pagamento: d.data }),
+      ...noCartao,
     })
     .eq("id", d.id)
     .eq("tipo", "avulso");

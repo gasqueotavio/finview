@@ -9,6 +9,8 @@ import { Input } from "@/shared/ui/input";
 import type { Categoria } from "@/modules/categorias";
 import { criarLancamentoAvulso, type EstadoAcao } from "../acoes";
 import type { SugestaoIA } from "@/modules/leitura-ia";
+import { faturaDaCompra, type Cartao } from "@/modules/cartoes";
+import { formatarData } from "@/shared/formato";
 import { CampoArquivo } from "./anexos";
 
 const estadoInicial: EstadoAcao = {};
@@ -20,8 +22,11 @@ export function FormAvulso({
   hoje,
   sugestao,
   arquivoIA,
+  cartoes = [],
 }: {
   categorias: Categoria[];
+  /** Cartões ativos: com algum, aparece "Forma de pagamento". */
+  cartoes?: Cartao[];
   hoje: string;
   sugestao?: SugestaoIA | null;
   /** O boleto lido pela IA: já vem anexado, e a pessoa pode tirar. */
@@ -48,6 +53,9 @@ export function FormAvulso({
   const [jaPago, setJaPago] = useState(v ? v.jaPago === "on" : !sugestao);
   const [escolhaManual, setEscolhaManual] = useState(Boolean(v) || Boolean(sugestao));
   const futura = data > hoje;
+  const [cartaoId, setCartaoId] = useState(v?.cartaoId ?? "");
+  const cartao = cartoes.find((c) => c.id === cartaoId);
+  const fatura = cartao && data ? faturaDaCompra(data, cartao) : null;
 
   function mudarData(nova: string) {
     setData(nova);
@@ -66,6 +74,28 @@ export function FormAvulso({
           autoFocus={!sugestao}
           destaque={destaque("valor")}
         />
+        {cartoes.length > 0 && (
+          <Campo
+            rotulo="Forma de pagamento"
+            htmlFor="cartaoId"
+            erro={erro("cartaoId")}
+            ajuda={
+              fatura
+                ? `Entra na fatura que fecha em ${formatarData(fatura.fechamento)} e vence em ${formatarData(fatura.vencimento)}. É paga junto com a fatura.`
+                : undefined
+            }
+          >
+            <Selecao id="cartaoId" name="cartaoId" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
+              <option value="">Débito, Pix, boleto ou dinheiro</option>
+              {cartoes.map((c) => (
+                <option key={c.id} value={c.id}>
+                  Cartão {c.nome}
+                </option>
+              ))}
+            </Selecao>
+          </Campo>
+        )}
+        {!cartao && (
         <Interruptor
           name="jaPago"
           checked={jaPago}
@@ -82,6 +112,7 @@ export function FormAvulso({
                 : "Desligue para registrar algo que ainda vai vencer."
           }
         />
+        )}
       </GrupoFormulario>
 
       <GrupoFormulario titulo="Detalhes">
@@ -108,7 +139,7 @@ export function FormAvulso({
               ))}
             </Selecao>
           </Campo>
-          <Campo rotulo="Data" htmlFor="dataVencimento" erro={erro("dataVencimento")} destaque={destaque("data")}>
+          <Campo rotulo={cartao ? "Data da compra" : "Data"} htmlFor="dataVencimento" erro={erro("dataVencimento")} destaque={destaque("data")}>
             <CampoData
               id="dataVencimento"
               name="dataVencimento"

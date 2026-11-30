@@ -31,6 +31,9 @@ function lancamento(parcial: Partial<Lancamento>): Lancamento {
     situacao: "pendente",
     codigoPagamento: null,
     comprovantes: [],
+    cartaoId: null,
+    dataCompra: null,
+    ajusteFatura: false,
     ...parcial,
   };
 }

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck, Search } from "lucide-react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { listarCategorias } from "@/modules/categorias/server";
+import { listarCartoes } from "@/modules/cartoes/server";
 import { listarLancamentosDoMes, resumoDoMes } from "@/modules/lancamentos/server";
 import { listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
 import { resumirRenda } from "@/modules/renda";
@@ -12,6 +13,7 @@ import { ContasAnuais } from "@/modules/compromissos/ui/contas-anuais";
 import { DestaqueDoMes } from "@/modules/dashboard/ui/destaque-mes";
 import { GastosPorCategoria } from "@/modules/lancamentos/ui/gastos-categoria";
 import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
+import type { CartaoResumido } from "@/modules/lancamentos/ui/folha-fatura";
 import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
 
 export const metadata = { title: "Início · FinView" };
@@ -39,7 +41,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const mesAnterior = somarMeses(`${referencia}-01`, -1);
   const [anoAnterior, numMesAnterior] = mesAnterior.split("-").map(Number);
 
-  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas] = await Promise.all([
+  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
     // Para comparar os gastos por categoria com o mês anterior.
@@ -48,8 +50,13 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     listarCategorias({ incluirArquivadas: true }),
     listarRecebimentosDoMes(ano, mes),
     listarRendas(),
+    // Com os arquivados: as faturas antigas continuam com nome e cor.
+    listarCartoes({ incluirArquivados: true }),
   ]);
   const resumoRenda = resumirRenda(recebimentos);
+  const cartoes: Record<string, CartaoResumido> = Object.fromEntries(
+    listaCartoes.map((c) => [c.id, { nome: c.nome, cor: c.cor, diaFechamento: c.diaFechamento, diaVencimento: c.diaVencimento }]),
+  );
   const categorias: Record<string, CategoriaResumida> = Object.fromEntries(
     listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor, arquivada: c.arquivada }]),
   );
@@ -75,7 +82,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
       {/* Desktop: vencimentos à esquerda, análise do mês à direita */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <ListaContas lancamentos={lancamentos} categorias={categorias} hoje={hoje} />
+          <ListaContas lancamentos={lancamentos} categorias={categorias} cartoes={cartoes} hoje={hoje} />
         </div>
         <aside className="flex min-w-0 flex-col gap-10">
           <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />

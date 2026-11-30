@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowUpRight, Download, LogOut, Tags } from "lucide-react";
+import { ArrowUpRight, CreditCard, Download, LogOut, Tags } from "lucide-react";
 import { sair } from "@/modules/auth/acoes";
 import { GrupoFormulario } from "@/shared/componentes/campos";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -50,11 +50,17 @@ export default function ContaPage() {
           <Lembretes />
         </Suspense>
 
-        <GrupoFormulario titulo="Categorias" descricao="Crie, renomeie, mude a cor ou arquive as categorias dos gastos.">
-          <Link href="/categorias" className={botaoSecundario}>
-            <Tags className="size-4" />
-            Gerenciar categorias
-          </Link>
+        <GrupoFormulario titulo="Organização" descricao="Categorias dos gastos e cartões de crédito com o dia da fatura.">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/categorias" className={botaoSecundario}>
+              <Tags className="size-4" />
+              Categorias
+            </Link>
+            <Link href="/cartoes" className={botaoSecundario}>
+              <CreditCard className="size-4" />
+              Cartões
+            </Link>
+          </div>
         </GrupoFormulario>
 
         <GrupoFormulario

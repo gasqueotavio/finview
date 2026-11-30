@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, Repeat } from "lucide-react";
 import type { Categoria } from "@/modules/categorias";
+import type { Cartao } from "@/modules/cartoes";
 import { FormAvulso } from "./form-avulso";
 import { LeitorBoleto } from "@/modules/leitura-ia/ui/leitor-boleto";
 import type { SugestaoIA } from "@/modules/leitura-ia";
@@ -17,11 +18,13 @@ const CONFIANCA: Record<SugestaoIA["confianca"], string> = {
 /** Novo gasto com a opção de pré-preencher lendo um boleto com IA. */
 export function NovoGasto({
   categorias,
+  cartoes,
   hoje,
   iaDisponivel,
   consentiuIA,
 }: {
   categorias: Categoria[];
+  cartoes: Cartao[];
   hoje: string;
   iaDisponivel: boolean;
   consentiuIA: boolean;
@@ -63,7 +66,7 @@ export function NovoGasto({
           )}
         </div>
       )}
-      <FormAvulso key={versao} categorias={categorias} hoje={hoje} sugestao={sugestao} arquivoIA={arquivoIA} />
+      <FormAvulso key={versao} categorias={categorias} cartoes={cartoes} hoje={hoje} sugestao={sugestao} arquivoIA={arquivoIA} />
     </div>
   );
 }

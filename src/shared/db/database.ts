@@ -47,6 +47,42 @@ export type Database = {
         }
         Relationships: []
       }
+      cartoes: {
+        Row: {
+          arquivado: boolean
+          atualizado_em: string
+          cor: string
+          criado_em: string
+          dia_fechamento: number
+          dia_vencimento: number
+          id: string
+          nome_enc: string
+          user_id: string
+        }
+        Insert: {
+          arquivado?: boolean
+          atualizado_em?: string
+          cor?: string
+          criado_em?: string
+          dia_fechamento: number
+          dia_vencimento: number
+          id?: string
+          nome_enc: string
+          user_id?: string
+        }
+        Update: {
+          arquivado?: boolean
+          atualizado_em?: string
+          cor?: string
+          criado_em?: string
+          dia_fechamento?: number
+          dia_vencimento?: number
+          id?: string
+          nome_enc?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       categorias: {
         Row: {
           arquivada: boolean
@@ -86,6 +122,7 @@ export type Database = {
       compromissos: {
         Row: {
           atualizado_em: string
+          cartao_id: string | null
           categoria_id: string | null
           criado_em: string
           data_vencimento_inicial: string
@@ -111,6 +148,7 @@ export type Database = {
         }
         Insert: {
           atualizado_em?: string
+          cartao_id?: string | null
           categoria_id?: string | null
           criado_em?: string
           data_vencimento_inicial: string
@@ -136,6 +174,7 @@ export type Database = {
         }
         Update: {
           atualizado_em?: string
+          cartao_id?: string | null
           categoria_id?: string | null
           criado_em?: string
           data_vencimento_inicial?: string
@@ -160,6 +199,13 @@ export type Database = {
           valor_variavel?: boolean
         }
         Relationships: [
+          {
+            foreignKeyName: "compromissos_cartao_fkey"
+            columns: ["cartao_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "compromissos_categoria_id_user_id_fkey"
             columns: ["categoria_id", "user_id"]
@@ -252,12 +298,15 @@ export type Database = {
       }
       lancamentos: {
         Row: {
+          ajuste_fatura: boolean
           ano_referencia: number | null
           atualizado_em: string
+          cartao_id: string | null
           categoria_id: string | null
           codigo_pagamento_enc: string | null
           compromisso_id: string | null
           criado_em: string
+          data_compra: string | null
           data_pagamento: string | null
           data_vencimento: string
           descricao_enc: string
@@ -272,12 +321,15 @@ export type Database = {
           valor_pago: number | null
         }
         Insert: {
+          ajuste_fatura?: boolean
           ano_referencia?: number | null
           atualizado_em?: string
+          cartao_id?: string | null
           categoria_id?: string | null
           codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string
+          data_compra?: string | null
           data_pagamento?: string | null
           data_vencimento: string
           descricao_enc: string
@@ -292,12 +344,15 @@ export type Database = {
           valor_pago?: number | null
         }
         Update: {
+          ajuste_fatura?: boolean
           ano_referencia?: number | null
           atualizado_em?: string
+          cartao_id?: string | null
           categoria_id?: string | null
           codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string
+          data_compra?: string | null
           data_pagamento?: string | null
           data_vencimento?: string
           descricao_enc?: string
@@ -312,6 +367,13 @@ export type Database = {
           valor_pago?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_cartao_fkey"
+            columns: ["cartao_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "lancamentos_categoria_id_user_id_fkey"
             columns: ["categoria_id", "user_id"]
@@ -569,12 +631,15 @@ export type Database = {
       }
       vw_lancamentos: {
         Row: {
+          ajuste_fatura: boolean | null
           ano_referencia: number | null
           atualizado_em: string | null
+          cartao_id: string | null
           categoria_id: string | null
           codigo_pagamento_enc: string | null
           compromisso_id: string | null
           criado_em: string | null
+          data_compra: string | null
           data_pagamento: string | null
           data_vencimento: string | null
           descricao_enc: string | null
@@ -590,12 +655,15 @@ export type Database = {
           valor_pago: number | null
         }
         Insert: {
+          ajuste_fatura?: boolean | null
           ano_referencia?: number | null
           atualizado_em?: string | null
+          cartao_id?: string | null
           categoria_id?: string | null
           codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string | null
+          data_compra?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null
           descricao_enc?: string | null
@@ -611,12 +679,15 @@ export type Database = {
           valor_pago?: number | null
         }
         Update: {
+          ajuste_fatura?: boolean | null
           ano_referencia?: number | null
           atualizado_em?: string | null
+          cartao_id?: string | null
           categoria_id?: string | null
           codigo_pagamento_enc?: string | null
           compromisso_id?: string | null
           criado_em?: string | null
+          data_compra?: string | null
           data_pagamento?: string | null
           data_vencimento?: string | null
           descricao_enc?: string | null
@@ -632,6 +703,13 @@ export type Database = {
           valor_pago?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_cartao_fkey"
+            columns: ["cartao_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "lancamentos_categoria_id_user_id_fkey"
             columns: ["categoria_id", "user_id"]
@@ -673,6 +751,10 @@ export type Database = {
         Returns: undefined
       }
       consumir_leitura_ia: { Args: never; Returns: number }
+      desfazer_fatura: {
+        Args: { p_cartao_id: string; p_vencimento: string }
+        Returns: undefined
+      }
       desfazer_pagamento: {
         Args: { p_lancamento_id: string }
         Returns: undefined
@@ -755,6 +837,16 @@ export type Database = {
           valor: number
           valor_estimado: boolean
         }[]
+      }
+      pagar_fatura: {
+        Args: {
+          p_cartao_id: string
+          p_data: string
+          p_descricao_ajuste_enc?: string
+          p_valor_pago?: number
+          p_vencimento: string
+        }
+        Returns: number
       }
       pagar_lancamento: {
         Args: { p_data: string; p_lancamento_id: string; p_valor_pago: number }
