@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
-import { sair } from "@/app/(auth)/actions";
-import { AssinaturaAutor } from "@/components/app/assinatura";
-import { Marca } from "@/components/app/marca";
-import { NavegacaoInferior, NavegacaoLateral } from "@/components/app/navegacao";
+import { sair } from "@/modules/auth/acoes";
+import { AssinaturaAutor } from "@/shared/componentes/assinatura";
+import { Marca } from "@/shared/componentes/marca";
+import { NavegacaoInferior, NavegacaoLateral } from "@/shared/componentes/navegacao";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (

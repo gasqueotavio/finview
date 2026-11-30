@@ -90,28 +90,39 @@ Invoke-RestMethod http://localhost:3000/api/cron/notificacoes -Headers @{ Author
 | `npm run start` | Sobe o build de produção |
 | `npm run lint` | ESLint |
 | `npm run test` | Testes (Vitest); o Gemini é sempre simulado, nenhum teste chama a API |
-| `npm run db:types` | Regenera `src/types/database.ts` a partir do banco |
+| `npm run db:types` | Regenera `src/shared/db/database.ts` a partir do banco |
 
-## Estrutura
+## Arquitetura
+
+O FinView é um **monolito modular**: um único app Next.js, dividido em módulos de negócio com fronteiras explícitas.
 
 ```
 src/
-  app/
+  app/              só rotas (page, layout, route): compõem os módulos, sem regra de negócio
     (app)/          telas logadas: início, compromissos, lançamentos, renda, minha conta
     (auth)/         login, cadastro, recuperação de senha
     (legal)/        política de privacidade e termos de uso
     agenda/         link .ics da agenda (autenticado pelo token)
     api/cron/       envio diário dos lembretes (chamado pelo cron da Vercel)
     auth/           retorno do login com Google e dos links de e-mail
-  components/
-    app/            componentes do FinView (navegação, campos, valores, painéis)
+  modules/
+    auth/           login, cadastro e senha (ações, validação e telas)
+    categorias/     categorias do usuário e as categorias padrão
+    compromissos/   contas fixas, parcelamentos e contas anuais; catálogo e cálculos financeiros
+    lancamentos/    lançamentos do mês (pagar, editar, gasto avulso)
+    leitura-ia/     leitura de boletos com o Gemini (só no servidor)
+    renda/          rendas mensais e recebimentos
+    notificacoes/   push, preferências de lembrete e agenda .ics
+    conta/          exportação de dados e exclusão da conta (LGPD)
+    dashboard/      blocos que só existem na tela inicial
+  shared/
+    db/             clientes do Supabase e tipos gerados do banco
+    componentes/    componentes do FinView (navegação, campos, valores, painéis)
     ui/             componentes base do shadcn/ui
-  lib/
-    dados/          leitura do banco já decifrada (camada de acesso a dados)
-    ia/             leitura de boletos com o Gemini (só no servidor)
-    supabase/       clientes do Supabase (sessão, público e administrativo)
-    validations/    esquemas Zod dos formulários
     crypto.ts       criptografia por usuário
+    sessao.ts       usuário logado (getUsuario)
+    formato.ts      moeda, datas e máscara de valor
+    valores.ts      validação de valores em reais
   proxy.ts          renovação de sessão e proteção das rotas
 supabase/
   migrations/       esquema do banco, funções, RLS e cron
@@ -120,6 +131,23 @@ public/
   sw.js             service worker das notificações
   icones/           ícones do app instalável
 ```
+
+### Regras dos módulos
+
+Cada módulo tem a mesma forma: `dados.ts` (consultas, server-only), `validacoes.ts` (Zod), `acoes.ts` (server actions), `ui/` (componentes) e arquivos de domínio puro. De fora, só se usa a **API pública**:
+
+| Import | O que expõe |
+| --- | --- |
+| `@/modules/<m>` | tipos e funções puras (seguro em componentes cliente) |
+| `@/modules/<m>/server` | consultas ao banco (`server-only`) |
+| `@/modules/<m>/acoes` | server actions |
+| `@/modules/<m>/ui/<componente>` | componentes |
+
+- Dentro de um módulo, imports relativos; entre módulos, só pela API pública.
+- `shared/` não depende de módulos; módulos e `shared/` não dependem de `app/`.
+- As dependências entre módulos não têm ciclos: `categorias` é a base; `lancamentos` usa `leitura-ia`; `compromissos` usa `lancamentos`; `dashboard` usa `lancamentos` e `renda`.
+
+Essas regras são verificadas pelo `npm run lint` (`no-restricted-imports` em [eslint.config.mjs](eslint.config.mjs)). Os testes em `tests/` são caixa-branca e podem importar arquivos internos.
 
 ## Deploy
 

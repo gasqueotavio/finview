@@ -1,4 +1,4 @@
-import { FormNovaSenha } from "./form";
+import { FormNovaSenha } from "@/modules/auth/ui/form-redefinir-senha";
 
 export const metadata = { title: "Criar nova senha · FinView" };
 

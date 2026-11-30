@@ -1,9 +1,9 @@
 "use client";
 
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Marca } from "@/components/app/marca";
-import { TelaErro } from "@/components/app/tela-erro";
-import { cn } from "@/lib/utils";
+import { Marca } from "@/shared/componentes/marca";
+import { TelaErro } from "@/shared/componentes/tela-erro";
+import { cn } from "@/shared/utils";
 import "./globals.css";
 
 // Último recurso: falha no próprio layout raiz. Substitui o documento inteiro,

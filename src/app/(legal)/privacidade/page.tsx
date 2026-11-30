@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Documento } from "../documento";
+import { Documento } from "@/app/(legal)/documento";
 
 export const metadata = { title: "Política de Privacidade · FinView" };
 

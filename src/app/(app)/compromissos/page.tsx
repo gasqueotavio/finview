@@ -2,13 +2,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChevronDown, Plus } from "lucide-react";
-import { Valor } from "@/components/app/dinheiro";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { listarCompromissos } from "@/lib/dados/compromissos";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { cn } from "@/lib/utils";
-import { Linha, Tabela, type Cat } from "./tabela";
+import { Valor } from "@/shared/componentes/dinheiro";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarCategorias } from "@/modules/categorias/server";
+import { listarCompromissos } from "@/modules/compromissos/server";
+import { hojeEmBrasilia } from "@/shared/formato";
+import { cn } from "@/shared/utils";
+import { Linha, Tabela, type Cat } from "@/modules/compromissos/ui/tabela";
 
 export const metadata = { title: "Compromissos · FinView" };
 

@@ -1,12 +1,12 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { buscarModelo } from "@/lib/catalogo";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { modelosCadastrados } from "@/lib/dados/compromissos";
-import { Catalogo } from "./catalogo";
-import { FormCompromisso } from "./form";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { buscarModelo } from "@/modules/compromissos";
+import { listarCategorias } from "@/modules/categorias/server";
+import { modelosCadastrados } from "@/modules/compromissos/server";
+import { Catalogo } from "@/modules/compromissos/ui/catalogo-modelos";
+import { FormCompromisso } from "@/modules/compromissos/ui/form-compromisso";
 
 export const metadata = { title: "Novo compromisso · FinView" };
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { completarCentavos, mascararValor, normalizarValorColado } from "@/lib/formato";
-import { paraNumero } from "@/lib/validations/compromisso";
+import { completarCentavos, mascararValor, normalizarValorColado } from "@/shared/formato";
+import { paraNumero } from "@/shared/valores";
 
 describe("máscara de valor enquanto digita", () => {
   it("coloca os pontos de milhar sozinha", () => {

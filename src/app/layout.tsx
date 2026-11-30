@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
-import { Toaster } from "@/components/ui/sonner";
-import { cn } from "@/lib/utils";
+import { Toaster } from "@/shared/ui/sonner";
+import { cn } from "@/shared/utils";
 import "./globals.css";
 
 // A IBM Plex não é variável: cada peso usado precisa ser carregado.

@@ -1,7 +1,7 @@
 import type { NextRequest } from "next/server";
-import { gerarIcs, hashDoToken } from "@/lib/agenda";
-import { decifrar } from "@/lib/crypto";
-import { createPublicClient } from "@/lib/supabase/publico";
+import { gerarIcs, hashDoToken } from "@/modules/notificacoes/server";
+import { decifrar } from "@/shared/crypto";
+import { createPublicClient } from "@/shared/db/publico";
 
 // Link de agenda (.ics) assinado pelo Google Agenda, Apple Calendar, Outlook...
 // Não usa sessão: quem tem o link vê as contas, por isso o token é longo e pode ser trocado.

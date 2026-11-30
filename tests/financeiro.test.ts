@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parcelasParaQuitar, taxaImplicita, valorPresente } from "@/lib/financeiro";
+import { parcelasParaQuitar, taxaImplicita, valorPresente } from "@/modules/compromissos/financeiro";
 
 describe("Tabela Price", () => {
   it("valor presente de 12 parcelas de 1.000 a 1% a.m.", () => {

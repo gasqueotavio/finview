@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { garantirCategoriasPadrao } from "@/lib/dados/categorias";
-import { createClient } from "@/lib/supabase/server";
+import { garantirCategoriasPadrao } from "@/modules/categorias/server";
+import { createClient } from "@/shared/db/server";
 
 // Volta do login com Google: troca o código de autorização pela sessão.
 export async function GET(request: NextRequest) {

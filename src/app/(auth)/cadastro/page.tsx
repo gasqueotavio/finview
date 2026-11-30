@@ -1,5 +1,5 @@
-import { AvisoTermos, BotaoGoogle, Divisor } from "../botao-google";
-import { CadastroForm } from "./form";
+import { AvisoTermos, BotaoGoogle, Divisor } from "@/modules/auth/ui/botao-google";
+import { CadastroForm } from "@/modules/auth/ui/form-cadastro";
 
 export const metadata = { title: "Criar conta · FinView" };
 

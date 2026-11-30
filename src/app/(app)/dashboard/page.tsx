@@ -2,17 +2,17 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { listarLancamentosDoMes, resumoDoMes } from "@/lib/dados/lancamentos";
-import { listarRecebimentosDoMes, listarRendas } from "@/lib/dados/rendas";
-import { resumirRenda, somarMeses } from "@/lib/financeiro";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { ContasAnuais } from "./contas-anuais";
-import { DestaqueDoMes } from "./destaque-mes";
-import { GastosPorCategoria } from "./gastos-categoria";
-import { ListaContas, type CategoriaResumida } from "./lista-contas";
-import { RendaDoMes } from "./renda-do-mes";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarCategorias } from "@/modules/categorias/server";
+import { listarLancamentosDoMes, resumoDoMes } from "@/modules/lancamentos/server";
+import { listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
+import { resumirRenda } from "@/modules/renda";
+import { hojeEmBrasilia, somarMeses } from "@/shared/formato";
+import { ContasAnuais } from "@/modules/compromissos/ui/contas-anuais";
+import { DestaqueDoMes } from "@/modules/dashboard/ui/destaque-mes";
+import { GastosPorCategoria } from "@/modules/lancamentos/ui/gastos-categoria";
+import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
+import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
 
 export const metadata = { title: "Início · FinView" };
 

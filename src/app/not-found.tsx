@@ -1,5 +1,5 @@
-import { Marca } from "@/components/app/marca";
-import { NaoEncontrado } from "@/components/app/nao-encontrado";
+import { Marca } from "@/shared/componentes/marca";
+import { NaoEncontrado } from "@/shared/componentes/nao-encontrado";
 
 export const metadata = { title: "Página não encontrada · FinView" };
 

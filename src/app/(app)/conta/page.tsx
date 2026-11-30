@@ -2,14 +2,14 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ArrowUpRight, Download, LogOut } from "lucide-react";
-import { sair } from "@/app/(auth)/actions";
-import { GrupoFormulario } from "@/components/app/campos";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getUsuario } from "@/lib/auth";
-import { obterLembretes } from "@/lib/dados/lembretes";
-import { Agenda } from "./agenda";
-import { ExcluirConta } from "./excluir-conta";
-import { Notificacoes } from "./notificacoes";
+import { sair } from "@/modules/auth/acoes";
+import { GrupoFormulario } from "@/shared/componentes/campos";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { getUsuario } from "@/shared/sessao";
+import { obterLembretes } from "@/modules/notificacoes/server";
+import { Agenda } from "@/modules/notificacoes/ui/agenda";
+import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
+import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
 export const metadata = { title: "Minha conta · FinView" };
 

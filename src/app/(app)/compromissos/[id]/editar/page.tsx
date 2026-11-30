@@ -2,11 +2,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { obterCompromisso } from "@/lib/dados/compromissos";
-import { FormEditarCompromisso } from "./form";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarCategorias } from "@/modules/categorias/server";
+import { obterCompromisso } from "@/modules/compromissos/server";
+import { FormEditarCompromisso } from "@/modules/compromissos/ui/form-editar-compromisso";
 
 export const metadata = { title: "Editar compromisso · FinView" };
 

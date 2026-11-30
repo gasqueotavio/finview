@@ -1,10 +1,10 @@
 import { timingSafeEqual } from "node:crypto";
 import type { NextRequest } from "next/server";
-import { decifrar } from "@/lib/crypto";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { montarMensagem, type ContaAvisada, type TipoAviso } from "@/lib/notificacoes";
-import { enviarPush } from "@/lib/push";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { decifrar } from "@/shared/crypto";
+import { hojeEmBrasilia } from "@/shared/formato";
+import { montarMensagem, type ContaAvisada, type TipoAviso } from "@/modules/notificacoes";
+import { enviarPush } from "@/modules/notificacoes/server";
+import { createAdminClient } from "@/shared/db/admin";
 
 // Envio diário dos lembretes de vencimento. Chamado pelo cron da Vercel (vercel.json),
 // que manda "Authorization: Bearer <CRON_SECRET>". Pode rodar mais de uma vez no dia:
