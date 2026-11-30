@@ -28,9 +28,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 - [ ] **`db:types` esvazia os tipos quando falha.** O `>` do script trunca `src/shared/db/database.ts` antes de o
       comando rodar; se o Supabase CLI der erro (ex.: 403 de permissão), o arquivo fica vazio. Gravar num arquivo
       temporário e só substituir se der certo. Para recuperar: `git checkout -- src/shared/db/database.ts`.
-- [ ] **Erros do Supabase aparecem cortados na tela.** As funções de dados fazem `throw error` com o objeto do
-      PostgREST, e a tela de erro mostra só `{code: ..., message: ...}`. Lançar `new Error(error.message, { cause })`.
-      Já atrapalhou: um erro de runtime visto ao testar o PR #7 (depois da migration 18) ficou sem diagnóstico.
 - [ ] **`npm audit`.** Vulnerabilidades moderadas em `hono`, `minimatch` e `shadcn` (dependências de ferramentas, não do
       app em execução). Avaliar `npm audit fix`.
 - [ ] **Máscara nos campos de porcentagem.** Taxa de juros e rendimento anual ficaram sem máscara (a de reais não
@@ -41,6 +38,8 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Concluído
 
+- [x] **Erros do Supabase aparecem cortados na tela** (`erroDoBanco()` em `src/shared/db/erro.ts`; a tela de erro
+      mostra a mensagem em desenvolvimento). PR #8.
 - [x] **Forma de pagamento / cartão de crédito** (cartões com fechamento e vencimento; gasto, parcelamento e
       assinatura no cartão entram na fatura certa; fatura como uma linha no início, paga de uma vez com ajuste;
       migration 18 aplicada em produção). PR #7.
