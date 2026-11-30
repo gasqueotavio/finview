@@ -20,19 +20,12 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Pendências que apareceram no caminho
 
-- [ ] **`db:types` esvazia os tipos quando falha.** O `>` do script trunca `src/shared/db/database.ts` antes de o
-      comando rodar; se o Supabase CLI der erro (ex.: 403 de permissão), o arquivo fica vazio. Gravar num arquivo
-      temporário e só substituir se der certo. Para recuperar: `git checkout -- src/shared/db/database.ts`.
-- [ ] **`npm audit`.** Vulnerabilidades moderadas em `hono`, `minimatch` e `shadcn` (dependências de ferramentas, não do
-      app em execução). Avaliar `npm audit fix`.
 - [ ] **Máscara nos campos de porcentagem.** Taxa de juros e rendimento anual ficaram sem máscara (a de reais não
       serve para eles). Uma máscara própria de porcentagem é opcional.
-- [ ] **Limpeza local.** A pasta `../finview-next` (worktree usada para atualizar o Next, com uma cópia do `.env.local`)
-      e a branch local `chore/next-16.4.6` não são mais necessárias: `git worktree remove ../finview-next` e
-      `git branch -d chore/next-16.4.6`.
-
 ## Concluído
 
+- [x] **Manutenção** (`db:types` só substitui os tipos se o CLI devolver; `npm audit fix` zerou as 12 vulnerabilidades
+      moderadas; worktree `../finview-next` e branch `chore/next-16.4.6` removidas). PR #11.
 - [x] **Testes do núcleo financeiro** (27 testes das funções de compromissos no PGlite e cálculos puros; 157 no
       total). PR #10.
 - [x] **CI** (GitHub Actions: lint, tipos, testes e build em todo push e PR, sem segredos). PR #9.
