@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
+import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "@/modules/conta";
 import { createClient } from "@/shared/db/server";
 import { cadastroSchema, esqueciSenhaSchema, loginSchema, novaSenhaSchema } from "./validacoes";
 
@@ -49,7 +50,11 @@ export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.senha,
-    options: { emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm` },
+    options: {
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`,
+      // Quem se cadastra aceita a Política vigente: não precisa do aviso de mudança.
+      data: { [CAMPO_VERSAO_VISTA]: VERSAO_POLITICA },
+    },
   });
 
   if (error) {

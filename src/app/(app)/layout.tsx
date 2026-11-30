@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { LogOut, UserRound } from "lucide-react";
 import { sair } from "@/modules/auth/acoes";
 import { AssinaturaAutor } from "@/shared/componentes/assinatura";
 import { Marca } from "@/shared/componentes/marca";
 import { NavegacaoInferior, NavegacaoLateral } from "@/shared/componentes/navegacao";
+import { AvisoPolitica } from "@/modules/conta/ui/aviso-politica";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -38,6 +40,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </header>
 
         <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col px-4 pt-5 pb-28 md:px-10 md:pt-8 md:pb-8">
+          {/* Não atrasa a página: aparece quando a checagem termina. */}
+          <Suspense fallback={null}>
+            <AvisoPolitica />
+          </Suspense>
           <div className="flex-1">{children}</div>
           <footer className="mt-16 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground/70">
             <AssinaturaAutor />

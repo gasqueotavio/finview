@@ -226,6 +226,11 @@ export default function PrivacidadePage() {
         Se esta política mudar de forma relevante, avisaremos no próprio app antes de a mudança valer. A data de vigência no topo
         sempre indica a versão atual.
       </p>
+      <p>
+        <strong>Última mudança (30 de novembro de 2026):</strong> passamos a guardar, com criptografia, os arquivos (boletos e
+        comprovantes) e os códigos de pagamento que você escolher anexar a um gasto, inclusive o boleto lido com IA, se você
+        mantiver ele anexado. É opcional: sem anexar nada, o que guardamos continua igual. Ver seções 2, 4, 5, 6 e 8.
+      </p>
     </Documento>
   );
 }
