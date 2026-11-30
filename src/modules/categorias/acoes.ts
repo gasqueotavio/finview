@@ -6,7 +6,8 @@ import { getUsuario } from "@/shared/sessao";
 import { cifrar } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 import { listarCategorias, type Categoria } from "./dados";
-import { categoriaSchema, edicaoCategoriaSchema, normalizarNome } from "./validacoes";
+import { normalizarTexto } from "@/shared/texto";
+import { categoriaSchema, edicaoCategoriaSchema } from "./validacoes";
 
 export type EstadoCategoria = {
   mensagem?: string;
@@ -25,7 +26,7 @@ function valoresDo(formData: FormData) {
 
 /** Os nomes são cifrados: a checagem de nome repetido acontece aqui, não num unique do banco. */
 function erroDeNome(todas: Categoria[], nome: string, ignorarId?: string): string | null {
-  const igual = todas.find((c) => c.id !== ignorarId && normalizarNome(c.nome) === normalizarNome(nome));
+  const igual = todas.find((c) => c.id !== ignorarId && normalizarTexto(c.nome) === normalizarTexto(nome));
   if (!igual) return null;
   return igual.arquivada
     ? `Já existe uma categoria arquivada com esse nome. Reative "${igual.nome}" em vez de criar outra.`

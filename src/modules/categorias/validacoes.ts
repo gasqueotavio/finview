@@ -9,13 +9,3 @@ export const categoriaSchema = z.object({
 });
 
 export const edicaoCategoriaSchema = categoriaSchema.extend({ id: z.uuid() });
-
-/** Para comparar nomes sem diferenciar maiúsculas, acentos e espaços repetidos ("Saúde" = "saude "). */
-export function normalizarNome(nome: string) {
-  return nome
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLocaleLowerCase("pt-BR");
-}

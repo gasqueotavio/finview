@@ -3,6 +3,7 @@ import { getUsuario } from "@/shared/sessao";
 import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 import type { LinhaLancamento } from "@/shared/db/views";
+import { combinaComTexto, type FiltrosHistorico } from "./historico";
 
 export type Situacao = "pendente" | "pago" | "cancelado" | "atrasado";
 
@@ -39,23 +40,13 @@ function intervaloDoMes(ano: number, mes: number) {
   return { inicio, fim };
 }
 
-export async function listarLancamentosDoMes(ano: number, mes: number): Promise<Lancamento[]> {
-  const usuario = await getUsuario();
-  const supabase = await createClient();
-  const { inicio, fim } = intervaloDoMes(ano, mes);
+const COLUNAS =
+  "id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao";
 
-  const { data, error } = await supabase
-    .from("vw_lancamentos")
-    .select("id, tipo, compromisso_id, categoria_id, descricao_enc, observacao_enc, valor, valor_estimado, valor_pago, data_vencimento, data_pagamento, numero_parcela, ano_referencia, situacao")
-    .gte("data_vencimento", inicio)
-    .lt("data_vencimento", fim)
-    .neq("status", "cancelado")
-    .order("data_vencimento");
+type Supabase = Awaited<ReturnType<typeof createClient>>;
 
-  if (error) throw error;
-  const linhas = data as LinhaLancamento[];
-
-  // Total de parcelas para exibir "3/10".
+/** Decifra as linhas da view e completa o total de parcelas (para exibir "3/10"). */
+async function paraLancamentos(supabase: Supabase, linhas: LinhaLancamento[], userId: string): Promise<Lancamento[]> {
   const idsCompromissos = [...new Set(linhas.map((l) => l.compromisso_id).filter((id): id is string => id !== null))];
   const totais = new Map<string, number | null>();
   if (idsCompromissos.length > 0) {
@@ -72,8 +63,8 @@ export async function listarLancamentosDoMes(ano: number, mes: number): Promise<
     tipo: l.tipo,
     compromissoId: l.compromisso_id,
     categoriaId: l.categoria_id,
-    descricao: decifrar(l.descricao_enc, usuario.id),
-    observacao: decifrarOpcional(l.observacao_enc, usuario.id),
+    descricao: decifrar(l.descricao_enc, userId),
+    observacao: decifrarOpcional(l.observacao_enc, userId),
     valor: Number(l.valor),
     valorEstimado: l.valor_estimado,
     valorPago: l.valor_pago === null ? null : Number(l.valor_pago),
@@ -84,6 +75,59 @@ export async function listarLancamentosDoMes(ano: number, mes: number): Promise<
     anoReferencia: l.ano_referencia,
     situacao: l.situacao as Situacao,
   }));
+}
+
+export async function listarLancamentosDoMes(ano: number, mes: number): Promise<Lancamento[]> {
+  const usuario = await getUsuario();
+  const supabase = await createClient();
+  const { inicio, fim } = intervaloDoMes(ano, mes);
+
+  const { data, error } = await supabase
+    .from("vw_lancamentos")
+    .select(COLUNAS)
+    .gte("data_vencimento", inicio)
+    .lt("data_vencimento", fim)
+    .neq("status", "cancelado")
+    .order("data_vencimento");
+
+  if (error) throw error;
+  return paraLancamentos(supabase, data as LinhaLancamento[], usuario.id);
+}
+
+/**
+ * Teto de linhas lidas por busca. Os textos são cifrados: a busca por texto decifra no servidor
+ * o que os outros filtros (feitos no SQL) deixaram passar, então o período precisa ter um limite.
+ */
+export const LIMITE_HISTORICO = 1000;
+
+/** Histórico com filtros, do vencimento mais recente para o mais antigo. */
+export async function buscarLancamentos(f: FiltrosHistorico): Promise<{ lancamentos: Lancamento[]; limiteAtingido: boolean }> {
+  const usuario = await getUsuario();
+  const supabase = await createClient();
+
+  let consulta = supabase
+    .from("vw_lancamentos")
+    .select(COLUNAS)
+    .gte("data_vencimento", f.de)
+    .lte("data_vencimento", f.ate)
+    .neq("status", "cancelado");
+  if (f.categoria === "sem") consulta = consulta.is("categoria_id", null);
+  else if (f.categoria) consulta = consulta.eq("categoria_id", f.categoria);
+  if (f.situacao === "aberto") consulta = consulta.in("situacao", ["pendente", "atrasado"]);
+  else if (f.situacao) consulta = consulta.eq("situacao", f.situacao === "pago" ? "pago" : "atrasado");
+
+  const { data, error } = await consulta
+    .order("data_vencimento", { ascending: false })
+    .order("id")
+    .limit(LIMITE_HISTORICO);
+  if (error) throw error;
+
+  const linhas = data as LinhaLancamento[];
+  const todos = await paraLancamentos(supabase, linhas, usuario.id);
+  return {
+    lancamentos: f.texto ? todos.filter((l) => combinaComTexto(l, f.texto)) : todos,
+    limiteAtingido: linhas.length === LIMITE_HISTORICO,
+  };
 }
 
 export async function resumoDoMes(ano: number, mes: number): Promise<ResumoMensal> {

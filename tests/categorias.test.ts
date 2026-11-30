@@ -1,15 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { categoriaSchema, normalizarNome } from "@/modules/categorias/validacoes";
+import { categoriaSchema } from "@/modules/categorias/validacoes";
+import { normalizarTexto } from "@/shared/texto";
 import { CATEGORIAS_PADRAO, CORES_CATEGORIA } from "@/modules/categorias";
 
-describe("normalizarNome", () => {
+describe("normalizarTexto", () => {
   it("ignora maiúsculas, acentos e espaços repetidos", () => {
-    expect(normalizarNome("  Saúde ")).toBe(normalizarNome("saude"));
-    expect(normalizarNome("Cartões,  bancos")).toBe(normalizarNome("cartoes, BANCOS"));
+    expect(normalizarTexto("  Saúde ")).toBe(normalizarTexto("saude"));
+    expect(normalizarTexto("Cartões,  bancos")).toBe(normalizarTexto("cartoes, BANCOS"));
   });
 
   it("diferencia nomes diferentes", () => {
-    expect(normalizarNome("Mercado")).not.toBe(normalizarNome("Mercados"));
+    expect(normalizarTexto("Mercado")).not.toBe(normalizarTexto("Mercados"));
   });
 });
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck, Search } from "lucide-react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { listarCategorias } from "@/modules/categorias/server";
 import { listarLancamentosDoMes, resumoDoMes } from "@/modules/lancamentos/server";
@@ -36,10 +36,14 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const [ano, mes] = referencia.split("-").map(Number);
   const mesAtual = referencia === hoje.slice(0, 7);
   const dataRef = new Date(`${referencia}-01T00:00:00Z`);
+  const mesAnterior = somarMeses(`${referencia}-01`, -1);
+  const [anoAnterior, numMesAnterior] = mesAnterior.split("-").map(Number);
 
-  const [resumo, lancamentos, listaCategorias, recebimentos, rendas] = await Promise.all([
+  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
+    // Para comparar os gastos por categoria com o mês anterior.
+    listarLancamentosDoMes(anoAnterior, numMesAnterior),
     // Com as arquivadas: contas antigas continuam mostrando nome e cor.
     listarCategorias({ incluirArquivadas: true }),
     listarRecebimentosDoMes(ano, mes),
@@ -75,7 +79,16 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
         </div>
         <aside className="flex min-w-0 flex-col gap-10">
           <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />
-          <GastosPorCategoria lancamentos={lancamentos} categorias={categorias} />
+          <GastosPorCategoria
+            lancamentos={lancamentos}
+            categorias={categorias}
+            mes={referencia}
+            anterior={
+              lancamentosAnteriores.length > 0
+                ? { nome: nomeDoMes.format(new Date(`${mesAnterior}T00:00:00Z`)), lancamentos: lancamentosAnteriores }
+                : undefined
+            }
+          />
           {mesAtual && <ContasAnuais hoje={hoje} />}
         </aside>
       </div>
@@ -101,6 +114,10 @@ function SeletorDeMes({ referencia, rotulo, mesAtual }: { referencia: string; ro
             Hoje
           </Link>
         )}
+        {/* No celular o histórico não está na barra de baixo: o acesso é por aqui. */}
+        <Link href="/lancamentos" aria-label="Histórico e busca" title="Histórico e busca" className={`${botao} mr-1 md:hidden`}>
+          <Search className="size-4" />
+        </Link>
         <Link href={`?mes=${anterior}`} aria-label="Mês anterior" className={botao} scroll={false}>
           <ChevronLeft className="size-4" />
         </Link>

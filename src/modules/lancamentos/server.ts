@@ -1,3 +1,3 @@
 import "server-only";
 
-export { listarLancamentosDoMes, resumoDoMes } from "./dados";
+export { LIMITE_HISTORICO, buscarLancamentos, listarLancamentosDoMes, resumoDoMes } from "./dados";
