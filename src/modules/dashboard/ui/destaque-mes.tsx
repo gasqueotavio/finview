@@ -1,20 +1,16 @@
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { Valor, ValorDestaque } from "@/shared/componentes/dinheiro";
 import type { ResumoMensal } from "@/modules/lancamentos";
-import type { ResumoRenda } from "@/modules/renda";
 import { cn } from "@/shared/utils";
 
-/** O número que o mês todo gira em torno: quanto ainda falta pagar. */
+/** Contas do mês: quanto ainda falta pagar, o que já foi pago e o que atrasou. (A sobra fica em BalancoDoMes.) */
 export function DestaqueDoMes({
   nomeDoMes,
   resumo,
-  renda,
   contasAtrasadas,
 }: {
   nomeDoMes: string;
   resumo: ResumoMensal;
-  /** null: nenhuma entrada no mês, a linha de sobra não aparece. */
-  renda: ResumoRenda | null;
   contasAtrasadas: number;
 }) {
   const previsto = resumo.totalPrevisto;
@@ -24,8 +20,7 @@ export function DestaqueDoMes({
   return (
     <section aria-label={`Resumo de ${nomeDoMes}`}>
       <p className="rotulo">Falta pagar em {nomeDoMes}</p>
-      <ValorDestaque valor={resumo.totalPendente} className="mt-2 text-[44px] leading-none font-medium tracking-[-0.045em] md:text-[56px]" />
-      {renda && <Sobra renda={renda} gastos={resumo.totalPago + resumo.totalPendente} />}
+      <ValorDestaque valor={resumo.totalPendente} className="mt-2 text-[32px] leading-none font-medium tracking-[-0.04em] md:text-[40px]" />
 
       {previsto > 0 && (
         // Barra empilhada: pago (tinta) + em atraso (vermelho) sobre o total do mês. Cada parte tem rótulo logo abaixo.
@@ -72,38 +67,6 @@ export function DestaqueDoMes({
         )}
       </dl>
     </section>
-  );
-}
-
-/** Renda do mês menos as contas (pagas pelo valor real, pendentes pelo previsto). */
-function Sobra({ renda, gastos }: { renda: ResumoRenda; gastos: number }) {
-  const sobra = Math.round((renda.previsto - gastos) * 100) / 100;
-  const aproximado = renda.temEstimativa ? "≈ " : "";
-
-  return (
-    <p className="mt-3 text-sm text-muted-foreground">
-      Entram {aproximado}
-      <Valor valor={renda.previsto} className="text-foreground" />.{" "}
-      {sobra >= 0 ? (
-        <>
-          Depois das contas, sobram{" "}
-          <span className="font-medium text-sucesso">
-            {aproximado}
-            <Valor valor={sobra} />
-          </span>
-          .
-        </>
-      ) : (
-        <>
-          Faltam{" "}
-          <span className="font-medium text-critico">
-            {aproximado}
-            <Valor valor={-sobra} />
-          </span>{" "}
-          para cobrir as contas.
-        </>
-      )}
-    </p>
   );
 }
 

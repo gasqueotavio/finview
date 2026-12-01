@@ -56,3 +56,31 @@ export async function listarRecebimentosDoMes(ano: number, mes: number): Promise
     valorRecebido: r.valor_recebido === null ? null : Number(r.valor_recebido),
   }));
 }
+
+/**
+ * O que entra em cada mês do período, sem decifrar nada (só valores): "AAAA-MM" → total.
+ * O recebido conta pelo valor real; o que falta receber, pelo previsto.
+ * `de` e `ate`: primeiro dia do mês ("AAAA-MM-01"), inclusive.
+ */
+export async function entradasPorMes(de: string, ate: string): Promise<Map<string, { total: number; estimado: boolean }>> {
+  await getUsuario();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("recebimentos")
+    .select("competencia, valor, valor_estimado, valor_recebido")
+    .gte("competencia", de)
+    .lte("competencia", ate);
+  if (error) throw erroDoBanco(error);
+
+  const porMes = new Map<string, { centavos: number; estimado: boolean }>();
+  for (const r of data) {
+    const mes = r.competencia.slice(0, 7);
+    const atual = porMes.get(mes) ?? { centavos: 0, estimado: false };
+    const valor = r.valor_recebido !== null ? Number(r.valor_recebido) : Number(r.valor);
+    porMes.set(mes, {
+      centavos: atual.centavos + Math.round(valor * 100),
+      estimado: atual.estimado || (r.valor_recebido === null && r.valor_estimado),
+    });
+  }
+  return new Map([...porMes].map(([mes, v]) => [mes, { total: v.centavos / 100, estimado: v.estimado }]));
+}

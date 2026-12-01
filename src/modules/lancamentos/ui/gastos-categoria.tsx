@@ -56,7 +56,8 @@ export function GastosPorCategoria({
   const periodo = `de=${mes}-01&ate=${ultimoDiaDoMes(`${mes}-01`)}`;
 
   return (
-    <section className="flex flex-col gap-4">
+    // id: destino do "Ver para onde o dinheiro foi" do balanço do mês.
+    <section id="por-categoria" className="flex scroll-mt-20 flex-col gap-4">
       <div className="flex items-baseline justify-between gap-4 border-b pb-3">
         <h2 className="text-[15px] font-semibold">Por categoria</h2>
         <Valor valor={totalGeral} className="text-[13px] text-muted-foreground" />
