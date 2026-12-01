@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classificar, descreverMes, mesesAoRedor, montarBalanco } from "@/modules/dashboard";
+import { classificar, descreverMes, mesDaUrl, mesesAoRedor, montarBalanco } from "@/modules/dashboard";
 
 describe("classificar", () => {
   it("folga com 10% ou mais de sobra; apertado abaixo; negativo quando falta", () => {
@@ -53,8 +53,29 @@ describe("montarBalanco", () => {
     expect(descreverMes(balanco[1]).titulo).toBe("Fechou no vermelho");
     expect(descreverMes(balanco[2])).toEqual({
       titulo: "Mês apertado",
-      frase: "Deve sobrar só 6% do que entra: pouca folga para um imprevisto.",
+      frase: "Deve sobrar só 5% do que entra: pouca folga para um imprevisto.",
     });
     expect(descreverMes(balanco[3]).titulo).toBe("Sem renda cadastrada");
+    // Tem renda cadastrada, só não cai nada neste mês.
+    expect(descreverMes(balanco[3], true).titulo).toBe("Nada previsto para entrar");
+  });
+
+  it("o percentual arredonda para baixo: 9,6% não aparece como 10% num mês apertado", () => {
+    const [m] = montarBalanco(["2026-10"], new Map([["2026-10", { total: 1000, estimado: false }]]), new Map([["2026-10", { total: 904 }]]), "2026-12-01");
+    expect(m.situacao).toBe("apertado");
+    expect(descreverMes(m).frase).toContain("só 9%");
+  });
+});
+
+describe("mesDaUrl", () => {
+  it("aceita AAAA-MM entre 2000 e 2100", () => {
+    expect(mesDaUrl("2026-05", "2026-12-01")).toBe("2026-05");
+    expect(mesDaUrl("2100-12", "2026-12-01")).toBe("2100-12");
+  });
+
+  it("valores que derrubavam a página viram o mês de hoje", () => {
+    for (const ruim of ["0050-06", "9999-12", "1999-01", "2026-13", "2026-1", "x", undefined, ["2026-05"]]) {
+      expect(mesDaUrl(ruim, "2026-12-01")).toBe("2026-12");
+    }
   });
 });

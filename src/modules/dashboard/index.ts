@@ -2,6 +2,7 @@ export {
   FOLGA_MINIMA,
   classificar,
   descreverMes,
+  mesDaUrl,
   mesesAoRedor,
   montarBalanco,
   type MesDoBalanco,

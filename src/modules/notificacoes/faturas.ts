@@ -28,29 +28,39 @@ export function juntarAvisosPorFatura(avisos: (ContaAvisada & DoCartao)[]): Cont
   return [...soltos, ...faturas.values()];
 }
 
-/** Agenda: um evento por fatura. O id é estável (cartão + vencimento): o app de agenda atualiza em vez de duplicar. */
+/**
+ * Agenda: um evento por fatura. O id é estável (cartão + vencimento): o app de agenda atualiza
+ * em vez de duplicar. Fatura toda paga mostra o total pago; com algo em aberto (ex.: compra
+ * lançada depois de pagar), mostra só o que falta pagar.
+ */
 export function juntarEventosPorFatura(eventos: (EventoConta & DoCartao)[]): EventoConta[] {
   const soltos: EventoConta[] = [];
-  const faturas = new Map<string, EventoConta>();
+  const faturas = new Map<string, { evento: EventoConta; pago: number; aPagar: number }>();
   for (const { cartao, ...evento } of eventos) {
     if (!cartao) {
       soltos.push(evento);
       continue;
     }
     const chave = `${cartao.id}:${evento.vencimento}`;
-    const atual = faturas.get(chave);
-    faturas.set(
-      chave,
-      atual
-        ? {
-            ...atual,
-            valor: arredondar(atual.valor + evento.valor),
-            estimado: atual.estimado || evento.estimado,
-            // Paga só quando todos os itens estão pagos.
-            paga: atual.paga && evento.paga,
-          }
-        : { ...evento, id: `fatura-${chave}`, descricao: `Fatura ${cartao.nome}` },
-    );
+    const atual = faturas.get(chave) ?? {
+      evento: { ...evento, id: `fatura-${chave}`, descricao: `Fatura ${cartao.nome}`, paga: true, estimado: false },
+      pago: 0,
+      aPagar: 0,
+    };
+    faturas.set(chave, {
+      evento: {
+        ...atual.evento,
+        // Paga só quando todos os itens estão pagos.
+        paga: atual.evento.paga && evento.paga,
+        estimado: atual.evento.estimado || (!evento.paga && evento.estimado),
+      },
+      pago: evento.paga ? atual.pago + evento.valor : atual.pago,
+      aPagar: evento.paga ? atual.aPagar : atual.aPagar + evento.valor,
+    });
   }
-  return [...soltos, ...faturas.values()].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
+  const juntadas = [...faturas.values()].map(({ evento, pago, aPagar }) => ({
+    ...evento,
+    valor: arredondar(evento.paga ? pago : aPagar),
+  }));
+  return [...soltos, ...juntadas].sort((a, b) => a.vencimento.localeCompare(b.vencimento));
 }

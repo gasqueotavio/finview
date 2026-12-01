@@ -38,7 +38,7 @@ describe("juntarEventosPorFatura", () => {
     cartao,
   });
 
-  it("um evento por fatura, com id estável, total e paga só se tudo foi pago", () => {
+  it("um evento por fatura, com id estável; com algo em aberto, mostra só o que falta pagar", () => {
     const eventos = juntarEventosPorFatura([
       evento("Aluguel", 1500, false, undefined, "2026-12-05"),
       evento("Mercado", 300, true, NUBANK),
@@ -49,7 +49,8 @@ describe("juntarEventosPorFatura", () => {
       {
         id: `fatura-${NUBANK.id}:2026-12-10`,
         descricao: "Fatura Nubank",
-        valor: 345.5,
+        // Mercado (300) já pago; só o Uber (45,50) falta.
+        valor: 45.5,
         estimado: false,
         paga: false,
         vencimento: "2026-12-10",

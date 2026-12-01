@@ -13,7 +13,9 @@ export function DestaqueDoMes({
   resumo: ResumoMensal;
   contasAtrasadas: number;
 }) {
-  const previsto = resumo.totalPrevisto;
+  // Total = pago (valor real) + a pagar (previsto): fecha com "Pago" e com o "Saiu" do balanço,
+  // mesmo quando uma conta foi paga com multa ou desconto.
+  const previsto = resumo.totalPago + resumo.totalPendente;
   const fracao = (v: number) => (previsto > 0 ? Math.min(100, (v / previsto) * 100) : 0);
   const quitado = previsto > 0 && resumo.totalPendente === 0;
 
