@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { COOKIE_RECUPERACAO, marcaDeRecuperacaoValida } from "./recuperacao";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "@/modules/conta";
 import { createClient } from "@/shared/db/server";
@@ -55,8 +57,17 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
     return { mensagem: "E-mail ou senha inválidos." };
   }
 
-  await garantirCategoriasPadrao(supabase, data.user.id);
+  await prepararConta(supabase, data.user.id, "/login");
   redirect("/dashboard");
+}
+
+/** Categorias padrão da conta. Se falhar, registra e segue: a conta funciona sem elas. */
+async function prepararConta(supabase: Awaited<ReturnType<typeof createClient>>, userId: string, rota: string) {
+  try {
+    await garantirCategoriasPadrao(supabase, userId);
+  } catch (erro) {
+    await registrarErro({ origem: "auth", rota, mensagem: erro instanceof Error ? erro.message : String(erro) });
+  }
 }
 
 export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
@@ -124,6 +135,13 @@ export async function pedirNovaSenha(_prev: EstadoForm, formData: FormData): Pro
     return { mensagem: "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo." };
   }
 
+  // O Supabase não devolve erro para e-mail sem conta: um erro aqui é falha de verdade (envio do
+  // e-mail fora do ar, por exemplo). Dizer "enviamos" faria a pessoa esperar um link que não vem.
+  if (error) {
+    await registrarErro({ origem: "auth", rota: "/esqueci-senha", mensagem: `${error.code ?? ""} ${error.message}` });
+    return { mensagem: "Não foi possível enviar o link agora. Tente de novo em alguns minutos." };
+  }
+
   // Mesmo retorno exista ou não a conta (evita revelar quais e-mails estão cadastrados).
   return {
     sucesso: true,
@@ -139,19 +157,29 @@ export async function definirNovaSenha(_prev: EstadoForm, formData: FormData): P
   if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors };
 
   const supabase = await createClient();
+  // Só a sessão que veio do link de recuperação troca a senha (ver recuperacao.ts).
+  const { data: sessao } = await supabase.auth.getClaims();
+  const loja = await cookies();
+  if (!sessao?.claims?.sub || !marcaDeRecuperacaoValida(loja.get(COOKIE_RECUPERACAO)?.value, sessao.claims.sub)) {
+    return { mensagem: "Para trocar a senha, peça um link novo em “Esqueci minha senha”." };
+  }
+
   const { error } = await supabase.auth.updateUser({ password: parsed.data.senha });
 
   if (error) {
     if (error.code === "weak_password") return { mensagem: "Senha fraca ou já exposta em vazamentos. Escolha outra." };
     if (error.code === "same_password") return { mensagem: "A nova senha precisa ser diferente da atual." };
-    if (error.code === "reauthentication_needed" || error.code === "session_not_found") {
-      return { mensagem: "O link expirou. Peça um novo em “Esqueci minha senha”." };
+    if (error.code === "session_not_found") return { mensagem: "O link expirou. Peça um novo em “Esqueci minha senha”." };
+    if (error.code === "reauthentication_needed") {
+      return { mensagem: "Por segurança, peça um link novo em “Esqueci minha senha” e troque a senha por ele." };
     }
     return { mensagem: "Não foi possível trocar a senha. Tente novamente." };
   }
 
   // Encerra as sessões nos outros aparelhos: quem pediu a troca pode ter perdido o controle da senha antiga.
   await supabase.auth.signOut({ scope: "others" });
+  // A marca vale uma troca só.
+  loja.delete(COOKIE_RECUPERACAO);
   redirect("/dashboard?senha=alterada");
 }
 

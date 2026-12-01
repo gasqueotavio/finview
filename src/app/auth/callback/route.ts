@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { createClient } from "@/shared/db/server";
+import { registrarErro } from "@/modules/monitoramento/server";
 
 // Volta do login com Google: troca o código de autorização pela sessão.
 export async function GET(request: NextRequest) {
@@ -11,7 +12,12 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      await garantirCategoriasPadrao(supabase, data.user.id);
+      try {
+        await garantirCategoriasPadrao(supabase, data.user.id);
+      } catch (erro) {
+        // Sem as categorias padrão a conta funciona; não vale derrubar o login por isso.
+        await registrarErro({ origem: "auth", rota: "/auth/callback", mensagem: erro instanceof Error ? erro.message : String(erro) });
+      }
       redirect("/dashboard");
     }
   }

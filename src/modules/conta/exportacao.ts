@@ -2,6 +2,7 @@ import "server-only";
 import { getUsuario } from "@/shared/sessao";
 import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
+import { createAdminClient } from "@/shared/db/admin";
 import { erroDoBanco } from "@/shared/db/erro";
 
 // O PostgREST devolve no máximo 1000 linhas por consulta; busca em páginas até acabar.
@@ -40,6 +41,26 @@ export async function exportarMeusDados() {
   if (erroAparelhos) throw erroDoBanco(erroAparelhos);
   if (erroAceite) throw erroDoBanco(erroAceite);
   if (erroUso) throw erroDoBanco(erroUso);
+
+  // Dados da conta no Auth (criação, formas de login, aceite da Política) e o link de agenda.
+  const [{ data: auth, error: erroAuth }, { data: agenda, error: erroAgenda }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase.from("agenda_links").select("criado_em").maybeSingle(),
+  ]);
+  if (erroAuth) throw erroDoBanco(erroAuth);
+  if (erroAgenda) throw erroDoBanco(erroAgenda);
+
+  // Avisos enviados: a tabela é só do servidor (o RLS não deixa o usuário ler). Busca com a chave
+  // de serviço, sempre filtrando pelo id de quem está logado.
+  const admin = createAdminClient();
+  const avisosEnviados = await todas((de, ate) =>
+    admin
+      .from("notificacoes_enviadas")
+      .select("lancamento_id, tipo, dia")
+      .eq("user_id", usuario.id)
+      .order("dia")
+      .range(de, ate),
+  );
 
   const [categorias, compromissos, lancamentos, rendas, recebimentos, comprovantes, cartoes] = await Promise.all([
     todas((de, ate) =>
@@ -95,7 +116,14 @@ export async function exportarMeusDados() {
   return {
     sobre: "Exportação dos seus dados no FinView (LGPD, art. 18, V). Valores em reais; datas no formato AAAA-MM-DD.",
     gerado_em: new Date().toISOString(),
-    conta: { email: usuario.email },
+    conta: {
+      email: usuario.email,
+      criada_em: auth.user?.created_at ?? null,
+      formas_de_login: [...new Set((auth.user?.identities ?? []).map((i) => i.provider))],
+      politica_de_privacidade_aceita: auth.user?.user_metadata?.politica_vista ?? null,
+    },
+    link_de_agenda: { ativo: agenda !== null, criado_em: agenda?.criado_em ?? null },
+    avisos_enviados: avisosEnviados.map((a) => ({ lancamento_id: a.lancamento_id, tipo: a.tipo, dia: a.dia })),
     notificacoes: {
       preferencias,
       aparelhos: aparelhos.map((a) => ({ aparelho: a.dispositivo, ativado_em: a.criado_em })),
