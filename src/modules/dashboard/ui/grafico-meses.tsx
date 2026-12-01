@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { Valor } from "@/shared/componentes/dinheiro";
 import { formatarMoeda } from "@/shared/formato";
 import { cn } from "@/shared/utils";
@@ -16,7 +17,7 @@ const rotuloCurto = (mes: string) => mesCurto.format(data(mes)).replace(".", "")
 
 export function GraficoMeses({ meses, selecionado }: { meses: MesDoBalanco[]; selecionado: string }) {
   const comRenda = meses.filter((m) => m.situacao !== "sem_renda");
-  if (comRenda.length === 0) return null;
+  if (comRenda.length === 0) return <GraficoVazio />;
 
   const maxSobra = Math.max(0, ...comRenda.map((m) => m.sobra));
   const maxFalta = Math.max(0, ...comRenda.map((m) => -m.sobra));
@@ -156,6 +157,55 @@ export function GraficoMeses({ meses, selecionado }: { meses: MesDoBalanco[]; se
           </tbody>
         </table>
       </details>
+    </section>
+  );
+}
+
+// Alturas das colunas de exemplo do estado vazio (em % da área de cima / de baixo).
+const EXEMPLO = [55, 30, -35, 70, 20, 45, -20, 60];
+
+/**
+ * Conta nova, sem renda em nenhum mês: o lugar do gráfico continua lá, com colunas de exemplo
+ * em cinza (decorativas, sem valores), explicando o que vai aparecer e como começar.
+ */
+function GraficoVazio() {
+  const link =
+    "inline-flex items-center gap-1.5 rounded-md border bg-card px-3 py-1.5 text-[13px] font-medium transition-colors hover:bg-muted";
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="titulo-mes-a-mes">
+      <h2 id="titulo-mes-a-mes" className="text-[15px] font-semibold">
+        Mês a mês
+      </h2>
+      <div className="relative">
+        <div aria-hidden className="grid grid-cols-8">
+          {EXEMPLO.map((v, i) => (
+            <div key={i} className="flex flex-col items-center">
+              <span className="flex w-full items-end justify-center" style={{ height: ALTURA * 0.62 }}>
+                {v > 0 && <span className="block w-[55%] max-w-7 rounded-t-[4px] bg-muted-foreground/20" style={{ height: `${v}%` }} />}
+              </span>
+              <span className="h-px w-full bg-border" />
+              <span className="flex w-full items-start justify-center" style={{ height: ALTURA * 0.38 }}>
+                {v < 0 && <span className="block w-[55%] max-w-7 rounded-b-[4px] bg-muted-foreground/20" style={{ height: `${-v * 2}%` }} />}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-4 text-center">
+          <p className="max-w-xs rounded-md bg-background/85 px-2 py-1 text-[13px] text-muted-foreground backdrop-blur-sm">
+            Cadastre o que entra e as contas do mês: aqui aparece quanto sobrou (ou faltou) em cada mês.
+          </p>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Link href="/renda/nova" className={link}>
+              <Plus className="size-3.5" />
+              Renda
+            </Link>
+            <Link href="/compromissos/novo" className={link}>
+              <Plus className="size-3.5" />
+              Conta do mês
+            </Link>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
