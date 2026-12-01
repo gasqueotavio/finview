@@ -1,8 +1,8 @@
 import { ApiError } from "@google/genai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { classificarErro, lerBoleto } from "@/lib/ia/boleto";
-import { criarClienteGemini, iaConfigurada, modeloConfigurado } from "@/lib/ia/gemini";
-import type { ClienteGemini } from "@/lib/ia/gemini";
+import { classificarErro, lerBoleto } from "@/modules/leitura-ia/boleto";
+import { criarClienteGemini, iaConfigurada, modeloConfigurado } from "@/modules/leitura-ia/gemini";
+import type { ClienteGemini } from "@/modules/leitura-ia/gemini";
 
 // O que o teste confere do pedido enviado ao Gemini.
 type Pedido = {

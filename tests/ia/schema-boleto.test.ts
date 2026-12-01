@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { leituraBoletoSchema } from "@/lib/validations/boleto";
+import { leituraBoletoSchema } from "@/modules/leitura-ia/validacoes";
 
 const valida = {
   descricao: "Copel",

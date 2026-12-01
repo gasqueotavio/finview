@@ -2,11 +2,12 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { ChevronDown, ChevronRight, Plus } from "lucide-react";
-import { Valor } from "@/components/app/dinheiro";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarRendas, type Renda } from "@/lib/dados/rendas";
-import { formatarData } from "@/lib/formato";
-import { cn } from "@/lib/utils";
+import { Valor } from "@/shared/componentes/dinheiro";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarRendas } from "@/modules/renda/server";
+import type { Renda } from "@/modules/renda";
+import { formatarData } from "@/shared/formato";
+import { cn } from "@/shared/utils";
 
 export const metadata = { title: "Renda · FinView" };
 

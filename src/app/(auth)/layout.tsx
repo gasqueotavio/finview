@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { Marca } from "@/components/app/marca";
-import { AssinaturaAutor } from "@/components/app/assinatura";
-import { PreviaAnimada } from "./previa-animada";
+import { Marca } from "@/shared/componentes/marca";
+import { AssinaturaAutor } from "@/shared/componentes/assinatura";
+import { PreviaAnimada } from "@/modules/auth/ui/previa-animada";
 
 const PONTOS = [
   "Contas, parcelas e impostos anuais lembrados no dia certo.",

@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { AssinaturaAutor } from "@/components/app/assinatura";
-import { Marca } from "@/components/app/marca";
+import { AssinaturaAutor } from "@/shared/componentes/assinatura";
+import { Marca } from "@/shared/componentes/marca";
 
 // Páginas públicas de texto (Política de Privacidade, Termos de Uso).
 export default function LegalLayout({ children }: { children: React.ReactNode }) {

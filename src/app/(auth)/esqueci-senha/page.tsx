@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
-import { FormEsqueciSenha } from "./form";
+import { FormEsqueciSenha } from "@/modules/auth/ui/form-esqueci-senha";
 
 export const metadata = { title: "Esqueci minha senha · FinView" };
 

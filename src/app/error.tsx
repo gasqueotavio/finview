@@ -1,7 +1,7 @@
 "use client";
 
-import { Marca } from "@/components/app/marca";
-import { TelaErro } from "@/components/app/tela-erro";
+import { Marca } from "@/shared/componentes/marca";
+import { TelaErro } from "@/shared/componentes/tela-erro";
 
 // Erros fora do app (login, cadastro, páginas legais...).
 export default function Erro({ error, retry }: { error: unknown; retry: () => void }) {

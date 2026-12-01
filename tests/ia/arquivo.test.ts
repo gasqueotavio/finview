@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TAMANHO_MAXIMO, detectarTipo, validarArquivo } from "@/lib/ia/arquivo";
+import { TAMANHO_MAXIMO, detectarTipo, validarArquivo } from "@/modules/leitura-ia/arquivo";
 
 const bytes = (...partes: (number[] | string)[]) =>
   new Uint8Array(partes.flatMap((p) => (typeof p === "string" ? [...p].map((c) => c.charCodeAt(0)) : p)));

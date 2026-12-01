@@ -1,5 +1,5 @@
-import { exportarMeusDados } from "@/lib/dados/exportacao";
-import { hojeEmBrasilia } from "@/lib/formato";
+import { exportarMeusDados } from "@/modules/conta/server";
+import { hojeEmBrasilia } from "@/shared/formato";
 
 // Baixa um arquivo JSON com todos os dados do usuário logado (getUsuario redireciona quem não tem sessão).
 export async function GET() {

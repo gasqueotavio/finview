@@ -1,0 +1,49 @@
+# Confere todo push e pull request: lint, tipos, testes (com as migrations no PGlite) e build.
+# Não usa nenhum segredo: o build só precisa que as variáveis públicas existam, e os testes
+# geram a própria chave de criptografia.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Um push novo cancela a execução anterior da mesma branch.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+      # Valores falsos: o build não conecta em nada, só precisa que existam.
+      NEXT_PUBLIC_SUPABASE_URL: https://exemplo.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_ci
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tipos
+        # PageProps/RouteContext vêm dos tipos de rota gerados pelo Next.
+        run: npx next typegen && npx tsc --noEmit
+
+      - name: Testes
+        run: npm test
+
+      - name: Build
+        run: npm run build

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Recebimento } from "@/lib/dados/rendas";
-import { resumirRenda } from "@/lib/financeiro";
+import type { Recebimento } from "@/modules/renda/dominio";
+import { resumirRenda } from "@/modules/renda/dominio";
 
 const base: Recebimento = {
   id: "x",

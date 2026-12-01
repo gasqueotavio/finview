@@ -1,8 +1,8 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
-import { garantirCategoriasPadrao } from "@/lib/dados/categorias";
-import { createClient } from "@/lib/supabase/server";
+import { garantirCategoriasPadrao } from "@/modules/categorias/server";
+import { createClient } from "@/shared/db/server";
 
 // Destino dos links enviados por e-mail (confirmação de cadastro e recuperação de senha).
 // Aceita os dois formatos do Supabase:

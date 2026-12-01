@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { FormRenda } from "./form";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { hojeEmBrasilia } from "@/shared/formato";
+import { FormRenda } from "@/modules/renda/ui/form-renda";
 
 export const metadata = { title: "Nova renda · FinView" };
 

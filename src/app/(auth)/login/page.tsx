@@ -1,6 +1,6 @@
 import { Suspense } from "react";
-import { AvisoTermos, BotaoGoogle, Divisor } from "../botao-google";
-import { LoginForm } from "./form";
+import { AvisoTermos, BotaoGoogle, Divisor } from "@/modules/auth/ui/botao-google";
+import { LoginForm } from "@/modules/auth/ui/form-login";
 
 export const metadata = { title: "Entrar · FinView" };
 

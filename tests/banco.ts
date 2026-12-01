@@ -25,8 +25,8 @@ export async function criarBanco() {
     insert into auth.users values ('${USUARIO_1}'), ('${USUARIO_2}');
   `);
   for (const arquivo of readdirSync(PASTA).filter((f) => f.endsWith(".sql")).sort()) {
-    // pg_cron não existe no PGlite.
-    if (arquivo.includes("cron")) continue;
+    // pg_cron e o schema storage do Supabase não existem no PGlite.
+    if (arquivo.includes("cron") || arquivo.includes("storage")) continue;
     await db.exec(readFileSync(PASTA + arquivo, "utf8"));
   }
 

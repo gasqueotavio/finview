@@ -2,11 +2,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { obterCicloAnual } from "@/lib/dados/contas-anuais";
-import { formatarData, formatarMoeda } from "@/lib/formato";
-import { FormPlanoAno } from "./form";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { obterCicloAnual } from "@/modules/compromissos/server";
+import { formatarData, formatarMoeda } from "@/shared/formato";
+import { FormPlanoAno } from "@/modules/compromissos/ui/form-plano-ano";
 
 export const metadata = { title: "Planejar conta anual · FinView" };
 

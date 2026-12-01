@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { consentiuLeituraIA } from "@/lib/dados/ia";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { iaConfigurada } from "@/lib/ia/gemini";
-import { NovoGasto } from "./novo-gasto";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarCategorias } from "@/modules/categorias/server";
+import { listarCartoes } from "@/modules/cartoes/server";
+import { consentiuLeituraIA } from "@/modules/leitura-ia/server";
+import { hojeEmBrasilia } from "@/shared/formato";
+import { iaConfigurada } from "@/modules/leitura-ia/server";
+import { NovoGasto } from "@/modules/lancamentos/ui/novo-gasto";
 
 export const metadata = { title: "Novo gasto · FinView" };
 
@@ -45,6 +46,12 @@ async function Conteudo() {
   await connection();
   // Sem GEMINI_API_KEY o botão de leitura com IA nem aparece.
   const iaDisponivel = iaConfigurada();
-  const [categorias, consentiuIA] = await Promise.all([listarCategorias(), iaDisponivel ? consentiuLeituraIA() : false]);
-  return <NovoGasto categorias={categorias} hoje={hojeEmBrasilia()} iaDisponivel={iaDisponivel} consentiuIA={consentiuIA} />;
+  const [categorias, cartoes, consentiuIA] = await Promise.all([
+    listarCategorias(),
+    listarCartoes(),
+    iaDisponivel ? consentiuLeituraIA() : false,
+  ]);
+  return (
+    <NovoGasto categorias={categorias} cartoes={cartoes} hoje={hojeEmBrasilia()} iaDisponivel={iaDisponivel} consentiuIA={consentiuIA} />
+  );
 }

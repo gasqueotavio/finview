@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowUpRight, Download, LogOut } from "lucide-react";
-import { sair } from "@/app/(auth)/actions";
-import { GrupoFormulario } from "@/components/app/campos";
-import { Skeleton } from "@/components/ui/skeleton";
-import { getUsuario } from "@/lib/auth";
-import { obterLembretes } from "@/lib/dados/lembretes";
-import { Agenda } from "./agenda";
-import { ExcluirConta } from "./excluir-conta";
-import { Notificacoes } from "./notificacoes";
+import { ArrowUpRight, CreditCard, Download, LogOut, Tags } from "lucide-react";
+import { sair } from "@/modules/auth/acoes";
+import { GrupoFormulario } from "@/shared/componentes/campos";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { getUsuario } from "@/shared/sessao";
+import { obterLembretes } from "@/modules/notificacoes/server";
+import { Agenda } from "@/modules/notificacoes/ui/agenda";
+import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
+import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
+import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
 export const metadata = { title: "Minha conta · FinView" };
 
@@ -50,6 +51,19 @@ export default function ContaPage() {
           <Lembretes />
         </Suspense>
 
+        <GrupoFormulario titulo="Organização" descricao="Categorias dos gastos e cartões de crédito com o dia da fatura.">
+          <div className="flex flex-wrap gap-2">
+            <Link href="/categorias" className={botaoSecundario}>
+              <Tags className="size-4" />
+              Categorias
+            </Link>
+            <Link href="/cartoes" className={botaoSecundario}>
+              <CreditCard className="size-4" />
+              Cartões
+            </Link>
+          </div>
+        </GrupoFormulario>
+
         <GrupoFormulario
           titulo="Seus dados"
           descricao="Um arquivo com tudo o que você cadastrou, já decifrado. É o seu direito de portabilidade pela LGPD."
@@ -80,6 +94,11 @@ export default function ContaPage() {
         >
           <ExcluirConta />
         </GrupoFormulario>
+
+        {/* Só aparece para o dono (FINVIEW_EMAILS_DONO); para os demais, não renderiza nada. */}
+        <Suspense fallback={null}>
+          <SaudeDoSistema />
+        </Suspense>
       </div>
     </div>
   );

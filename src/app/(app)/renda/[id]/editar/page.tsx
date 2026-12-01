@@ -2,11 +2,11 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { z } from "zod";
-import { Cabecalho } from "@/components/app/cabecalho";
-import { Skeleton } from "@/components/ui/skeleton";
-import { obterRenda } from "@/lib/dados/rendas";
-import { formatarData } from "@/lib/formato";
-import { FormEditarRenda } from "./form";
+import { Cabecalho } from "@/shared/componentes/cabecalho";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { obterRenda } from "@/modules/renda/server";
+import { formatarData } from "@/shared/formato";
+import { FormEditarRenda } from "@/modules/renda/ui/form-editar-renda";
 
 export const metadata = { title: "Editar renda · FinView" };
 

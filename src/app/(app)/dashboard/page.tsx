@@ -1,18 +1,20 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
-import { listarCategorias } from "@/lib/dados/categorias";
-import { listarLancamentosDoMes, resumoDoMes } from "@/lib/dados/lancamentos";
-import { listarRecebimentosDoMes, listarRendas } from "@/lib/dados/rendas";
-import { resumirRenda, somarMeses } from "@/lib/financeiro";
-import { hojeEmBrasilia } from "@/lib/formato";
-import { ContasAnuais } from "./contas-anuais";
-import { DestaqueDoMes } from "./destaque-mes";
-import { GastosPorCategoria } from "./gastos-categoria";
-import { ListaContas, type CategoriaResumida } from "./lista-contas";
-import { RendaDoMes } from "./renda-do-mes";
+import { ChevronLeft, ChevronRight, CircleCheck, Search } from "lucide-react";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { listarCategorias } from "@/modules/categorias/server";
+import { listarCartoes } from "@/modules/cartoes/server";
+import { listarLancamentosDoMes, resumoDoMes } from "@/modules/lancamentos/server";
+import { listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
+import { resumirRenda } from "@/modules/renda";
+import { hojeEmBrasilia, somarMeses } from "@/shared/formato";
+import { ContasAnuais } from "@/modules/compromissos/ui/contas-anuais";
+import { DestaqueDoMes } from "@/modules/dashboard/ui/destaque-mes";
+import { GastosPorCategoria } from "@/modules/lancamentos/ui/gastos-categoria";
+import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
+import type { CartaoResumido } from "@/modules/lancamentos/ui/folha-fatura";
+import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
 
 export const metadata = { title: "Início · FinView" };
 
@@ -30,23 +32,33 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await connection();
   const hoje = hojeEmBrasilia();
-  const { mes: mesParam, senha } = await searchParams;
+  const { mes: mesParam, senha, fatura } = await searchParams;
   // ?mes=AAAA-MM; sem parâmetro (ou inválido), mês atual
   const referencia = typeof mesParam === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mesParam) ? mesParam : hoje.slice(0, 7);
   const [ano, mes] = referencia.split("-").map(Number);
   const mesAtual = referencia === hoje.slice(0, 7);
   const dataRef = new Date(`${referencia}-01T00:00:00Z`);
+  const mesAnterior = somarMeses(`${referencia}-01`, -1);
+  const [anoAnterior, numMesAnterior] = mesAnterior.split("-").map(Number);
 
-  const [resumo, lancamentos, listaCategorias, recebimentos, rendas] = await Promise.all([
+  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
-    listarCategorias(),
+    // Para comparar os gastos por categoria com o mês anterior.
+    listarLancamentosDoMes(anoAnterior, numMesAnterior),
+    // Com as arquivadas: contas antigas continuam mostrando nome e cor.
+    listarCategorias({ incluirArquivadas: true }),
     listarRecebimentosDoMes(ano, mes),
     listarRendas(),
+    // Com os arquivados: as faturas antigas continuam com nome e cor.
+    listarCartoes({ incluirArquivados: true }),
   ]);
   const resumoRenda = resumirRenda(recebimentos);
+  const cartoes: Record<string, CartaoResumido> = Object.fromEntries(
+    listaCartoes.map((c) => [c.id, { nome: c.nome, cor: c.cor, diaFechamento: c.diaFechamento, diaVencimento: c.diaVencimento }]),
+  );
   const categorias: Record<string, CategoriaResumida> = Object.fromEntries(
-    listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor }]),
+    listaCategorias.map((c) => [c.id, { chave: c.chave, nome: c.nome, cor: c.cor, arquivada: c.arquivada }]),
   );
 
   return (
@@ -70,11 +82,28 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
       {/* Desktop: vencimentos à esquerda, análise do mês à direita */}
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
         <div className="flex min-w-0 flex-col gap-8">
-          <ListaContas lancamentos={lancamentos} categorias={categorias} hoje={hoje} />
+          <ListaContas
+            // Remonta ao trocar de fatura pelo link, para abrir a nova.
+            key={typeof fatura === "string" ? fatura : undefined}
+            lancamentos={lancamentos}
+            categorias={categorias}
+            cartoes={cartoes}
+            hoje={hoje}
+            faturaInicial={typeof fatura === "string" && /^[0-9a-f-]{36}:\d{4}-\d{2}-\d{2}$/.test(fatura) ? fatura : undefined}
+          />
         </div>
         <aside className="flex min-w-0 flex-col gap-10">
           <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />
-          <GastosPorCategoria lancamentos={lancamentos} categorias={categorias} />
+          <GastosPorCategoria
+            lancamentos={lancamentos}
+            categorias={categorias}
+            mes={referencia}
+            anterior={
+              lancamentosAnteriores.length > 0
+                ? { nome: nomeDoMes.format(new Date(`${mesAnterior}T00:00:00Z`)), lancamentos: lancamentosAnteriores }
+                : undefined
+            }
+          />
           {mesAtual && <ContasAnuais hoje={hoje} />}
         </aside>
       </div>
@@ -100,6 +129,10 @@ function SeletorDeMes({ referencia, rotulo, mesAtual }: { referencia: string; ro
             Hoje
           </Link>
         )}
+        {/* No celular o histórico não está na barra de baixo: o acesso é por aqui. */}
+        <Link href="/lancamentos" aria-label="Histórico e busca" title="Histórico e busca" className={`${botao} mr-1 md:hidden`}>
+          <Search className="size-4" />
+        </Link>
         <Link href={`?mes=${anterior}`} aria-label="Mês anterior" className={botao} scroll={false}>
           <ChevronLeft className="size-4" />
         </Link>
