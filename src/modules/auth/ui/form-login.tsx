@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { Button } from "@/shared/ui/button";
-import { CampoCaptcha } from "@/shared/componentes/captcha";
+import { useCaptcha } from "@/shared/componentes/captcha";
 import { entrar, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -11,6 +11,7 @@ const estadoInicial: EstadoForm = {};
 
 export function LoginForm() {
   const [estado, acao, pendente] = useActionState(entrar, estadoInicial);
+  const captcha = useCaptcha(estado);
 
   return (
     <form action={acao} className="flex flex-col gap-4">
@@ -24,14 +25,14 @@ export function LoginForm() {
           Esqueci minha senha
         </Link>
       </div>
-      <CampoCaptcha reiniciar={estado} />
+      {captcha.campo}
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}
         </p>
       )}
-      <Button size="lg" disabled={pendente} className="mt-1 h-10 rounded-md text-sm">
-        {pendente ? "Entrando…" : "Entrar"}
+      <Button size="lg" disabled={pendente || !captcha.pronto} className="mt-1 h-10 rounded-md text-sm">
+        {pendente ? "Entrando…" : captcha.pronto ? "Entrar" : "Verificando…"}
       </Button>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Não tem conta?{" "}

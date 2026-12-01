@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { CampoCaptcha } from "@/shared/componentes/captcha";
+import { useCaptcha } from "@/shared/componentes/captcha";
 import { cadastrar, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -12,6 +12,7 @@ const estadoInicial: EstadoForm = {};
 
 export function CadastroForm() {
   const [estado, acao, pendente] = useActionState(cadastrar, estadoInicial);
+  const captcha = useCaptcha(estado);
 
   if (estado.sucesso) {
     return (
@@ -37,14 +38,14 @@ export function CadastroForm() {
         erros={estado.erros?.confirmacao}
       />
       <p className="text-xs text-muted-foreground">Mínimo de 10 caracteres, com maiúscula, minúscula, número e símbolo.</p>
-      <CampoCaptcha reiniciar={estado} />
+      {captcha.campo}
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}
         </p>
       )}
-      <Button size="lg" disabled={pendente} className="mt-1 h-10 rounded-md text-sm">
-        {pendente ? "Criando conta…" : "Criar conta"}
+      <Button size="lg" disabled={pendente || !captcha.pronto} className="mt-1 h-10 rounded-md text-sm">
+        {pendente ? "Criando conta…" : captcha.pronto ? "Criar conta" : "Verificando…"}
       </Button>
       <p className="mt-2 text-center text-sm text-muted-foreground">
         Já tem conta?{" "}
