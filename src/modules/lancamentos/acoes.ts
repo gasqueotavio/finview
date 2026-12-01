@@ -204,7 +204,16 @@ export async function excluirLancamentoAvulso(id: string): Promise<EstadoAcao> {
   if (!parsed.success) return { mensagem: "Gasto inválido." };
 
   const supabase = await createClient();
-  const { data, error } = await supabase.from("lancamentos").delete().eq("id", parsed.data).eq("tipo", "avulso").select("id");
+  // Gasto de fatura já paga e ajuste da fatura não saem por aqui: o dinheiro já saiu da conta
+  // (desfaça o pagamento da fatura antes).
+  const { data, error } = await supabase
+    .from("lancamentos")
+    .delete()
+    .eq("id", parsed.data)
+    .eq("tipo", "avulso")
+    .eq("ajuste_fatura", false)
+    .or("cartao_id.is.null,status.neq.pago")
+    .select("id");
   if (error || data.length === 0) return { mensagem: "Não foi possível excluir o gasto." };
 
   after(apagarArquivosPendentes);
