@@ -7,10 +7,11 @@ import { listarCategorias } from "@/modules/categorias/server";
 import { listarCartoes } from "@/modules/cartoes/server";
 import { listarLancamentosDoMes, resumoDoMes, saidasPorMes } from "@/modules/lancamentos/server";
 import { entradasPorMes, listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
-import { mesesAoRedor, montarBalanco } from "@/modules/dashboard";
+import { mesDaUrl, mesesAoRedor, montarBalanco } from "@/modules/dashboard";
 import { BalancoDoMes } from "@/modules/dashboard/ui/balanco-mes";
 import { GraficoMeses } from "@/modules/dashboard/ui/grafico-meses";
 import { resumirRenda } from "@/modules/renda";
+import { agruparFaturas } from "@/modules/lancamentos";
 import { hojeEmBrasilia, somarMeses } from "@/shared/formato";
 import { ContasAnuais } from "@/modules/compromissos/ui/contas-anuais";
 import { DestaqueDoMes } from "@/modules/dashboard/ui/destaque-mes";
@@ -37,7 +38,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const hoje = hojeEmBrasilia();
   const { mes: mesParam, senha, fatura } = await searchParams;
   // ?mes=AAAA-MM; sem parâmetro (ou inválido), mês atual
-  const referencia = typeof mesParam === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(mesParam) ? mesParam : hoje.slice(0, 7);
+  const referencia = mesDaUrl(mesParam, hoje);
   const [ano, mes] = referencia.split("-").map(Number);
   const mesAtual = referencia === hoje.slice(0, 7);
   const dataRef = new Date(`${referencia}-01T00:00:00Z`);
@@ -63,7 +64,11 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     saidasPorMes(...periodo),
   ]);
   const balanco = montarBalanco(meses, entradas, saidas, hoje);
-  const balancoDoMes = balanco.find((m) => m.mes === referencia)!;
+  // O mês escolhido é o 6º da janela (5 antes); o find é só para não depender disso.
+  const balancoDoMes = balanco.find((m) => m.mes === referencia) ?? balanco[5];
+  // Em atraso: uma fatura atrasada conta como uma conta, não uma por compra.
+  const atrasados = agruparFaturas(lancamentos.filter((l) => l.situacao === "atrasado"));
+  const contasAtrasadas = atrasados.soltos.length + atrasados.faturas.length;
   const resumoRenda = resumirRenda(recebimentos);
   const cartoes: Record<string, CartaoResumido> = Object.fromEntries(
     listaCartoes.map((c) => [c.id, { nome: c.nome, cor: c.cor, diaFechamento: c.diaFechamento, diaVencimento: c.diaVencimento }]),
@@ -85,14 +90,14 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
 
       {/* Painel: como o mês está (ou fechou) e a sobra dos meses ao redor. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
-        <BalancoDoMes mes={balancoDoMes} />
+        <BalancoDoMes mes={balancoDoMes} temRenda={rendas.length > 0} />
         <GraficoMeses meses={balanco} selecionado={referencia} />
       </div>
 
       <DestaqueDoMes
         nomeDoMes={nomeDoMes.format(dataRef)}
         resumo={resumo}
-        contasAtrasadas={lancamentos.filter((l) => l.situacao === "atrasado").length}
+        contasAtrasadas={contasAtrasadas}
       />
 
       {/* Desktop: vencimentos à esquerda, análise do mês à direita */}

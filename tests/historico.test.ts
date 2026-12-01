@@ -110,6 +110,11 @@ describe("totais e agrupamento", () => {
     expect(totais.get("sem")).toBe(30);
   });
 
+  it("ajuste da fatura (juros, estorno) não entra em nenhuma categoria", () => {
+    const totais = totaisPorCategoria([...lista, lancamento({ valor: -20, situacao: "pago", valorPago: -20, ajusteFatura: true })]);
+    expect(totais.get("sem")).toBe(30);
+  });
+
   it("agrupa por mês mantendo a ordem e somando cada mês", () => {
     const grupos = agruparPorMes(lista);
     expect(grupos.map((g) => [g.mes, g.itens.length, g.total])).toEqual([

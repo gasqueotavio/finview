@@ -666,8 +666,10 @@ export type Database = {
       vw_compromissos_resumo: {
         Row: {
           atualizado_em: string | null
+          cartao_id: string | null
           categoria_id: string | null
           criado_em: string | null
+          data_cobranca: string | null
           data_vencimento_inicial: string | null
           descricao_enc: string | null
           encerrado_em: string | null
@@ -697,6 +699,13 @@ export type Database = {
         }
         ComputedFields: never
         Relationships: [
+          {
+            foreignKeyName: "compromissos_cartao_fkey"
+            columns: ["cartao_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes"
+            referencedColumns: ["id", "user_id"]
+          },
           {
             foreignKeyName: "compromissos_categoria_id_user_id_fkey"
             columns: ["categoria_id", "user_id"]
@@ -910,6 +919,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      hoje_brasilia: { Args: Record<PropertyKey, never>; Returns: string }
       inserir_parcelas_do_ano: {
         Args: {
           p_ano: number

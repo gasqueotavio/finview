@@ -42,6 +42,14 @@ export function classificar(entrou: number, saiu: number): Situacao {
   return sobra / entrou < FOLGA_MINIMA ? "apertado" : "folga";
 }
 
+/**
+ * O mês da URL (?mes=AAAA-MM) ou, se inválido, o mês de hoje. Ano entre 2000 e 2100: o JS trata
+ * anos de 0 a 99 como 1900+ e o Postgres não aceita datas além de 9999.
+ */
+export function mesDaUrl(valor: unknown, hoje: string) {
+  return typeof valor === "string" && /^(20\d{2}|2100)-(0[1-9]|1[0-2])$/.test(valor) ? valor : hoje.slice(0, 7);
+}
+
 /** Meses "AAAA-MM" de `antes` meses antes até `depois` meses depois de `referencia` ("AAAA-MM"). */
 export function mesesAoRedor(referencia: string, antes: number, depois: number) {
   return Array.from({ length: antes + depois + 1 }, (_, i) => somarMeses(`${referencia}-01`, i - antes).slice(0, 7));
@@ -72,10 +80,14 @@ export function montarBalanco(
   });
 }
 
-/** Título e frase do destaque, no tempo verbal certo (fechou / deve fechar). */
-export function descreverMes(m: MesDoBalanco): { titulo: string; frase: string } {
+/**
+ * Título e frase do destaque, no tempo verbal certo (fechou / deve fechar).
+ * `temRenda`: a pessoa tem renda cadastrada (o mês só não tem entrada prevista).
+ */
+export function descreverMes(m: MesDoBalanco, temRenda = false): { titulo: string; frase: string } {
   const fechou = m.tempo === "passado";
-  const pct = m.fracao === null ? 0 : Math.round(m.fracao * 100);
+  // Para baixo: 9,6% não pode virar "10%" num mês apertado (o limite do azul é 10%).
+  const pct = m.fracao === null ? 0 : Math.floor(m.fracao * 100);
   switch (m.situacao) {
     case "folga":
       return {
@@ -93,9 +105,8 @@ export function descreverMes(m: MesDoBalanco): { titulo: string; frase: string }
         frase: fechou ? "Saiu mais do que entrou." : "As contas passam do que entra.",
       };
     case "sem_renda":
-      return {
-        titulo: "Sem renda cadastrada",
-        frase: "Cadastre o que entra no mês para ver se ele fecha no azul.",
-      };
+      return temRenda
+        ? { titulo: "Nada previsto para entrar", frase: "Nenhuma entrada da sua renda cai neste mês." }
+        : { titulo: "Sem renda cadastrada", frase: "Cadastre o que entra no mês para ver se ele fecha no azul." };
   }
 }

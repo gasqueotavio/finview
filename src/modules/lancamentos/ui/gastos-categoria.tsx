@@ -100,7 +100,7 @@ export function GastosPorCategoria({
         })}
       </ul>
       <p className="text-xs text-muted-foreground">
-        Inclui contas pagas e a pagar do mês.
+        Inclui contas pagas e a pagar do mês. Juros e estornos da fatura do cartão não entram.
         {totalAnterior !== null && anterior && totalAnterior > 0 && (
           <>
             {" "}

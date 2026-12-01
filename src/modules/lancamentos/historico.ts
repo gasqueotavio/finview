@@ -74,6 +74,9 @@ export const valorEfetivo = (l: Pick<Lancamento, "situacao" | "valor" | "valorPa
 export function totaisPorCategoria(lancamentos: Lancamento[]) {
   const totais = new Map<string, number>();
   for (const l of lancamentos) {
+    // Ajuste da fatura (juros, anuidade, estorno) não é gasto de uma categoria; um estorno
+    // viraria "Sem categoria" negativo.
+    if (l.ajusteFatura) continue;
     const chave = l.categoriaId ?? "sem";
     totais.set(chave, arredondar((totais.get(chave) ?? 0) + valorEfetivo(l)));
   }

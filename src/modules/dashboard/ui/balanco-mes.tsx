@@ -13,10 +13,11 @@ const ESTILO: Record<Situacao, { Icone: LucideIcon; tom: string; borda: string }
 };
 
 /** O destaque do mês: como ele fechou (ou deve fechar), com entra, sai e sobra. */
-export function BalancoDoMes({ mes }: { mes: MesDoBalanco }) {
-  const { titulo, frase } = descreverMes(mes);
+export function BalancoDoMes({ mes, temRenda = false }: { mes: MesDoBalanco; temRenda?: boolean }) {
+  const { titulo, frase } = descreverMes(mes, temRenda);
   const { Icone, tom, borda } = ESTILO[mes.situacao];
-  const aproximado = mes.estimado && mes.tempo !== "passado";
+  // Renda variável ainda não confirmada conta pelo previsto, inclusive em mês já passado.
+  const aproximado = mes.estimado;
 
   return (
     <section aria-label="Como está o mês" className={cn("flex flex-col gap-4 border-l-2 pl-4", borda)}>
@@ -41,7 +42,7 @@ export function BalancoDoMes({ mes }: { mes: MesDoBalanco }) {
         </dl>
       )}
 
-      <Dica mes={mes} />
+      <Dica mes={mes} temRenda={temRenda} />
     </section>
   );
 }
@@ -59,13 +60,13 @@ function Numero({ rotulo, valor, aproximado, className }: { rotulo: string; valo
 }
 
 /** Um próximo passo concreto, de acordo com a situação. */
-function Dica({ mes }: { mes: MesDoBalanco }) {
+function Dica({ mes, temRenda }: { mes: MesDoBalanco; temRenda: boolean }) {
   const link = "inline-flex w-fit items-center gap-1 text-[13px] font-medium underline-offset-4 hover:underline";
 
   if (mes.situacao === "sem_renda") {
     return (
-      <Link href="/renda/nova" className={link}>
-        Cadastrar o que entra no mês
+      <Link href={temRenda ? "/renda" : "/renda/nova"} className={link}>
+        {temRenda ? "Ver minha renda" : "Cadastrar o que entra no mês"}
         <ArrowRight className="size-3.5" />
       </Link>
     );
