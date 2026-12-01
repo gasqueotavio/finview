@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "@/modules/conta";
 import { createClient } from "@/shared/db/server";
+import { registrarErro } from "@/modules/monitoramento/server";
 import { cadastroSchema, esqueciSenhaSchema, loginSchema, novaSenhaSchema } from "./validacoes";
 
 export type EstadoForm = {
@@ -22,6 +23,15 @@ function captchaDo(formData: FormData) {
 // Com o captcha ligado no Supabase, o token é obrigatório no cadastro, no login e na recuperação.
 const MENSAGEM_CAPTCHA = "Não conseguimos confirmar que você não é um robô. Aguarde a verificação e tente de novo.";
 
+/**
+ * Captcha recusado: registra a mensagem exata do Supabase no monitoramento ("no captcha_token
+ * found" = o token não chegou; outra = token inválido, ex.: chave secreta errada no Supabase).
+ */
+async function recusaDoCaptcha(rota: string, mensagem: string) {
+  await registrarErro({ origem: "captcha", rota, mensagem });
+  return { mensagem: MENSAGEM_CAPTCHA };
+}
+
 export async function entrar(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
   const parsed = loginSchema.safeParse({
     email: formData.get("email"),
@@ -37,7 +47,7 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
   });
 
   if (error) {
-    if (error.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
+    if (error.code === "captcha_failed") return recusaDoCaptcha("/login", error.message);
     // Mensagem genérica para não revelar se o e-mail existe.
     if (error.code === "email_not_confirmed") {
       return { mensagem: "Confirme seu e-mail antes de entrar." };
@@ -70,7 +80,7 @@ export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<
   });
 
   if (error) {
-    if (error.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
+    if (error.code === "captcha_failed") return recusaDoCaptcha("/cadastro", error.message);
     if (error.code === "weak_password") {
       return { mensagem: "Senha fraca ou já exposta em vazamentos. Escolha outra." };
     }
@@ -108,7 +118,7 @@ export async function pedirNovaSenha(_prev: EstadoForm, formData: FormData): Pro
   });
 
   // Antes da resposta genérica: sem isso, um captcha recusado pareceria "link enviado".
-  if (error?.code === "captcha_failed") return { mensagem: MENSAGEM_CAPTCHA };
+  if (error?.code === "captcha_failed") return recusaDoCaptcha("/esqueci-senha", error.message);
 
   if (error?.code === "over_email_send_rate_limit") {
     return { mensagem: "Muitos pedidos seguidos. Aguarde alguns minutos e tente de novo." };

@@ -38,16 +38,25 @@ function carregarTurnstile(): Promise<Turnstile> {
   return carregando;
 }
 
+/** Códigos comuns do Turnstile, em português (o resto aparece só com o número). */
+function explicarErro(codigo: string) {
+  if (codigo.startsWith("110200")) return "este endereço do site não está liberado no widget da Cloudflare";
+  if (codigo.startsWith("1101") || codigo.startsWith("1102")) return "a chave do site do captcha está errada";
+  if (codigo.startsWith("300") || codigo.startsWith("600")) return "a verificação desconfiou do acesso; recarregue a página";
+  return "a verificação falhou";
+}
+
 /**
- * Coloque dentro do <form>: envia o token no campo "captchaToken".
- * `reiniciar`: mude a cada resposta do servidor (ex.: o estado do useActionState). O token só
- * vale uma vez, então depois de cada tentativa o widget gera outro.
+ * Captcha para formulários. Devolve o campo (ponha dentro do <form>) e se o token já está
+ * pronto: desabilite o envio enquanto `pronto` for false, senão o pedido vai sem token e o
+ * Supabase recusa. Sem captcha configurado, `pronto` é sempre true e o campo é vazio.
+ * `reiniciar`: mude a cada resposta do servidor (o token só vale uma vez).
  */
-export function CampoCaptcha({ reiniciar }: { reiniciar?: unknown }) {
+export function useCaptcha(reiniciar?: unknown) {
   const caixa = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const [token, setToken] = useState("");
-  const [erro, setErro] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
 
   useEffect(() => {
     if (!CHAVE || !caixa.current) return;
@@ -59,12 +68,20 @@ export function CampoCaptcha({ reiniciar }: { reiniciar?: unknown }) {
           sitekey: CHAVE,
           language: "pt-br",
           appearance: "interaction-only",
-          callback: (novo: string) => setToken(novo),
+          callback: (novo: string) => {
+            setErro(null);
+            setToken(novo);
+          },
           "expired-callback": () => setToken(""),
-          "error-callback": () => setToken(""),
+          "error-callback": (codigo: string) => {
+            setToken("");
+            setErro(`${explicarErro(String(codigo))} (código ${codigo})`);
+            // Deixa o Turnstile tentar de novo sozinho quando o erro é passageiro.
+            return false;
+          },
         });
       })
-      .catch(() => !cancelado && setErro(true));
+      .catch(() => !cancelado && setErro("não foi possível carregar a verificação; desative bloqueadores para este site e recarregue"));
     return () => {
       cancelado = true;
       if (widget.current) window.turnstile?.remove(widget.current);
@@ -80,16 +97,13 @@ export function CampoCaptcha({ reiniciar }: { reiniciar?: unknown }) {
     }
   }, [reiniciar]);
 
-  if (!CHAVE) return null;
-  return (
-    <div>
+  const campo = CHAVE ? (
+    <div className="flex flex-col gap-1">
       <input type="hidden" name="captchaToken" value={token} />
       <div ref={caixa} />
-      {erro && (
-        <p className="text-xs text-critico">
-          Não foi possível carregar a verificação anti-robô. Desative bloqueadores para este site e recarregue a página.
-        </p>
-      )}
+      {erro && <p className="text-xs text-critico">Verificação anti-robô: {erro}.</p>}
     </div>
-  );
+  ) : null;
+
+  return { campo, pronto: !CHAVE || Boolean(token) };
 }

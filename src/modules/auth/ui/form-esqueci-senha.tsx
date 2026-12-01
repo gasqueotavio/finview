@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { MailCheck } from "lucide-react";
 import { Button } from "@/shared/ui/button";
-import { CampoCaptcha } from "@/shared/componentes/captcha";
+import { useCaptcha } from "@/shared/componentes/captcha";
 import { pedirNovaSenha, type EstadoForm } from "../acoes";
 import { Campo } from "./campo";
 
@@ -11,6 +11,7 @@ const estadoInicial: EstadoForm = {};
 
 export function FormEsqueciSenha() {
   const [estado, acao, pendente] = useActionState(pedirNovaSenha, estadoInicial);
+  const captcha = useCaptcha(estado);
 
   if (estado.sucesso) {
     return (
@@ -28,14 +29,14 @@ export function FormEsqueciSenha() {
   return (
     <form action={acao} className="flex flex-col gap-4">
       <Campo nome="email" rotulo="E-mail" tipo="email" autoComplete="email" erros={estado.erros?.email} />
-      <CampoCaptcha reiniciar={estado} />
+      {captcha.campo}
       {estado.mensagem && (
         <p aria-live="polite" className="text-sm text-critico">
           {estado.mensagem}
         </p>
       )}
-      <Button size="lg" disabled={pendente} className="mt-1 h-10 rounded-md text-sm">
-        {pendente ? "Enviando…" : "Enviar link"}
+      <Button size="lg" disabled={pendente || !captcha.pronto} className="mt-1 h-10 rounded-md text-sm">
+        {pendente ? "Enviando…" : captcha.pronto ? "Enviar link" : "Verificando…"}
       </Button>
     </form>
   );
