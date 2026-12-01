@@ -20,6 +20,7 @@ export type Database = {
           token_hash: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           criado_em?: string
           token_hash: string
@@ -37,6 +38,7 @@ export type Database = {
           caminho: string
           criado_em: string
         }
+        ComputedFields: never
         Insert: {
           caminho: string
           criado_em?: string
@@ -59,6 +61,7 @@ export type Database = {
           nome_enc: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           arquivado?: boolean
           atualizado_em?: string
@@ -95,6 +98,7 @@ export type Database = {
           nome_enc: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           arquivada?: boolean
           atualizado_em?: string
@@ -125,6 +129,7 @@ export type Database = {
           cartao_id: string | null
           categoria_id: string | null
           criado_em: string
+          data_cobranca: string | null
           data_vencimento_inicial: string
           descricao_enc: string
           encerrado_em: string | null
@@ -146,11 +151,13 @@ export type Database = {
           valor_parcela: number
           valor_variavel: boolean
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           cartao_id?: string | null
           categoria_id?: string | null
           criado_em?: string
+          data_cobranca?: string | null
           data_vencimento_inicial: string
           descricao_enc: string
           encerrado_em?: string | null
@@ -177,6 +184,7 @@ export type Database = {
           cartao_id?: string | null
           categoria_id?: string | null
           criado_em?: string
+          data_cobranca?: string | null
           data_vencimento_inicial?: string
           descricao_enc?: string
           encerrado_em?: string | null
@@ -226,6 +234,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           caminho: string
           criado_em?: string
@@ -268,6 +277,7 @@ export type Database = {
           aceito_em: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aceito_em?: string
           user_id?: string
@@ -284,6 +294,7 @@ export type Database = {
           leituras: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           dia: string
           leituras?: number
@@ -320,6 +331,7 @@ export type Database = {
           valor_estimado: boolean
           valor_pago: number | null
         }
+        ComputedFields: never
         Insert: {
           ajuste_fatura?: boolean
           ano_referencia?: number | null
@@ -407,6 +419,7 @@ export type Database = {
           quando: string
           rota: string | null
         }
+        ComputedFields: never
         Insert: {
           ambiente?: string
           digest?: string | null
@@ -436,6 +449,7 @@ export type Database = {
           ok: boolean | null
           tarefa: string
         }
+        ComputedFields: never
         Insert: {
           detalhe?: string | null
           fim?: string | null
@@ -464,6 +478,7 @@ export type Database = {
           um_dia_antes: boolean
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           atrasadas?: boolean
           atualizado_em?: string
@@ -491,6 +506,7 @@ export type Database = {
           tipo: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           dia: string
           lancamento_id: string
@@ -530,6 +546,7 @@ export type Database = {
           p256dh: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           criado_em?: string
@@ -565,6 +582,7 @@ export type Database = {
           valor_estimado: boolean
           valor_recebido: number | null
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           competencia: string
@@ -616,6 +634,7 @@ export type Database = {
           valor: number
           valor_variavel: boolean
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           criado_em?: string
@@ -676,6 +695,7 @@ export type Database = {
           valor_parcela: number | null
           valor_variavel: boolean | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "compromissos_categoria_id_user_id_fkey"
@@ -711,6 +731,7 @@ export type Database = {
           valor_estimado: boolean | null
           valor_pago: number | null
         }
+        ComputedFields: never
         Insert: {
           ajuste_fatura?: boolean | null
           ano_referencia?: number | null
@@ -799,6 +820,7 @@ export type Database = {
           total_previsto: number | null
           user_id: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
@@ -807,9 +829,10 @@ export type Database = {
         Args: { p_compromisso_id: string; p_data?: string }
         Returns: undefined
       }
-      consumir_leitura_ia: { Args: never; Returns: number }
+      consumir_leitura_ia: { Args: Record<PropertyKey, never>; Returns: number }
       definir_cartao_compromisso: {
         Args: {
+          p_a_partir?: string
           p_cartao_id: string
           p_compromisso_id: string
           p_novo_inicio?: string
@@ -828,6 +851,7 @@ export type Database = {
       dia_no_mes: { Args: { p_dia: number; p_mes: string }; Returns: string }
       editar_compromisso: {
         Args: {
+          p_a_partir?: string
           p_categoria_id?: string
           p_compromisso_id: string
           p_descricao_enc: string
@@ -851,7 +875,10 @@ export type Database = {
         Args: { p_data?: string; p_renda_id: string }
         Returns: undefined
       }
-      excluir_minha_conta: { Args: never; Returns: undefined }
+      excluir_minha_conta: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       feed_agenda: {
         Args: { p_token_hash: string }
         Returns: {
@@ -871,12 +898,18 @@ export type Database = {
         Args: { p_compromisso_id: string; p_horizonte?: string }
         Returns: number
       }
-      gerar_lancamentos_recorrentes: { Args: never; Returns: number }
+      gerar_lancamentos_recorrentes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       gerar_recebimentos: {
         Args: { p_horizonte?: string; p_renda_id: string }
         Returns: number
       }
-      gerar_recebimentos_recorrentes: { Args: never; Returns: number }
+      gerar_recebimentos_recorrentes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       inserir_parcelas_do_ano: {
         Args: {
           p_ano: number
@@ -893,7 +926,7 @@ export type Database = {
         Returns: number
       }
       monitor_tarefas_agendadas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           agenda: string
           ativa: boolean
@@ -940,6 +973,7 @@ export type Database = {
           p_data: string
           p_descricao_enc: string
           p_valor: number
+          p_vencimento_cartao?: string
         }
         Returns: string
       }

@@ -136,7 +136,8 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
             </Campo>
           )}
 
-          {cartoes.length > 0 && (
+          {/* Conta anual ainda não vai para o cartão (o ciclo anual tem datas próprias). */}
+          {cartoes.length > 0 && !anual && (
             <Campo rotulo="Forma de pagamento" htmlFor="cartaoId" erro={erro("cartaoId")}>
               <Selecao id="cartaoId" name="cartaoId" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
                 <option value="">Débito, Pix, boleto ou dinheiro</option>

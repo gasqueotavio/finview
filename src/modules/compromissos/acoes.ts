@@ -17,6 +17,17 @@ import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { diasDoCartao } from "@/modules/cartoes/server";
 import { vencimentoDaCompra } from "@/modules/cartoes";
 
+/**
+ * A partir de quando uma mudança vale. Fora do cartão: hoje (Brasília). No cartão: o vencimento
+ * da fatura ainda aberta; parcela de fatura já fechada fica como está, porque o banco vai cobrar.
+ */
+async function corte(cartaoId: string | null) {
+  const hoje = hojeEmBrasilia();
+  if (!cartaoId) return hoje;
+  const dias = await diasDoCartao(cartaoId, { incluirArquivado: true });
+  return dias ? vencimentoDaCompra(hoje, dias) : hoje;
+}
+
 export type EstadoForm = {
   mensagem?: string;
   erros?: Record<string, string[] | undefined>;
@@ -59,9 +70,13 @@ export async function criarCompromisso(_prev: EstadoForm, formData: FormData): P
     }
   }
 
-  // No cartão: cada parcela vence com a fatura. Como as seguintes são calculadas a partir da
-  // primeira (+1 mês), basta o primeiro vencimento ser o de uma fatura.
+  // No cartão: cada parcela vence com a fatura. O banco calcula as seguintes pelo dia de
+  // vencimento do cartão; aqui basta o primeiro vencimento ser o de uma fatura.
   let primeiroVencimento = d.dataVencimentoInicial;
+  if (d.cartaoId && anual) {
+    // O ciclo anual tem datas próprias (replanejar o ano) que ainda não seguem a fatura.
+    return { erros: { cartaoId: ["Conta anual ainda não pode ser no cartão."] }, valores };
+  }
   if (d.cartaoId) {
     const dias = await diasDoCartao(d.cartaoId);
     if (!dias) return { erros: { cartaoId: ["Cartão não encontrado."] }, valores };
@@ -91,6 +106,8 @@ export async function criarCompromisso(_prev: EstadoForm, formData: FormData): P
       primeira_parcela: temPrazo ? d.primeiraParcela : 1,
       data_vencimento_inicial: primeiroVencimento,
       cartao_id: d.cartaoId ?? null,
+      // Quando a 1ª cobrança entra no cartão: trocar de cartão recalcula a partir dela.
+      data_cobranca: d.cartaoId ? d.dataVencimentoInicial : null,
     })
     .select("id")
     .single();
@@ -154,10 +171,17 @@ export async function quitarCompromisso(_prev: EstadoForm, formData: FormData): 
   const supabase = await createClient();
   const { data: compromisso, error: erroBusca } = await supabase
     .from("compromissos")
-    .select("descricao_enc")
+    .select("descricao_enc, cartao_id")
     .eq("id", d.compromissoId)
     .single();
   if (erroBusca) return { mensagem: "Compromisso não encontrado.", valores };
+
+  // No cartão, a quitação entra na fatura em que cai (paga junto com ela).
+  let vencimentoNoCartao: string | undefined;
+  if (compromisso.cartao_id) {
+    const dias = await diasDoCartao(compromisso.cartao_id, { incluirArquivado: true });
+    if (dias) vencimentoNoCartao = vencimentoDaCompra(d.data, dias);
+  }
 
   const descricao = `Quitação: ${decifrar(compromisso.descricao_enc, usuario.id)}`;
   const { error } = await supabase.rpc("quitar_compromisso", {
@@ -165,6 +189,7 @@ export async function quitarCompromisso(_prev: EstadoForm, formData: FormData): 
     p_data: d.data,
     p_valor: d.valor,
     p_descricao_enc: cifrar(descricao, usuario.id),
+    ...(vencimentoNoCartao && { p_vencimento_cartao: vencimentoNoCartao }),
   });
   if (error) return { mensagem: "Não foi possível quitar o compromisso.", valores };
 
@@ -176,7 +201,9 @@ export async function cancelarCompromisso(formData: FormData) {
   await getUsuario();
   const id = z.uuid().parse(formData.get("id"));
   const supabase = await createClient();
-  const { error } = await supabase.rpc("cancelar_compromisso", { p_compromisso_id: id });
+  const { data: atual } = await supabase.from("compromissos").select("cartao_id").eq("id", id).maybeSingle();
+  // Cancela a partir de hoje (Brasília); no cartão, a partir da fatura ainda aberta.
+  const { error } = await supabase.rpc("cancelar_compromisso", { p_compromisso_id: id, p_data: await corte(atual?.cartao_id ?? null) });
   if (error) throw new Error("Não foi possível cancelar o compromisso.");
   refresh();
 }
@@ -193,7 +220,7 @@ export async function editarCompromisso(_prev: EstadoForm, formData: FormData): 
   const supabase = await createClient();
   const { data: atual, error: erroBusca } = await supabase
     .from("compromissos")
-    .select("tipo, status, valor_parcela, taxa_estimada, taxa_juros_mensal, data_vencimento_inicial")
+    .select("tipo, status, valor_parcela, taxa_estimada, taxa_juros_mensal, data_vencimento_inicial, cartao_id, data_cobranca")
     .eq("id", d.id)
     .single();
   if (erroBusca) return { mensagem: "Compromisso não encontrado.", valores };
@@ -206,7 +233,9 @@ export async function editarCompromisso(_prev: EstadoForm, formData: FormData): 
     return { erros: { valor: ["Informe o valor"] }, valores };
   }
 
+  const aPartir = await corte(atual.cartao_id);
   const { error } = await supabase.rpc("editar_compromisso", {
+    p_a_partir: aPartir,
     p_compromisso_id: d.id,
     p_descricao_enc: cifrar(d.descricao, usuario.id),
     p_valor_parcela: d.valor ?? Number(atual.valor_parcela),
@@ -216,21 +245,27 @@ export async function editarCompromisso(_prev: EstadoForm, formData: FormData): 
   });
   if (error) return { mensagem: "Não foi possível salvar as alterações.", valores };
 
-  // Forma de pagamento mudou: as parcelas pendentes daqui em diante vão para (ou saem de) o cartão.
-  if (atual.status === "ativo" && atual.tipo !== "anual" && d.cartaoId !== d.cartaoOriginal) {
-    let novoInicio: string | undefined;
-    if (d.cartaoId) {
-      const dias = await diasDoCartao(d.cartaoId);
+  // Forma de pagamento mudou (comparado com o banco, não com o formulário): as parcelas de
+  // faturas ainda abertas em diante vão para o cartão novo ou voltam para a data da cobrança.
+  const cartaoNovo = d.cartaoId ?? null;
+  if (atual.status === "ativo" && atual.tipo !== "anual" && cartaoNovo !== atual.cartao_id) {
+    // A data da cobrança, não o vencimento da fatura: senão cada troca empurra um mês.
+    // (Compromisso no cartão de antes da data_cobranca existir: só resta o vencimento.)
+    const cobranca = atual.data_cobranca ?? atual.data_vencimento_inicial;
+    let novoInicio = cobranca;
+    if (cartaoNovo) {
+      const dias = await diasDoCartao(cartaoNovo);
       if (!dias) return { erros: { cartaoId: ["Cartão não encontrado."] }, valores };
-      // O vencimento de hoje vira a data da cobrança no cartão; a fatura em que ela cai é o novo vencimento.
-      novoInicio = vencimentoDaCompra(atual.data_vencimento_inicial, dias);
+      novoInicio = vencimentoDaCompra(cobranca, dias);
     }
     const { error: erroCartao } = await supabase.rpc("definir_cartao_compromisso", {
       p_compromisso_id: d.id,
-      p_cartao_id: d.cartaoId ?? (null as unknown as string),
-      ...(novoInicio && { p_novo_inicio: novoInicio }),
+      p_cartao_id: cartaoNovo as string,
+      p_novo_inicio: novoInicio,
+      p_a_partir: aPartir,
     });
     if (erroCartao) return { mensagem: "Alterações salvas, mas não foi possível mudar a forma de pagamento.", valores };
+    await supabase.from("compromissos").update({ data_cobranca: cartaoNovo ? cobranca : null }).eq("id", d.id);
   }
 
   const saldoMudou = d.saldoDevedor !== undefined && d.saldoDevedor !== d.saldoOriginal;
