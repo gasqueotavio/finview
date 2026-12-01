@@ -1,8 +1,9 @@
 "use client";
 
 import { InputPorcentagem } from "@/shared/componentes/campo-porcentagem";
+import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Info } from "lucide-react";
+import { CreditCard, Info, Plus } from "lucide-react";
 import { AreaTexto, Campo, GrupoFormulario, Interruptor, RodapeFormulario, Selecao, estiloInput } from "@/shared/componentes/campos";
 import { CampoValor } from "@/shared/componentes/campo-valor";
 import { CampoData } from "@/shared/componentes/campo-data";
@@ -11,8 +12,8 @@ import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import { FREQUENCIAS, TIPOS_COMPROMISSO, type ModeloGasto, type TipoCompromisso } from "../catalogo";
 import type { Categoria } from "@/modules/categorias";
-import { faturaDaCompra, type Cartao } from "@/modules/cartoes";
-import { formatarData } from "@/shared/formato";
+import { faturaDaCompra, proximoVencimento, type Cartao } from "@/modules/cartoes";
+import { formatarData, hojeEmBrasilia } from "@/shared/formato";
 import { criarCompromisso, type EstadoForm } from "../acoes";
 
 const estadoInicial: EstadoForm = {};
@@ -38,6 +39,17 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
   const [dataInicial, setDataInicial] = useState(v?.dataVencimentoInicial ?? "");
   const cartao = cartoes.find((c) => c.id === cartaoId);
   const fatura = cartao && dataInicial ? faturaDaCompra(dataInicial, cartao) : null;
+  const [descricao, setDescricao] = useState(v?.descricao ?? modelo?.nome ?? "");
+  // Fatura do cartão: escolher o cartão só preenche nome e vencimento (a fatura não é paga "no cartão").
+  const ehFatura = modelo?.chave === "fatura_cartao";
+  const [cartaoDaFatura, setCartaoDaFatura] = useState("");
+  const escolherCartaoDaFatura = (id: string) => {
+    setCartaoDaFatura(id);
+    const c = cartoes.find((x) => x.id === id);
+    if (!c) return;
+    setDescricao(`Fatura do ${c.nome}`);
+    setDataInicial(proximoVencimento(hojeEmBrasilia(), c));
+  };
 
   return (
     <form action={acao} className="flex flex-col">
@@ -50,6 +62,46 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
         </p>
       )}
 
+      {ehFatura && (
+        <GrupoFormulario titulo="Cartão" descricao="A fatura de qual cartão?">
+          {cartoes.length > 0 ? (
+            <Campo
+              rotulo="Cartão"
+              htmlFor="cartaoDaFatura"
+              ajuda={
+                cartaoDaFatura
+                  ? "As compras que você registrar neste cartão já formam a fatura sozinhas, no início. Cadastre aqui só se não for registrar as compras, senão a fatura conta em dobro."
+                  : "Escolha para preencher o nome e o vencimento."
+              }
+            >
+              <Selecao id="cartaoDaFatura" value={cartaoDaFatura} onChange={(e) => escolherCartaoDaFatura(e.target.value)}>
+                <option value="">Outro cartão (não cadastrado)</option>
+                {cartoes.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.nome} · vence dia {c.diaVencimento}
+                  </option>
+                ))}
+              </Selecao>
+            </Campo>
+          ) : (
+            <div className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+              <CreditCard className="size-5 shrink-0 text-muted-foreground" />
+              <p className="flex-1 text-[13px] leading-relaxed text-muted-foreground">
+                <span className="font-medium text-foreground">Cadastre seu cartão em vez de estimar.</span> Cada compra registrada
+                nele entra na fatura certa, e o total aparece sozinho no início. Prefere só uma estimativa? Preencha abaixo.
+              </p>
+              <Link
+                href="/cartoes/novo"
+                className="flex h-9 shrink-0 items-center justify-center gap-2 rounded-md bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"
+              >
+                <Plus className="size-4" />
+                Cadastrar cartão
+              </Link>
+            </div>
+          )}
+        </GrupoFormulario>
+      )}
+
       <GrupoFormulario titulo="Valor" descricao={anual ? "O total do ano, como vem no carnê." : undefined}>
         <CampoValor
           id="valor"
@@ -57,7 +109,7 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
           rotulo={anual ? "Valor total do ano" : temPrazo ? "Valor de cada parcela" : "Quanto você paga"}
           defaultValue={v?.valor}
           erro={erro("valor")}
-          autoFocus
+          autoFocus={!ehFatura}
         />
         <Interruptor
           name="valorVariavel"
@@ -78,7 +130,8 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
             name="descricao"
             required
             maxLength={120}
-            defaultValue={v?.descricao ?? modelo?.nome ?? ""}
+            value={descricao}
+            onChange={(e) => setDescricao(e.target.value)}
             placeholder={modelo?.exemplos ? `Ex.: ${modelo.exemplos}` : "Ex.: Aluguel do apartamento"}
             aria-invalid={Boolean(erro("descricao"))}
             className={estiloInput}
@@ -137,7 +190,7 @@ export function FormCompromisso({ modelo, categorias, cartoes = [] }: Props) {
           )}
 
           {/* Conta anual ainda não vai para o cartão (o ciclo anual tem datas próprias). */}
-          {cartoes.length > 0 && !anual && (
+          {cartoes.length > 0 && !anual && !ehFatura && (
             <Campo rotulo="Forma de pagamento" htmlFor="cartaoId" erro={erro("cartaoId")}>
               <Selecao id="cartaoId" name="cartaoId" value={cartaoId} onChange={(e) => setCartaoId(e.target.value)}>
                 <option value="">Débito, Pix, boleto ou dinheiro</option>
