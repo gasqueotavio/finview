@@ -1,42 +1,76 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
-import { redirect } from "next/navigation";
-import type { NextRequest } from "next/server";
+import { cookies } from "next/headers";
+import { NextResponse, type NextRequest } from "next/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
+import { COOKIE_RECUPERACAO, criarMarcaDeRecuperacao, opcoesDoCookie } from "@/modules/auth/server";
+import { registrarErro } from "@/modules/monitoramento/server";
 import { createClient } from "@/shared/db/server";
+import { mesmaOrigem } from "@/shared/origem";
 
 // Destino dos links enviados por e-mail (confirmação de cadastro e recuperação de senha).
-// Aceita os dois formatos do Supabase:
-//  - template personalizado: /auth/confirm?token_hash={{ .TokenHash }}&type=email|recovery
-//    (funciona mesmo abrindo o link em outro aparelho);
-//  - template padrão (PKCE): /auth/confirm?code=...  (precisa abrir no mesmo navegador que pediu).
+//
+//  - Template personalizado: /auth/confirm?token_hash=...&type=email|recovery (funciona em qualquer
+//    navegador). O GET NÃO gasta o token: leva a /auth/confirmar, onde a pessoa clica em Continuar
+//    (POST aqui). Assim o pré-carregamento de links do Outlook/Gmail/WhatsApp não gasta o link antes
+//    da hora, e outro site não consegue logar alguém na conta de outra pessoa com um link dela.
+//  - Template padrão (PKCE): /auth/confirm?code=... Só funciona no navegador que pediu (cookie do
+//    verificador), então pode ser trocado direto no GET.
+
+const TIPOS: EmailOtpType[] = ["email", "signup", "recovery", "email_change", "invite", "magiclink"];
+
 export async function GET(request: NextRequest) {
   const { searchParams } = request.nextUrl;
   const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type") as EmailOtpType | null;
+  const type = searchParams.get("type");
   const code = searchParams.get("code");
-  const destino = destinoSeguro(searchParams.get("next"), type);
-
-  const supabase = await createClient();
-  let userId: string | null = null;
+  const recuperacao = type === "recovery" || searchParams.get("next") === "/redefinir-senha";
 
   if (tokenHash && type) {
-    const { data, error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
-    if (!error && data.user) userId = data.user.id;
-  } else if (code) {
+    const confirmar = new URL("/auth/confirmar", request.url);
+    confirmar.searchParams.set("token_hash", tokenHash);
+    confirmar.searchParams.set("type", type);
+    return NextResponse.redirect(confirmar);
+  }
+
+  if (code) {
+    const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) userId = data.user.id;
+    if (!error) return concluir(request, data.user.id, recuperacao);
   }
 
-  if (userId) {
-    await garantirCategoriasPadrao(supabase, userId);
-    redirect(destino);
-  }
-
-  redirect(destino === "/redefinir-senha" ? "/esqueci-senha?erro=link" : "/login?erro=confirmacao");
+  return falha(request, recuperacao);
 }
 
-// Só caminhos internos conhecidos (evita usar o link como redirecionamento aberto para outro site).
-function destinoSeguro(next: string | null, type: EmailOtpType | null) {
-  if (type === "recovery" || next === "/redefinir-senha") return "/redefinir-senha";
-  return "/dashboard";
+export async function POST(request: NextRequest) {
+  // Só aceita o clique vindo do próprio site (o formulário de /auth/confirmar).
+  if (!mesmaOrigem(request.headers, request.nextUrl.host)) return new Response("Origem não permitida", { status: 403 });
+
+  const dados = await request.formData();
+  const tokenHash = dados.get("token_hash");
+  const type = dados.get("type");
+  const recuperacao = type === "recovery";
+  if (typeof tokenHash !== "string" || !TIPOS.includes(type as EmailOtpType)) return falha(request, recuperacao);
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.verifyOtp({ type: type as EmailOtpType, token_hash: tokenHash });
+  if (error || !data.user) return falha(request, recuperacao);
+  return concluir(request, data.user.id, recuperacao);
+}
+
+/** Sessão criada: prepara a conta e segue. Na recuperação, marca a sessão para poder trocar a senha. */
+async function concluir(request: NextRequest, userId: string, recuperacao: boolean) {
+  const supabase = await createClient();
+  try {
+    await garantirCategoriasPadrao(supabase, userId);
+  } catch (erro) {
+    // Sem as categorias padrão a conta funciona; não vale derrubar a entrada por isso.
+    await registrarErro({ origem: "auth", rota: "/auth/confirm", mensagem: erro instanceof Error ? erro.message : String(erro) });
+  }
+  if (recuperacao) (await cookies()).set(COOKIE_RECUPERACAO, criarMarcaDeRecuperacao(userId), opcoesDoCookie);
+  // 303: depois do POST, o navegador abre o destino com GET.
+  return NextResponse.redirect(new URL(recuperacao ? "/redefinir-senha" : "/dashboard", request.url), 303);
+}
+
+function falha(request: NextRequest, recuperacao: boolean) {
+  return NextResponse.redirect(new URL(recuperacao ? "/esqueci-senha?erro=link" : "/login?erro=confirmacao", request.url), 303);
 }

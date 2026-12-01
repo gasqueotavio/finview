@@ -84,9 +84,14 @@ export async function avisarDonoSeHouverProblema(ignorar?: string): Promise<{ pr
     if (problemas.length === 0) return { problemas, avisados: 0 };
 
     const admin = createAdminClient();
-    const { data: usuarios, error } = await admin.auth.admin.listUsers({ perPage: 1000 });
-    if (error) throw error;
-    const donos = usuarios.users.filter((u) => u.email && ehDono(u.email)).map((u) => u.id);
+    // Em páginas: com mais de 1000 contas, o dono pode não estar na primeira.
+    const donos: string[] = [];
+    for (let pagina = 1; ; pagina++) {
+      const { data: usuarios, error } = await admin.auth.admin.listUsers({ page: pagina, perPage: 1000 });
+      if (error) throw error;
+      donos.push(...usuarios.users.filter((u) => u.email && ehDono(u.email)).map((u) => u.id));
+      if (usuarios.users.length < 1000) break;
+    }
     if (donos.length === 0) return { problemas, avisados: 0 };
 
     const { data: inscricoes, error: erroInscricoes } = await admin.from("push_inscricoes").select("endpoint, p256dh, auth").in("user_id", donos);
