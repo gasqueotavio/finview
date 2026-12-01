@@ -5,8 +5,11 @@ import { ChevronLeft, ChevronRight, CircleCheck, Search } from "lucide-react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { listarCategorias } from "@/modules/categorias/server";
 import { listarCartoes } from "@/modules/cartoes/server";
-import { listarLancamentosDoMes, resumoDoMes } from "@/modules/lancamentos/server";
-import { listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
+import { listarLancamentosDoMes, resumoDoMes, saidasPorMes } from "@/modules/lancamentos/server";
+import { entradasPorMes, listarRecebimentosDoMes, listarRendas } from "@/modules/renda/server";
+import { mesesAoRedor, montarBalanco } from "@/modules/dashboard";
+import { BalancoDoMes } from "@/modules/dashboard/ui/balanco-mes";
+import { GraficoMeses } from "@/modules/dashboard/ui/grafico-meses";
 import { resumirRenda } from "@/modules/renda";
 import { hojeEmBrasilia, somarMeses } from "@/shared/formato";
 import { ContasAnuais } from "@/modules/compromissos/ui/contas-anuais";
@@ -41,7 +44,11 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const mesAnterior = somarMeses(`${referencia}-01`, -1);
   const [anoAnterior, numMesAnterior] = mesAnterior.split("-").map(Number);
 
-  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes] = await Promise.all([
+  // Mês a mês: 5 meses antes, o escolhido e 2 depois (previsão).
+  const meses = mesesAoRedor(referencia, 5, 2);
+  const periodo = [`${meses[0]}-01`, `${meses.at(-1)}-01`] as const;
+
+  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes, entradas, saidas] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
     // Para comparar os gastos por categoria com o mês anterior.
@@ -52,7 +59,11 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     listarRendas(),
     // Com os arquivados: as faturas antigas continuam com nome e cor.
     listarCartoes({ incluirArquivados: true }),
+    entradasPorMes(...periodo),
+    saidasPorMes(...periodo),
   ]);
+  const balanco = montarBalanco(meses, entradas, saidas, hoje);
+  const balancoDoMes = balanco.find((m) => m.mes === referencia)!;
   const resumoRenda = resumirRenda(recebimentos);
   const cartoes: Record<string, CartaoResumido> = Object.fromEntries(
     listaCartoes.map((c) => [c.id, { nome: c.nome, cor: c.cor, diaFechamento: c.diaFechamento, diaVencimento: c.diaVencimento }]),
@@ -72,10 +83,15 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
         </p>
       )}
 
+      {/* Painel: como o mês está (ou fechou) e a sobra dos meses ao redor. */}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
+        <BalancoDoMes mes={balancoDoMes} />
+        <GraficoMeses meses={balanco} selecionado={referencia} />
+      </div>
+
       <DestaqueDoMes
         nomeDoMes={nomeDoMes.format(dataRef)}
         resumo={resumo}
-        renda={recebimentos.length > 0 ? resumoRenda : null}
         contasAtrasadas={lancamentos.filter((l) => l.situacao === "atrasado").length}
       />
 

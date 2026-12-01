@@ -167,3 +167,29 @@ export async function resumoDoMes(ano: number, mes: number): Promise<ResumoMensa
     totalAtrasado: Number(data?.total_atrasado ?? 0),
   };
 }
+
+/**
+ * O que sai em cada mês do período (contas pagas pelo valor real, a pagar pelo previsto):
+ * "AAAA-MM" → total. Gastos no cartão contam no mês em que a fatura vence.
+ * `de` e `ate`: primeiro dia do mês ("AAAA-MM-01"), inclusive.
+ */
+export async function saidasPorMes(de: string, ate: string): Promise<Map<string, { total: number; aPagar: number }>> {
+  await getUsuario();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("vw_resumo_mensal")
+    .select("mes, total_pago, total_pendente")
+    .gte("mes", de)
+    .lte("mes", ate);
+  if (error) throw erroDoBanco(error);
+
+  return new Map(
+    data
+      .filter((r): r is typeof r & { mes: string } => r.mes !== null)
+      .map((r) => {
+        const pago = Number(r.total_pago ?? 0);
+        const aPagar = Number(r.total_pendente ?? 0);
+        return [r.mes.slice(0, 7), { total: Math.round((pago + aPagar) * 100) / 100, aPagar }];
+      }),
+  );
+}

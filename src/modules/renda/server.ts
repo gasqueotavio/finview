@@ -1,3 +1,3 @@
 import "server-only";
 
-export { listarRecebimentosDoMes, listarRendas, obterRenda } from "./dados";
+export { entradasPorMes, listarRecebimentosDoMes, listarRendas, obterRenda } from "./dados";

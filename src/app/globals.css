@@ -15,6 +15,8 @@
   --color-sidebar: var(--sidebar);
   --color-chart-1: var(--chart-1);
   --color-chart-track: var(--chart-track);
+  --color-grafico-sobra: var(--grafico-sobra);
+  --color-grafico-falta: var(--grafico-falta);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -70,6 +72,9 @@
   /* Magnitude em um tom só: tinta suavizada sobre trilho claro. */
   --chart-1: #3a3934;
   --chart-track: #ebeae4;
+  /* Par divergente (sobrou / faltou), validado para daltonismo e contraste no cartão claro e no escuro. */
+  --grafico-sobra: #257de0;
+  --grafico-falta: #ec4647;
 
   --sucesso: #15703c;
   --alerta: #8a5300;
@@ -103,6 +108,8 @@
 
     --chart-1: #c9c8c1;
     --chart-track: #2a2a27;
+    --grafico-sobra: #338ced;
+    --grafico-falta: #eb6263;
 
     --sucesso: #5cc184;
     --alerta: #e5b04f;
