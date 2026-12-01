@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { faturaAberta, faturaDaCompra, fechamentoDaFatura, vencimentoDaCompra } from "@/modules/cartoes/fatura";
+import { faturaAberta, faturaDaCompra, fechamentoDaFatura, proximoVencimento, vencimentoDaCompra } from "@/modules/cartoes/fatura";
 
 const FECHA_3_VENCE_10 = { diaFechamento: 3, diaVencimento: 10 };
 const FECHA_25_VENCE_5 = { diaFechamento: 25, diaVencimento: 5 };
@@ -49,5 +49,18 @@ describe("fechamentoDaFatura", () => {
   it("diz se a fatura ainda está aberta", () => {
     expect(faturaAberta("2026-12-10", FECHA_3_VENCE_10, "2026-11-30")).toBe(true);
     expect(faturaAberta("2026-12-10", FECHA_3_VENCE_10, "2026-12-03")).toBe(false);
+  });
+});
+
+describe("proximoVencimento", () => {
+  it("vence ainda este mês (ou hoje)", () => {
+    expect(proximoVencimento("2026-12-01", { diaVencimento: 10 })).toBe("2026-12-10");
+    expect(proximoVencimento("2026-12-10", { diaVencimento: 10 })).toBe("2026-12-10");
+  });
+  it("já passou: vai para o mês seguinte, virando o ano", () => {
+    expect(proximoVencimento("2026-12-11", { diaVencimento: 10 })).toBe("2027-01-10");
+  });
+  it("dia que não existe no mês vira o último dia", () => {
+    expect(proximoVencimento("2027-02-01", { diaVencimento: 31 })).toBe("2027-02-28");
   });
 });

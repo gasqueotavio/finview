@@ -44,3 +44,12 @@ export function fechamentoDaFatura(vencimento: string, { diaFechamento, diaVenci
 
 /** A fatura ainda aceita compras (não fechou) em `hoje`. */
 export const faturaAberta = (vencimento: string, dias: DiasDoCartao, hoje: string) => hoje < fechamentoDaFatura(vencimento, dias);
+
+/** Próximo dia de vencimento do cartão a partir de `hoje` (o próprio hoje, se vence hoje). */
+export function proximoVencimento(hoje: string, { diaVencimento }: Pick<DiasDoCartao, "diaVencimento">) {
+  const [ano, mes] = hoje.split("-").map(Number);
+  const desteMes = diaNoMes(ano, mes, diaVencimento);
+  if (desteMes >= hoje) return desteMes;
+  const [anoP, mesP] = somarMes(ano, mes, 1);
+  return diaNoMes(anoP, mesP, diaVencimento);
+}
