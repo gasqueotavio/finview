@@ -34,7 +34,9 @@ Desenvolvido por Otávio Gasque.
 
 - **Criptografia na aplicação:** descrições, observações e nomes de categorias são cifrados com AES-256-GCM antes de chegar ao banco, com uma chave derivada para cada usuário (HKDF a partir de `FINVIEW_ENCRYPTION_KEY`). Valores e datas ficam em claro para os totais serem calculados no banco.
 - **Row Level Security** em todas as tabelas: cada usuário só enxerga os próprios dados, inclusive dentro das funções SQL.
-- **Senhas fortes** obrigatórias, cabeçalhos de segurança (HSTS, `X-Frame-Options`, `nosniff`) e sessões renovadas pelo `proxy.ts`.
+- **Senhas fortes** obrigatórias, cabeçalhos de segurança (HSTS, `X-Frame-Options`, `nosniff`) e sessões renovadas pelo `proxy.ts`, em cookies que o JavaScript da página não lê (`httpOnly`).
+- **Confirmação de identidade** para excluir a conta ou baixar os dados: a senha, ou entrar de novo com o Google em contas sem senha.
+- **Content-Security-Policy** em [`src/shared/csp.ts`](src/shared/csp.ts), por enquanto só observando (avisa no console, não bloqueia).
 - **LGPD:** [Política de Privacidade](src/app/(legal)/privacidade/page.tsx) e [Termos de Uso](src/app/(legal)/termos/page.tsx) públicos, portabilidade (exportar dados) e eliminação (excluir conta) dentro do app.
 
 > **Importante:** guarde a `FINVIEW_ENCRYPTION_KEY` num gerenciador de senhas. Sem ela, os textos cifrados ficam ilegíveis para sempre.
@@ -124,6 +126,8 @@ src/
     componentes/    componentes do FinView (navegação, campos, valores, painéis)
     ui/             componentes base do shadcn/ui
     crypto.ts       criptografia por usuário
+    csp.ts          Content-Security-Policy
+    marca-assinada.ts  cookie assinado e com prazo (recuperação de senha, exportação)
     sessao.ts       usuário logado (getUsuario)
     formato.ts      moeda, datas e máscara de valor
     valores.ts      validação de valores em reais

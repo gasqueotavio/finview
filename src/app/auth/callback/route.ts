@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { NextRequest } from "next/server";
+import { COOKIE_VOLTA_CONTA } from "@/modules/auth/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { createClient } from "@/shared/db/server";
 import { registrarErro } from "@/modules/monitoramento/server";
@@ -7,6 +9,10 @@ import { destinoDepoisDeEntrar } from "@/modules/conta/server";
 
 // Volta do login com Google: troca o código de autorização pela sessão.
 export async function GET(request: NextRequest) {
+  // Entrou de novo só para confirmar a identidade (confirmarComGoogle)? Vale uma volta só.
+  const loja = await cookies();
+  const voltarParaConta = loja.has(COOKIE_VOLTA_CONTA);
+  if (voltarParaConta) loja.delete(COOKIE_VOLTA_CONTA);
   const code = request.nextUrl.searchParams.get("code");
 
   if (code) {
@@ -20,7 +26,8 @@ export async function GET(request: NextRequest) {
         await registrarErro({ origem: "auth", rota: "/auth/callback", mensagem: erro instanceof Error ? erro.message : String(erro) });
       }
       // Conta nova pelo Google: as boas-vindas (com o aceite dos Termos) vêm antes do início.
-      redirect(await destinoDepoisDeEntrar(supabase, data.user.id));
+      const destino = await destinoDepoisDeEntrar(supabase, data.user.id);
+      redirect(voltarParaConta && destino === "/dashboard" ? "/conta" : destino);
     }
   }
 

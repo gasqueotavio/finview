@@ -1,12 +1,15 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getUsuario } from "@/shared/sessao";
 import { createClient } from "@/shared/db/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { moedaValida } from "@/shared/moeda";
+import { confirmarIdentidade } from "./identidade";
+import { COOKIE_EXPORTACAO, criarLiberacao, opcoesDaLiberacao } from "./liberacao";
 import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "./politica";
 import { gravarPerfil } from "./perfil";
 
@@ -16,10 +19,12 @@ const CONFIRMACAO = "EXCLUIR";
 
 /** LGPD, art. 18, VI: apaga a conta e, em cascata, todos os dados do usuário. */
 export async function excluirConta(_prev: EstadoExclusao, formData: FormData): Promise<EstadoExclusao> {
-  await getUsuario();
   if (String(formData.get("confirmacao") ?? "").trim().toUpperCase() !== CONFIRMACAO) {
     return { mensagem: `Digite ${CONFIRMACAO} para confirmar.` };
   }
+
+  const identidade = await confirmarIdentidade(formData);
+  if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("excluir_minha_conta");
@@ -31,6 +36,16 @@ export async function excluirConta(_prev: EstadoExclusao, formData: FormData): P
   // O usuário já não existe; só limpa os cookies de sessão deste navegador.
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login?conta=excluida");
+}
+
+export type EstadoExportacao = { mensagem?: string; liberado?: boolean };
+
+/** Confere a identidade e libera o download dos dados (GET /conta/exportar) por 2 minutos. */
+export async function liberarExportacao(_prev: EstadoExportacao, formData: FormData): Promise<EstadoExportacao> {
+  const identidade = await confirmarIdentidade(formData);
+  if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
+  (await cookies()).set(COOKIE_EXPORTACAO, criarLiberacao(identidade.userId), opcoesDaLiberacao);
+  return { liberado: true };
 }
 
 /** Fecha o aviso da Política nova: guarda a versão vista na conta (vale em todos os aparelhos). */

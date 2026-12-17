@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { cabecalhoCsp } from "./src/shared/csp";
 
 const headersDeSeguranca = [
   // Força HTTPS por 2 anos, inclusive subdomínios.
@@ -32,6 +33,9 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: headersDeSeguranca },
+      // CSP nas páginas. Ficam de fora o service worker e os comprovantes: têm a própria (o PDF
+      // não abriria no Chrome com object-src 'none').
+      { source: "/((?!sw\\.js$|comprovantes/).*)", headers: [cabecalhoCsp] },
       // Service worker: sempre a versão mais nova e só scripts do próprio site.
       {
         source: "/sw.js",

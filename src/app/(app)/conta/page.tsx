@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowUpRight, CreditCard, Download, LogOut, Tags } from "lucide-react";
-import { sair } from "@/modules/auth/acoes";
+import { ArrowUpRight, CreditCard, LogOut, Tags } from "lucide-react";
+import { confirmarComGoogle, sair } from "@/modules/auth/acoes";
 import { GrupoFormulario } from "@/shared/componentes/campos";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { getUsuario } from "@/shared/sessao";
 import { obterLembretes } from "@/modules/notificacoes/server";
 import { Agenda } from "@/modules/notificacoes/ui/agenda";
+import { BaixarDados } from "@/modules/conta/ui/baixar-dados";
 import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
 import { TrocarMoeda } from "@/modules/conta/ui/trocar-moeda";
-import { obterMoeda } from "@/modules/conta/server";
+import { obterConfirmacao, obterMoeda } from "@/modules/conta/server";
 import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
@@ -74,11 +75,9 @@ export default function ContaPage() {
           titulo="Seus dados"
           descricao="Um arquivo com tudo o que você cadastrou, já decifrado. É o seu direito de portabilidade pela LGPD."
         >
-          {/* Link comum (não <Link>): é um download, não uma navegação */}
-          <a href="/conta/exportar" download className={botaoSecundario}>
-            <Download className="size-4" />
-            Baixar meus dados (JSON)
-          </a>
+          <Suspense fallback={<Skeleton className="h-9 w-56 rounded-md" />}>
+            <Baixar />
+          </Suspense>
         </GrupoFormulario>
 
         <GrupoFormulario titulo="Privacidade" descricao="Como tratamos seus dados, de acordo com a LGPD.">
@@ -98,7 +97,9 @@ export default function ContaPage() {
           titulo="Excluir conta"
           descricao="Apaga sua conta e todos os seus dados na hora. Não dá para desfazer."
         >
-          <ExcluirConta />
+          <Suspense fallback={<Skeleton className="h-9 w-44 rounded-md" />}>
+            <Excluir />
+          </Suspense>
         </GrupoFormulario>
 
         {/* Só aparece para o dono (FINVIEW_EMAILS_DONO); para os demais, não renderiza nada. */}
@@ -119,6 +120,17 @@ async function Email() {
       <span className="font-medium">{usuario.email}</span>
     </p>
   );
+}
+
+// As duas ações pedem a senha (ou entrar de novo com o Google, se a conta não tem senha).
+async function Baixar() {
+  await connection();
+  return <BaixarDados {...await obterConfirmacao()} entrarDeNovo={confirmarComGoogle} />;
+}
+
+async function Excluir() {
+  await connection();
+  return <ExcluirConta {...await obterConfirmacao()} entrarDeNovo={confirmarComGoogle} />;
 }
 
 async function Lembretes() {
