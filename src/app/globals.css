@@ -162,3 +162,23 @@
   background-position: right 0.75rem center;
   background-repeat: no-repeat;
 }
+
+/* Boas-vindas: o sino do passo de avisos balança como uma notificação chegando. */
+@keyframes balanco {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(14deg);
+  }
+  40% {
+    transform: rotate(-12deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}

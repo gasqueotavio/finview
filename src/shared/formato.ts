@@ -1,8 +1,10 @@
-const moeda = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+import { MOEDA_PADRAO, formatadorDe } from "./moeda";
+
 const data = new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC" });
 
-export function formatarMoeda(valor: number): string {
-  return moeda.format(valor);
+/** Valor na moeda da pessoa (código ISO, ver shared/moeda.ts); sem moeda, em reais. */
+export function formatarMoeda(valor: number, moeda: string = MOEDA_PADRAO): string {
+  return formatadorDe(moeda).format(valor);
 }
 
 /** Data de hoje no fuso de Brasília, em "AAAA-MM-DD" (o servidor da Vercel roda em UTC). */

@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { COOKIE_RECUPERACAO, criarMarcaDeRecuperacao, opcoesDoCookie } from "@/modules/auth/server";
 import { registrarErro } from "@/modules/monitoramento/server";
+import { destinoDepoisDeEntrar } from "@/modules/conta/server";
 import { createClient } from "@/shared/db/server";
 import { mesmaOrigem } from "@/shared/origem";
 
@@ -35,7 +36,7 @@ export async function GET(request: NextRequest) {
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return concluir(request, data.user.id, recuperacao);
+    if (!error) return concluir(request, supabase, data.user.id, recuperacao);
   }
 
   return falha(request, recuperacao);
@@ -54,12 +55,16 @@ export async function POST(request: NextRequest) {
   const supabase = await createClient();
   const { data, error } = await supabase.auth.verifyOtp({ type: type as EmailOtpType, token_hash: tokenHash });
   if (error || !data.user) return falha(request, recuperacao);
-  return concluir(request, data.user.id, recuperacao);
+  return concluir(request, supabase, data.user.id, recuperacao);
 }
 
 /** Sessão criada: prepara a conta e segue. Na recuperação, marca a sessão para poder trocar a senha. */
-async function concluir(request: NextRequest, userId: string, recuperacao: boolean) {
-  const supabase = await createClient();
+async function concluir(
+  request: NextRequest,
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  userId: string,
+  recuperacao: boolean,
+) {
   try {
     await garantirCategoriasPadrao(supabase, userId);
   } catch (erro) {
@@ -68,7 +73,9 @@ async function concluir(request: NextRequest, userId: string, recuperacao: boole
   }
   if (recuperacao) (await cookies()).set(COOKIE_RECUPERACAO, criarMarcaDeRecuperacao(userId), opcoesDoCookie);
   // 303: depois do POST, o navegador abre o destino com GET.
-  return NextResponse.redirect(new URL(recuperacao ? "/redefinir-senha" : "/dashboard", request.url), 303);
+  // Cadastro confirmado: primeiro acesso, então as boas-vindas.
+  const destino = recuperacao ? "/redefinir-senha" : await destinoDepoisDeEntrar(supabase, userId);
+  return NextResponse.redirect(new URL(destino, request.url), 303);
 }
 
 function falha(request: NextRequest, recuperacao: boolean) {

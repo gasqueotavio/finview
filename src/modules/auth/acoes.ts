@@ -5,7 +5,8 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { COOKIE_RECUPERACAO, marcaDeRecuperacaoValida } from "./recuperacao";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
-import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "@/modules/conta";
+import { CAMPO_ACEITE_CADASTRO, CAMPO_VERSAO_VISTA, VERSAO_POLITICA, VERSAO_TERMOS, type AceiteCadastro } from "@/modules/conta";
+import { destinoDepoisDeEntrar } from "@/modules/conta/server";
 import { createClient } from "@/shared/db/server";
 import { registrarErro } from "@/modules/monitoramento/server";
 import { cadastroSchema, esqueciSenhaSchema, loginSchema, novaSenhaSchema } from "./validacoes";
@@ -58,7 +59,8 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
   }
 
   await prepararConta(supabase, data.user.id, "/login");
-  redirect("/dashboard");
+  // Primeiro acesso: as boas-vindas configuram a conta antes do início.
+  redirect(await destinoDepoisDeEntrar(supabase, data.user.id));
 }
 
 /** Categorias padrão da conta. Se falhar, registra e segue: a conta funciona sem elas. */
@@ -75,9 +77,12 @@ export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<
     email: formData.get("email"),
     senha: formData.get("senha"),
     confirmacao: formData.get("confirmacao"),
+    aceite: formData.get("aceite") ?? undefined,
   });
   if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors };
 
+  // A conta ainda não tem sessão: o aceite vai no user_metadata e vira registro nas boas-vindas.
+  const aceite: AceiteCadastro = { termos: VERSAO_TERMOS, politica: VERSAO_POLITICA, em: new Date().toISOString() };
   const supabase = await createClient();
   const { error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -85,7 +90,7 @@ export async function cadastrar(_prev: EstadoForm, formData: FormData): Promise<
     options: {
       emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`,
       // Quem se cadastra aceita a Política vigente: não precisa do aviso de mudança.
-      data: { [CAMPO_VERSAO_VISTA]: VERSAO_POLITICA },
+      data: { [CAMPO_VERSAO_VISTA]: VERSAO_POLITICA, [CAMPO_ACEITE_CADASTRO]: aceite },
       captchaToken: captchaDo(formData),
     },
   });

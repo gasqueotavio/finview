@@ -8,7 +8,7 @@ import { Campo, Selecao, estiloInput } from "@/shared/componentes/campos";
 import { Button } from "@/shared/ui/button";
 import { InputValor, valorMascarado } from "@/shared/componentes/campo-valor";
 import { compararCotaUnica, dividirEmParcelas } from "../financeiro";
-import { formatarMoeda } from "@/shared/formato";
+import { useFormatarMoeda } from "@/shared/componentes/moeda";
 import { cn } from "@/shared/utils";
 import { paraNumero } from "@/shared/valores";
 import { replanejarAno, type EstadoForm } from "../acoes";
@@ -25,6 +25,7 @@ type Props = {
 };
 
 export function FormPlanoAno({ compromissoId, ano, total, parcelas, primeiroVencimento }: Props) {
+  const formatarMoeda = useFormatarMoeda();
   const [estado, acao, pendente] = useActionState(replanejarAno, estadoInicial);
   const v = estado.valores;
   const erro = (campo: string) => estado.erros?.[campo]?.[0];

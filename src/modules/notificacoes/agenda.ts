@@ -60,7 +60,8 @@ function carimboUtc(agora: Date) {
   return agora.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
-export function gerarIcs(eventos: EventoConta[], opcoes: { siteUrl: string; agora?: Date }) {
+/** `moeda`: código ISO da moeda do dono do link (real se não informada). */
+export function gerarIcs(eventos: EventoConta[], opcoes: { siteUrl: string; moeda?: string; agora?: Date }) {
   const carimbo = carimboUtc(opcoes.agora ?? new Date());
   const linhas = [
     "BEGIN:VCALENDAR",
@@ -77,7 +78,7 @@ export function gerarIcs(eventos: EventoConta[], opcoes: { siteUrl: string; agor
   ];
 
   for (const e of eventos) {
-    const valor = `${e.estimado && !e.paga ? "≈ " : ""}${formatarMoeda(e.valor)}`;
+    const valor = `${e.estimado && !e.paga ? "≈ " : ""}${formatarMoeda(e.valor, opcoes.moeda)}`;
     const titulo = e.paga ? `✓ ${e.descricao} (paga)` : `${e.descricao} · ${valor}`;
     linhas.push(
       "BEGIN:VEVENT",

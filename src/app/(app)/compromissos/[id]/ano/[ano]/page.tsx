@@ -5,6 +5,7 @@ import { z } from "zod";
 import { Cabecalho } from "@/shared/componentes/cabecalho";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { obterCicloAnual } from "@/modules/compromissos/server";
+import { obterMoeda } from "@/modules/conta/server";
 import { formatarData, formatarMoeda } from "@/shared/formato";
 import { FormPlanoAno } from "@/modules/compromissos/ui/form-plano-ano";
 
@@ -34,7 +35,7 @@ async function Conteudo({ params }: Pick<PageProps<"/compromissos/[id]/ano/[ano]
   if (!parsed.success) notFound();
   const { id, ano } = parsed.data;
 
-  const ciclo = await obterCicloAnual(id, ano);
+  const [ciclo, moeda] = await Promise.all([obterCicloAnual(id, ano), obterMoeda()]);
   if (!ciclo) notFound();
 
   const n = ciclo.parcelas.length;
@@ -47,7 +48,7 @@ async function Conteudo({ params }: Pick<PageProps<"/compromissos/[id]/ano/[ano]
         subtitulo={
           <>
             Hoje: {n === 1 ? "cota única" : `${n}x`} de {ciclo.estimado && "≈ "}
-            {formatarMoeda(ciclo.total)}, {n === 1 ? "vence" : "1ª parcela"} {formatarData(ciclo.primeiroVencimento)}
+            {formatarMoeda(ciclo.total, moeda)}, {n === 1 ? "vence" : "1ª parcela"} {formatarData(ciclo.primeiroVencimento)}
             {ciclo.estimado && " (estimado)"}. Preencha com os valores do carnê.
           </>
         }

@@ -22,7 +22,8 @@ import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import type { Lancamento } from "../dados";
 import { CodigoPagamento, ComprovantesLancamento } from "./anexos";
-import { formatarData, formatarMoeda, prazoRelativo } from "@/shared/formato";
+import { formatarData, prazoRelativo } from "@/shared/formato";
+import { useFormatarMoeda } from "@/shared/componentes/moeda";
 import { cn } from "@/shared/utils";
 import type { CategoriaResumida } from "./lista-contas";
 
@@ -75,6 +76,7 @@ function Conteudo({
   aoFechar: () => void;
   aoAbrirFatura?: (l: Lancamento) => void;
 }) {
+  const formatarMoeda = useFormatarMoeda();
   const pendente = l.situacao === "pendente" || l.situacao === "atrasado";
   // No cartão, quem se paga é a fatura inteira (ver FolhaFatura), não cada gasto.
   const noCartao = l.cartaoId !== null;
@@ -314,6 +316,7 @@ function FormEditarAvulso({
 }
 
 function ConfirmarExclusao({ l, aoCancelar, aoConcluir }: { l: Lancamento; aoCancelar: () => void; aoConcluir: () => void }) {
+  const formatarMoeda = useFormatarMoeda();
   const [excluindo, iniciar] = useTransition();
 
   return (

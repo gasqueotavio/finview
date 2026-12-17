@@ -6,6 +6,8 @@ import { AssinaturaAutor } from "@/shared/componentes/assinatura";
 import { Marca } from "@/shared/componentes/marca";
 import { NavegacaoInferior, NavegacaoLateral } from "@/shared/componentes/navegacao";
 import { AvisoPolitica } from "@/modules/conta/ui/aviso-politica";
+import { ComPerfil } from "@/modules/conta/ui/com-perfil";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -44,7 +46,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <Suspense fallback={null}>
             <AvisoPolitica />
           </Suspense>
-          <div className="flex-1">{children}</div>
+          <div className="flex-1">
+            {/* Uma consulta pequena (o perfil): a moeda dos valores e, no primeiro acesso, as boas-vindas. */}
+            <Suspense fallback={<CarregandoPagina />}>
+              <ComPerfil>{children}</ComPerfil>
+            </Suspense>
+          </div>
           <footer className="mt-16 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground/70">
             <AssinaturaAutor />
             <span aria-hidden>·</span>
@@ -59,6 +66,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <NavegacaoInferior acaoSair={sair} />
+    </div>
+  );
+}
+
+function CarregandoPagina() {
+  return (
+    <div className="flex flex-col gap-6" aria-busy aria-label="Carregando">
+      <Skeleton className="h-8 w-48 rounded-md" />
+      <Skeleton className="h-40 rounded-lg" />
     </div>
   );
 }

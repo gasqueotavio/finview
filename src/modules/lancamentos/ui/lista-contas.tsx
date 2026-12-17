@@ -8,7 +8,8 @@ import { Valor } from "@/shared/componentes/dinheiro";
 import { AmostraCategoria } from "@/shared/componentes/icones";
 import type { Lancamento } from "../dados";
 import { agruparFaturas, type Fatura } from "../faturas";
-import { diasEntre, formatarData, formatarMoeda, prazoRelativo } from "@/shared/formato";
+import { diasEntre, formatarData, prazoRelativo } from "@/shared/formato";
+import { useFormatarMoeda } from "@/shared/componentes/moeda";
 import { cn } from "@/shared/utils";
 import { FolhaFatura, type CartaoResumido } from "./folha-fatura";
 import { FolhaLancamento } from "./folha-lancamento";
@@ -33,6 +34,7 @@ type Entrada = { tipo: "conta"; l: Lancamento } | { tipo: "fatura"; f: Fatura };
 const emAberto = (l: Lancamento) => l.situacao === "pendente" || l.situacao === "atrasado";
 
 export function ListaContas({ lancamentos, categorias, cartoes = {}, hoje, faturaInicial }: Props) {
+  const formatarMoeda = useFormatarMoeda();
   const [, iniciar] = useTransition();
   // Some da lista "a pagar" na hora; o servidor confirma em seguida.
   const [lista, marcarPago] = useOptimistic(lancamentos, (atual, id: string) =>

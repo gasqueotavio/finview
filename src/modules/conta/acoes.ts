@@ -1,11 +1,14 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { getUsuario } from "@/shared/sessao";
 import { createClient } from "@/shared/db/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
+import { moedaValida } from "@/shared/moeda";
 import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "./politica";
+import { gravarPerfil } from "./perfil";
 
 export type EstadoExclusao = { mensagem?: string };
 
@@ -38,5 +41,15 @@ export async function marcarPoliticaVista(): Promise<{ ok: boolean }> {
   if (error) return { ok: false };
   // Renova o token para o JWT já trazer a marca (senão o aviso voltaria até a próxima renovação).
   await supabase.auth.refreshSession();
+  return { ok: true };
+}
+
+/** Troca a moeda em que os valores aparecem (Minha conta). Os valores não são convertidos. */
+export async function salvarMoeda(moeda: string): Promise<{ ok: boolean; mensagem?: string }> {
+  const usuario = await getUsuario();
+  if (!moedaValida(moeda)) return { ok: false, mensagem: "Escolha uma moeda da lista." };
+  const supabase = await createClient();
+  if (!(await gravarPerfil(supabase, usuario.id, { moeda }))) return { ok: false, mensagem: "Não foi possível salvar a moeda." };
+  refresh();
   return { ok: true };
 }

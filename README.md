@@ -6,6 +6,8 @@ Desenvolvido por Otávio Gasque.
 
 ## Funcionalidades
 
+- **Boas-vindas:** no primeiro acesso, um passo a passo animado apresenta o FinView e configura a conta: moeda (real, euro, dólar ou qualquer outra ISO 4217), rendas, contas fixas, permissão de notificações e releitura dos Termos e da Política. Nada é gravado até a pessoa confirmar o resumo.
+- **Moeda:** os valores aparecem na moeda escolhida (troca em Minha conta; não há conversão).
 - **Início:** quanto falta pagar no mês, vencimentos agrupados por dia, pagamento em um toque (com "Desfazer") e gastos por categoria.
 - **Renda:** salário e outras entradas mensais (ou avulsas, como 13º e freela), com valor variável para comissões. O início mostra quanto entra no mês e quanto sobra depois das contas; confirmar um recebimento é um toque.
 - **Compromissos:** contas fixas, assinaturas, parcelamentos, financiamentos e consórcios, geradas automaticamente mês a mês. Dá para editar, quitar antecipadamente, cancelar (mantendo o histórico) ou excluir.
@@ -16,7 +18,7 @@ Desenvolvido por Otávio Gasque.
 - **Catálogo:** checklist de ~90 contas comuns no Brasil, para nenhuma ficar de fora.
 - **Lembretes:** notificações push (computador, Android e iPhone com o app instalado) 3 dias antes, na véspera, no dia e para contas atrasadas.
 - **Agenda:** link `.ics` secreto para assinar os vencimentos no Google Agenda, Apple Calendar ou Outlook.
-- **Conta:** login por e-mail e senha ou Google, recuperação de senha, exportação de todos os dados (JSON) e exclusão da conta.
+- **Conta:** login por e-mail e senha ou Google (o cadastro exige marcar o aceite dos Termos e da Política), recuperação de senha, exportação de todos os dados (JSON) e exclusão da conta.
 
 ## Tecnologias
 

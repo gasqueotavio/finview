@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { SeloIA } from "@/shared/componentes/campos";
+import { useSimboloMoeda } from "@/shared/componentes/moeda";
 import { completarCentavos, mascararValor, normalizarValorColado } from "@/shared/formato";
 import { Input } from "@/shared/ui/input";
 import { cn } from "@/shared/utils";
@@ -113,6 +114,7 @@ export function CampoValor({
 }) {
   const [texto, setTexto] = useState(() => valorMascarado(defaultValue));
   const mascara = useMascaraValor(texto, setTexto);
+  const simbolo = useSimboloMoeda();
 
   // Valores longos diminuem a fonte para caber na tela do celular.
   const tamanho = texto.length <= 10 ? "text-[40px]" : texto.length <= 14 ? "text-[32px]" : "text-[26px]";
@@ -130,7 +132,7 @@ export function CampoValor({
           erro && "border-critico focus-within:border-critico",
         )}
       >
-        <span className="text-xl text-muted-foreground">R$</span>
+        <span className="text-xl text-muted-foreground">{simbolo}</span>
         <input
           {...mascara}
           id={id}
