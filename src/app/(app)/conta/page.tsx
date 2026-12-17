@@ -10,9 +10,10 @@ import { getUsuario } from "@/shared/sessao";
 import { obterLembretes } from "@/modules/notificacoes/server";
 import { Agenda } from "@/modules/notificacoes/ui/agenda";
 import { BaixarDados } from "@/modules/conta/ui/baixar-dados";
+import { DuasEtapas } from "@/modules/conta/ui/duas-etapas";
 import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
 import { TrocarMoeda } from "@/modules/conta/ui/trocar-moeda";
-import { obterConfirmacao, obterMoeda } from "@/modules/conta/server";
+import { obterConfirmacao, obterMoeda, obterSegundoFator } from "@/modules/conta/server";
 import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
@@ -40,6 +41,12 @@ export default function ContaPage() {
               </button>
             </form>
           </div>
+        </GrupoFormulario>
+
+        <GrupoFormulario titulo="Verificação em duas etapas" descricao="Protege sua conta mesmo se alguém descobrir sua senha.">
+          <Suspense fallback={<Skeleton className="h-16 w-full max-w-sm rounded-md" />}>
+            <SegundaEtapa />
+          </Suspense>
         </GrupoFormulario>
 
         <Suspense
@@ -121,6 +128,12 @@ async function Email() {
       <span className="font-medium">{usuario.email}</span>
     </p>
   );
+}
+
+async function SegundaEtapa() {
+  await connection();
+  const [{ ativo, codigoCriadoEm }, confirmacao] = await Promise.all([obterSegundoFator(), obterConfirmacao()]);
+  return <DuasEtapas ativo={ativo} temCodigo={codigoCriadoEm !== null} {...confirmacao} entrarDeNovo={confirmarComGoogle} />;
 }
 
 // As duas ações pedem a senha (ou entrar de novo com o Google, se a conta não tem senha).

@@ -151,6 +151,25 @@ export type Database = {
         }
         Relationships: []
       }
+      codigos_recuperacao: {
+        Row: {
+          criado_em: string
+          hash: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          hash: string
+          user_id?: string
+        }
+        Update: {
+          criado_em?: string
+          hash?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       compromissos: {
         Row: {
           atualizado_em: string
@@ -1064,6 +1083,8 @@ export type Database = {
         Args: { p_compromisso_id: string }
         Returns: number
       }
+      segundo_fator_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
+      usar_codigo_recuperacao: { Args: { p_hash: string }; Returns: boolean }
       valor_da_parcela: {
         Args: { p_numero: number; p_parcelas: number; p_total: number }
         Returns: number

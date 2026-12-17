@@ -35,6 +35,7 @@ Desenvolvido por Otávio Gasque.
 - **Criptografia na aplicação:** descrições, observações e nomes de categorias são cifrados com AES-256-GCM antes de chegar ao banco, com uma chave derivada para cada usuário (HKDF a partir de `FINVIEW_ENCRYPTION_KEY`). Valores e datas ficam em claro para os totais serem calculados no banco.
 - **Row Level Security** em todas as tabelas: cada usuário só enxerga os próprios dados, inclusive dentro das funções SQL.
 - **Senhas fortes** obrigatórias, cabeçalhos de segurança (HSTS, `X-Frame-Options`, `nosniff`) e sessões renovadas pelo `proxy.ts`, em cookies que o JavaScript da página não lê (`httpOnly`).
+- **Verificação em duas etapas** opcional (app autenticador, TOTP), com código de recuperação. Quem exige é o banco: sem o código, o RLS não mostra nada de quem ativou (migrations 27 e 28).
 - **Confirmação de identidade** para excluir a conta ou baixar os dados: a senha, ou entrar de novo com o Google em contas sem senha.
 - **Content-Security-Policy** em [`src/shared/csp.ts`](src/shared/csp.ts), por enquanto só observando (avisa no console, não bloqueia).
 - **LGPD:** [Política de Privacidade](src/app/(legal)/privacidade/page.tsx) e [Termos de Uso](src/app/(legal)/termos/page.tsx) públicos, portabilidade (exportar dados) e eliminação (excluir conta) dentro do app.
@@ -106,7 +107,7 @@ O FinView é um **monolito modular**: um único app Next.js, dividido em módulo
 src/
   app/              só rotas (page, layout, route): compõem os módulos, sem regra de negócio
     (app)/          telas logadas: início, compromissos, lançamentos, renda, minha conta
-    (auth)/         login, cadastro, recuperação de senha
+    (auth)/         login, verificação em duas etapas, cadastro, recuperação de senha
     (legal)/        política de privacidade e termos de uso
     agenda/         link .ics da agenda (autenticado pelo token)
     api/cron/       envio diário dos lembretes (chamado pelo cron da Vercel)
@@ -119,7 +120,7 @@ src/
     leitura-ia/     leitura de boletos com o Gemini (só no servidor)
     renda/          rendas mensais e recebimentos
     notificacoes/   push, preferências de lembrete e agenda .ics
-    conta/          exportação de dados e exclusão da conta (LGPD)
+    conta/          exportação de dados e exclusão da conta (LGPD), verificação em duas etapas
     dashboard/      blocos que só existem na tela inicial
   shared/
     db/             clientes do Supabase e tipos gerados do banco

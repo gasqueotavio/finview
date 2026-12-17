@@ -5,20 +5,24 @@ import { COOKIE_VOLTA_CONTA } from "@/modules/auth/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { createClient } from "@/shared/db/server";
 import { registrarErro } from "@/modules/monitoramento/server";
-import { destinoDepoisDeEntrar } from "@/modules/conta/server";
+import { destinoDepoisDeEntrar, fatorAtivo } from "@/modules/conta/server";
 
 // Volta do login com Google: troca o código de autorização pela sessão.
 export async function GET(request: NextRequest) {
-  // Entrou de novo só para confirmar a identidade (confirmarComGoogle)? Vale uma volta só.
-  const loja = await cookies();
-  const voltarParaConta = loja.has(COOKIE_VOLTA_CONTA);
-  if (voltarParaConta) loja.delete(COOKIE_VOLTA_CONTA);
   const code = request.nextUrl.searchParams.get("code");
 
   if (code) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      // Verificação em duas etapas: o resto (inclusive a volta a Minha conta) fica para depois do código.
+      if (fatorAtivo(data.user)) redirect("/verificar");
+
+      // Entrou de novo só para confirmar a identidade (confirmarComGoogle)? Vale uma volta só.
+      const loja = await cookies();
+      const voltarParaConta = loja.has(COOKIE_VOLTA_CONTA);
+      if (voltarParaConta) loja.delete(COOKIE_VOLTA_CONTA);
+
       try {
         await garantirCategoriasPadrao(supabase, data.user.id);
       } catch (erro) {

@@ -16,6 +16,9 @@ atualize o arquivo (marque `[x]`, anote o PR e mova para "Concluído").
 - **Textos digitados pelo usuário são cifrados** antes de ir ao banco (`cifrar`/`decifrar` de `@/shared/crypto`, colunas
   `*_enc`). Valores e datas ficam em claro para os totais. Toda tabela nova tem `user_id`, RLS e FKs compostas
   `(id, user_id)`; siga o padrão das migrations existentes e inclua a tabela em `modules/conta/exportacao.ts` (LGPD).
+- **Verificação em duas etapas:** toda tabela com políticas para `authenticated` precisa também da política restritiva
+  "exige o segundo fator" (ver a migration 27; um teste confere), e toda função `security definer` chamada pelo usuário
+  confere `public.segundo_fator_ok()`.
 - **Valores em reais:** use `CampoValor` (valor grande do formulário) ou `InputValor` (campo normal) de
   `@/shared/componentes/campo-valor`; nunca um `<Input>` puro. No servidor, valide com `valorEmReais` de `@/shared/valores`.
 - **Testes:** `npm test` (Vitest). Regras do banco são testadas com as migrations rodando no PGlite (`tests/banco.ts`);

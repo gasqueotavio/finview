@@ -3,6 +3,7 @@ import { getUsuario } from "@/shared/sessao";
 import { decifrar, decifrarOpcional } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
 import { createAdminClient } from "@/shared/db/admin";
+import { obterSegundoFator } from "./segundo-fator";
 import { erroDoBanco } from "@/shared/db/erro";
 
 // O PostgREST devolve no máximo 1000 linhas por consulta; busca em páginas até acabar.
@@ -118,6 +119,7 @@ export async function exportarMeusDados() {
     ),
   ]);
 
+  const segundoFator = await obterSegundoFator();
   const id = usuario.id;
   return {
     sobre: `Exportação dos seus dados no FinView (LGPD, art. 18, V). Valores na moeda da conta (${perfil?.moeda ?? "BRL"}); datas no formato AAAA-MM-DD.`,
@@ -127,6 +129,8 @@ export async function exportarMeusDados() {
       criada_em: auth.user?.created_at ?? null,
       formas_de_login: [...new Set((auth.user?.identities ?? []).map((i) => i.provider))],
       politica_de_privacidade_aceita: auth.user?.user_metadata?.politica_vista ?? null,
+      verificacao_em_duas_etapas: segundoFator.ativo,
+      codigo_de_recuperacao_criado_em: segundoFator.codigoCriadoEm,
       moeda: perfil?.moeda ?? "BRL",
       boas_vindas_concluidas_em: perfil?.onboarding_concluido_em ?? null,
     },

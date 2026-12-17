@@ -29,6 +29,7 @@ async function Conteudo() {
   await connection();
   await getUsuario();
   const [perfil, nome, existentes] = await Promise.all([obterPerfil(), primeiroNome(), cadastroAtual()]);
+  if (perfil?.faltaCodigo) redirect("/verificar");
   // Já configurou (ou o perfil não pôde ser lido): segue para o início.
   if (!perfil || perfil.boasVindasConcluidas) redirect("/dashboard");
   // Quem já usava o FinView vê o que tem (só leitura) e começa com a moeda atual marcada.

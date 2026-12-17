@@ -6,7 +6,14 @@ import { cookies } from "next/headers";
 import { COOKIE_RECUPERACAO, COOKIE_VOLTA_CONTA, marcaDeRecuperacaoValida, opcoesDoCookieDeVolta } from "./recuperacao";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { CAMPO_ACEITE_CADASTRO, CAMPO_VERSAO_VISTA, VERSAO_POLITICA, VERSAO_TERMOS, type AceiteCadastro } from "@/modules/conta";
-import { destinoDepoisDeEntrar } from "@/modules/conta/server";
+import {
+  conferirCodigo,
+  desligarComRecuperacao,
+  destinoDepoisDeEntrar,
+  digitosDoCodigo,
+  fatorAtivo,
+  type ResultadoCodigo,
+} from "@/modules/conta/server";
 import { createClient } from "@/shared/db/server";
 import { registrarErro } from "@/modules/monitoramento/server";
 import { cadastroSchema, esqueciSenhaSchema, loginSchema, novaSenhaSchema } from "./validacoes";
@@ -58,9 +65,48 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
     return { mensagem: "E-mail ou senha inválidos." };
   }
 
+  // Verificação em duas etapas: antes do código, o banco não deixa ler nem preparar nada.
+  if (fatorAtivo(data.user)) redirect("/verificar");
+
   await prepararConta(supabase, data.user.id, "/login");
   // Primeiro acesso: as boas-vindas configuram a conta antes do início.
   redirect(await destinoDepoisDeEntrar(supabase, data.user.id));
+}
+
+/** Segunda etapa do login: o código do app autenticador. */
+export async function verificarCodigo(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const codigo = digitosDoCodigo(formData.get("codigo"));
+  if (!codigo) return { mensagem: "Digite os 6 números do app autenticador." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error) redirect("/login");
+  const fator = fatorAtivo(data.user);
+  const conferido: ResultadoCodigo = fator ? await conferirCodigo(supabase, fator.id, codigo) : { ok: true };
+  if (!conferido.ok) return { mensagem: conferido.mensagem };
+  redirect(await destinoDepoisDoCodigo(supabase, data.user.id));
+}
+
+/** Sem o celular: o código de recuperação desliga a verificação em duas etapas. */
+export async function usarRecuperacao(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getUser();
+  if (error) redirect("/login");
+  const conferido = await desligarComRecuperacao(supabase, formData.get("recuperacao"));
+  if (!conferido.ok) return { mensagem: conferido.mensagem };
+  const destino = await destinoDepoisDoCodigo(supabase, data.user.id);
+  // Minha conta mostra que a verificação está desligada e deixa ativar no celular novo.
+  redirect(destino === "/dashboard" ? "/conta" : destino);
+}
+
+/** Continua de onde o código interrompeu: a troca de senha, a volta a Minha conta ou o login. */
+async function destinoDepoisDoCodigo(supabase: Awaited<ReturnType<typeof createClient>>, userId: string) {
+  const loja = await cookies();
+  if (marcaDeRecuperacaoValida(loja.get(COOKIE_RECUPERACAO)?.value, userId)) return "/redefinir-senha";
+  const destino = await destinoDepoisDeEntrar(supabase, userId);
+  if (!loja.has(COOKIE_VOLTA_CONTA)) return destino;
+  loja.delete(COOKIE_VOLTA_CONTA);
+  return destino === "/dashboard" ? "/conta" : destino;
 }
 
 /** Categorias padrão da conta. Se falhar, registra e segue: a conta funciona sem elas. */
@@ -184,6 +230,8 @@ export async function definirNovaSenha(_prev: EstadoForm, formData: FormData): P
     if (error.code === "weak_password") return { mensagem: "Senha fraca ou já exposta em vazamentos. Escolha outra." };
     if (error.code === "same_password") return { mensagem: "A nova senha precisa ser diferente da atual." };
     if (error.code === "session_not_found") return { mensagem: "O link expirou. Peça um novo em “Esqueci minha senha”." };
+    // Quem ativou a verificação em duas etapas também precisa do código para trocar a senha.
+    if (error.code === "insufficient_aal") redirect("/verificar");
     if (error.code === "reauthentication_needed") {
       return { mensagem: "Por segurança, peça um link novo em “Esqueci minha senha” e troque a senha por ele." };
     }
