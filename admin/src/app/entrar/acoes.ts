@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { registrarNoPainel } from "@/lib/registro";
 import { criarCliente } from "@/lib/supabase";
 
 export type EstadoEntrada = { mensagem?: string };
@@ -28,8 +29,9 @@ export async function entrarComGoogle() {
   redirect(data.url);
 }
 
-/** Encerra a sessão aqui mesmo (a action grava cookies) e mostra o motivo em /entrar. */
+/** Registra a recusa, encerra a sessão aqui mesmo (a action grava cookies) e mostra o motivo em /entrar. */
 async function recusar(supabase: Awaited<ReturnType<typeof criarCliente>>, motivo: "sem-duas-etapas" | "sem-acesso"): Promise<never> {
+  await registrarNoPainel(supabase, "painel_recusado");
   await supabase.auth.signOut({ scope: "local" }).catch(() => {});
   redirect(`/entrar?motivo=${motivo}`);
 }
@@ -50,6 +52,7 @@ export async function verificarCodigo(_anterior: EstadoEntrada, formData: FormDa
   const { error: erroCodigo } = await supabase.auth.mfa.challengeAndVerify({ factorId: fator.id, code: codigo });
   if (erroCodigo) {
     if (erroCodigo.code === "mfa_verification_failed") {
+      await registrarNoPainel(supabase, "painel_codigo_falhou");
       return { mensagem: "Código incorreto. Use o que está no app agora e confira se a hora do celular é automática." };
     }
     if (erroCodigo.code === "over_request_rate_limit") return { mensagem: "Muitas tentativas. Aguarde alguns minutos." };
@@ -58,5 +61,6 @@ export async function verificarCodigo(_anterior: EstadoEntrada, formData: FormDa
 
   const { data: ok } = await supabase.rpc("admin_ok");
   if (!ok) await recusar(supabase, "sem-acesso");
+  await registrarNoPainel(supabase, "painel_entrou");
   redirect("/");
 }

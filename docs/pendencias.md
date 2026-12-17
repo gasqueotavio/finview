@@ -28,8 +28,6 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
       recuperação. Precisa de um envio de e-mail próprio (hoje só o Supabase envia).
 - [ ] **Roteiro para quem perdeu o celular e o código de recuperação:** o painel de administração desliga (fica na
       auditoria). Falta definir como confirmar que o pedido é mesmo da pessoa.
-- [ ] **Login no painel não entra no registro de segurança** (o painel não tem a chave secreta). As ações ficam na
-      auditoria; tentativas erradas de entrar no painel, não.
 - [ ] **Gemini no plano pago.** No gratuito, o Google pode usar o conteúdo dos boletos (nome, endereço). Depois de
       trocar, atualizar a seção 6 da Política e o aviso da primeira leitura.
 - [ ] **Lembrete sem nome e valor por padrão** para contas novas (`mostrar_detalhes` nasce `true`; aparece na tela
@@ -50,6 +48,9 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 ## Concluído
 
+- [x] **Login no painel no registro de segurança** (entrou, código errado e conta recusada, pela função
+      `registrar_evento_painel`, sem a chave secreta; códigos errados no painel contam nos logins falhos do resumo).
+      Migration 31. PR #34.
 - [x] **Painel de administração no ar** (projeto `finview-admin` na Vercel com Root Directory `admin`, Redirect URL do
       Supabase, `FINVIEW_URL_ADMIN` no FinView; login com Google e duas etapas funcionando depois dos cookies
       `SameSite=Lax`). PRs #30, #31 e #32.

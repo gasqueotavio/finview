@@ -14,7 +14,7 @@ export default async function Seguranca({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <Titulo subtitulo="Logins, recusas, troca de senha, duas etapas, exportações e exclusões. Ficam 180 dias. Falha de login com e-mail que não existe aparece sem conta.">
+      <Titulo subtitulo="Logins, recusas, troca de senha, duas etapas, exportações, exclusões e entradas neste painel. Ficam 180 dias. Falha de login com e-mail que não existe aparece sem conta.">
         Segurança
       </Titulo>
 

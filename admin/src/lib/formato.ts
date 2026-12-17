@@ -37,9 +37,19 @@ export const NOMES_EVENTO: Record<string, string> = {
   duas_etapas_desativada: "Desativou duas etapas",
   dados_exportados: "Baixou os dados",
   conta_excluida: "Excluiu a conta",
+  painel_entrou: "Entrou no painel",
+  painel_codigo_falhou: "Código recusado no painel",
+  painel_recusado: "Acesso ao painel recusado",
 };
 
-export const EVENTOS_DE_ALERTA = new Set(["login_falhou", "codigo_falhou", "codigo_recuperacao_usado", "duas_etapas_desativada"]);
+export const EVENTOS_DE_ALERTA = new Set([
+  "login_falhou",
+  "codigo_falhou",
+  "codigo_recuperacao_usado",
+  "duas_etapas_desativada",
+  "painel_codigo_falhou",
+  "painel_recusado",
+]);
 
 export const NOMES_ACAO: Record<string, string> = {
   desligar_duas_etapas: "Desligou duas etapas",
