@@ -59,6 +59,11 @@ export default function PrivacidadePage() {
           (no cadastro ou nas boas-vindas).
         </li>
         <li>
+          <strong>Verificação em duas etapas (opcional):</strong> se você ativar, o serviço de autenticação guarda a chave que
+          liga a sua conta ao app autenticador do seu celular. Do código de recuperação, guardamos só um código derivado dele
+          (hash), nunca o código em si.
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> endereço IP, tipo de navegador e horários de acesso, registrados pelos provedores de
           hospedagem e autenticação para segurança e funcionamento do serviço.
         </li>
@@ -117,6 +122,11 @@ export default function PrivacidadePage() {
         <li>
           <strong>Conexão segura</strong> (HTTPS) em todo o site, senhas fortes obrigatórias e sessões encerradas nos outros
           aparelhos quando você troca a senha.
+        </li>
+        <li>
+          <strong>Confirmação de identidade:</strong> excluir a conta e baixar os dados pedem a senha de novo (ou um novo login
+          com o Google). Se você ativar a <strong>verificação em duas etapas</strong> em Minha conta, entrar também passa a exigir
+          um código do seu celular.
         </li>
       </ul>
       <p>

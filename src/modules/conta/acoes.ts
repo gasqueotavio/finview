@@ -4,12 +4,15 @@ import { refresh } from "next/cache";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { z } from "zod";
 import { getUsuario } from "@/shared/sessao";
 import { createClient } from "@/shared/db/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { moedaValida } from "@/shared/moeda";
 import { confirmarIdentidade } from "./identidade";
 import { COOKIE_EXPORTACAO, criarLiberacao, opcoesDaLiberacao } from "./liberacao";
+import { digitosDoCodigo } from "./codigos";
+import { conferirCodigo, fatorAtivo, trocarCodigoDeRecuperacao } from "./segundo-fator";
 import { CAMPO_VERSAO_VISTA, VERSAO_POLITICA } from "./politica";
 import { gravarPerfil } from "./perfil";
 
@@ -51,6 +54,92 @@ export async function liberarExportacao(_prev: EstadoExportacao, formData: FormD
   await identidade.encerrar();
   (await cookies()).set(COOKIE_EXPORTACAO, criarLiberacao(identidade.userId), opcoesDaLiberacao);
   return { liberado: true };
+}
+
+export type EstadoAtivacao = { mensagem?: string; fator?: { id: string; qr: string; segredo: string } };
+export type EstadoCodigo = {
+  mensagem?: string;
+  concluido?: boolean;
+  /** Código de recuperação recém-criado: só existe nesta resposta. */
+  codigo?: string;
+};
+
+/**
+ * Verificação em duas etapas, passo 1: confirma a identidade e devolve o QR code. Sem confirmar,
+ * quem pegasse uma sessão aberta ligaria a verificação no próprio celular e trancaria o dono fora.
+ */
+export async function iniciarDuasEtapas(_prev: EstadoAtivacao, formData: FormData): Promise<EstadoAtivacao> {
+  const identidade = await confirmarIdentidade(formData);
+  if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
+  await identidade.encerrar();
+
+  const falha = { mensagem: "Não foi possível começar a ativação. Tente de novo." };
+  const supabase = await createClient();
+  const { data, error: erroUsuario } = await supabase.auth.getUser();
+  if (erroUsuario) return falha;
+  if (fatorAtivo(data.user)) return { mensagem: "A verificação em duas etapas já está ativa." };
+
+  // Tentativas que não chegaram ao fim ficam guardadas no Supabase e impediriam uma nova.
+  for (const f of data.user.factors ?? []) {
+    if (f.status === "unverified") await supabase.auth.mfa.unenroll({ factorId: f.id });
+  }
+  const { data: fator, error } = await supabase.auth.mfa.enroll({
+    factorType: "totp",
+    issuer: "FinView",
+    friendlyName: "App autenticador",
+  });
+  if (error) {
+    if (error.code === "mfa_totp_enroll_not_enabled") return { mensagem: "A verificação em duas etapas não está disponível agora." };
+    return falha;
+  }
+  return { fator: { id: fator.id, qr: fator.totp.qr_code, segredo: fator.totp.secret } };
+}
+
+/** Passo 2: o primeiro código certo ativa a verificação. Devolve o código de recuperação. */
+export async function concluirDuasEtapas(_prev: EstadoCodigo, formData: FormData): Promise<EstadoCodigo> {
+  const usuario = await getUsuario();
+  const fatorId = z.uuid().safeParse(formData.get("fatorId"));
+  const codigo = digitosDoCodigo(formData.get("codigo"));
+  if (!fatorId.success) return { mensagem: "Feche esta janela e comece de novo." };
+  if (!codigo) return { mensagem: "Digite os 6 números do app autenticador." };
+
+  const supabase = await createClient();
+  const conferido = await conferirCodigo(supabase, fatorId.data, codigo);
+  if (!conferido.ok) return { mensagem: conferido.mensagem };
+
+  const recuperacao = await trocarCodigoDeRecuperacao(supabase, usuario.id);
+  // Os outros aparelhos entram de novo, já com o código.
+  await supabase.auth.signOut({ scope: "others" });
+  return { concluido: true, codigo: recuperacao ?? undefined };
+}
+
+/** Cria outro código de recuperação; o anterior deixa de valer. */
+export async function trocarCodigo(_prev: EstadoCodigo, formData: FormData): Promise<EstadoCodigo> {
+  const identidade = await confirmarIdentidade(formData);
+  if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
+  await identidade.encerrar();
+  const codigo = await trocarCodigoDeRecuperacao(await createClient(), identidade.userId);
+  return codigo ? { concluido: true, codigo } : { mensagem: "Não foi possível gerar o código. Tente de novo." };
+}
+
+export async function desativarDuasEtapas(_prev: EstadoCodigo, formData: FormData): Promise<EstadoCodigo> {
+  const identidade = await confirmarIdentidade(formData);
+  if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
+  await identidade.encerrar();
+
+  const supabase = await createClient();
+  const falha = { mensagem: "Não foi possível desativar. Tente de novo." };
+  const { data, error: erroUsuario } = await supabase.auth.getUser();
+  if (erroUsuario) return falha;
+  const fator = fatorAtivo(data.user);
+  if (fator) {
+    const { error } = await supabase.auth.mfa.unenroll({ factorId: fator.id });
+    if (error) return falha;
+  }
+  await supabase.from("codigos_recuperacao").delete().eq("user_id", identidade.userId);
+  await supabase.auth.refreshSession();
+  refresh();
+  return { concluido: true };
 }
 
 /** Fecha o aviso da Política nova: guarda a versão vista na conta (vale em todos os aparelhos). */

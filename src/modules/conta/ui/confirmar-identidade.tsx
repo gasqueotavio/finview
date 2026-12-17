@@ -8,10 +8,12 @@ import { Campo, estiloInput } from "@/shared/componentes/campos";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import type { MetodoConfirmacao } from "../login-recente";
+import { CampoCodigo } from "./campo-codigo";
 
 export type PropsConfirmacao = {
   metodo: MetodoConfirmacao;
   googleRecente: boolean;
+  pedeCodigo: boolean;
   /** Leva ao Google e volta para Minha conta (ação do módulo auth, passada pela página). */
   entrarDeNovo: () => Promise<void>;
 };
@@ -20,7 +22,7 @@ export type PropsConfirmacao = {
  * Pede a senha (ou o login de novo com o Google). Ponha `campo` dentro do <form> e só libere o
  * envio com `pronto`. Use num componente montado junto com o painel: o captcha só vale uma vez.
  */
-export function useConfirmarIdentidade({ metodo, googleRecente, entrarDeNovo }: PropsConfirmacao, resposta: unknown) {
+export function useConfirmarIdentidade({ metodo, googleRecente, pedeCodigo, entrarDeNovo }: PropsConfirmacao, resposta: unknown) {
   const captcha = useCaptcha(resposta);
   const [saindo, iniciar] = useTransition();
 
@@ -67,6 +69,7 @@ export function useConfirmarIdentidade({ metodo, googleRecente, entrarDeNovo }: 
         >
           <Input id="senha-confirmacao" name="senha" type="password" autoComplete="current-password" required className={estiloInput} />
         </Campo>
+        {pedeCodigo && <CampoCodigo id="codigo-confirmacao" />}
         {captcha.campo}
       </>
     ),

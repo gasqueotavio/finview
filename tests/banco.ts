@@ -16,11 +16,16 @@ export const USUARIO_2 = "22222222-2222-2222-2222-222222222222";
  */
 export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
   const db = new PGlite();
-  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users, auth.uid() e auth.jwt().
+  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users, auth.mfa_factors, auth.uid() e auth.jwt().
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key);
+    create table auth.mfa_factors (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references auth.users (id) on delete cascade,
+      status text not null
+    );
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
     create function auth.jwt() returns jsonb language sql stable
@@ -47,17 +52,18 @@ export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
   /**
    * Executa como um papel do Supabase (authenticated, anon, service_role) e, opcionalmente, um
    * usuário logado. `amr`: como e quando ele entrou (padrão: com senha, agora mesmo).
+   * `aal`: "aal2" se também digitou o código da verificação em duas etapas.
    */
   async function como<T = Record<string, unknown>>(
     papel: string,
     userId: string | null,
     sql: string,
     params: unknown[] = [],
-    { amr = [{ method: "password", timestamp: Math.floor(Date.now() / 1000) }] }: { amr?: unknown } = {},
+    { amr = [{ method: "password", timestamp: Math.floor(Date.now() / 1000) }], aal = "aal1" }: { amr?: unknown; aal?: "aal1" | "aal2" } = {},
   ) {
     await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [
       userId ?? "",
-      userId ? JSON.stringify({ sub: userId, amr }) : "",
+      userId ? JSON.stringify({ sub: userId, amr, aal }) : "",
     ]);
     await db.exec(`set role ${papel};`);
     try {

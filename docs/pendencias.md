@@ -24,9 +24,10 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 - [ ] **Ligar a CSP de verdade.** Ela está só observando. Com o PR em produção, abrir o console do navegador e usar
       login com captcha, Google, leitura de boleto, comprovante em PDF e notificações; sem avisos de
       "Content-Security-Policy", trocar `CSP_SO_OBSERVA` para `false` em `src/shared/csp.ts`.
-- [ ] **Verificação em duas etapas** (app autenticador/TOTP, opcional por conta): ligar no Supabase, telas de ativar e
-      de digitar o código no login, e exigir `aal2` também no banco (RLS) para quem ativou. Definir como recuperar a
-      conta de quem perde o aparelho.
+- [ ] **Avisar por e-mail** quando a verificação em duas etapas for ativada, desativada ou desligada pelo código de
+      recuperação. Precisa de um envio de e-mail próprio (hoje só o Supabase envia).
+- [ ] **Roteiro para quem perdeu o celular e o código de recuperação:** só o dono do FinView consegue desligar (painel do
+      Supabase, Authentication > Users). Definir como confirmar que o pedido é mesmo da pessoa.
 - [ ] **Gemini no plano pago.** No gratuito, o Google pode usar o conteúdo dos boletos (nome, endereço). Depois de
       trocar, atualizar a seção 6 da Política e o aviso da primeira leitura.
 - [ ] **Lembrete sem nome e valor por padrão** para contas novas (`mostrar_detalhes` nasce `true`; aparece na tela
@@ -47,10 +48,13 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 ## Concluído
 
+- [x] **Verificação em duas etapas** (app autenticador, opcional, em Minha conta; código de recuperação; exigida no
+      banco para quem ativou; também pedida para trocar a senha, excluir a conta e baixar os dados; migrations 27 e 28
+      aplicadas em produção). PR a abrir.
+
 - [x] **Proteção da conta:** sessão fora do alcance do JavaScript (`httpOnly`); senha, ou novo login com Google, para
       excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. A exclusão
-      exige login recente também no banco (migration 26, **a aplicar depois do deploy**: antes dele, a versão publicada
-      não conseguiria excluir contas). Corrigidos no caminho: erro de hidratação no seletor de moeda, `Date.now()` no
+      exige login recente também no banco (migration 26, aplicada em produção). Corrigidos no caminho: erro de hidratação no seletor de moeda, `Date.now()` no
       prerender das telas logadas e `npm test` em terminal aberto com `c:` minúsculo. PR #27.
 
 - [x] **Boas-vindas no primeiro acesso** (passo a passo animado: o que é o FinView, moeda, rendas, contas fixas,
