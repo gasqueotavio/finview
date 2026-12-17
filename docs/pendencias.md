@@ -9,12 +9,28 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 ## Pendências que apareceram no caminho
 
+Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos lotes 1 a 4:
+
+- [ ] **Dígito verificador** da linha digitável do boleto e CRC do Pix copia-e-cola. Hoje só o formato é conferido;
+      validar o DV exige cuidado para não recusar código válido.
+- [ ] **Envio duplicado de lembrete** se dois disparos do cron rodarem ao mesmo tempo (falta uma trava por envio).
+- [ ] **Cartão, casos de borda:** fechamento em dia que não existe em fevereiro, fatura que vence no mesmo dia em que
+      fecha e fatura de valor zero.
+- [ ] **Pedir a senha de novo antes de excluir a conta.**
+- [ ] **Compromissos no cartão criados antes da migration 22** não têm `data_cobranca`; conferir se algum ainda existe
+      e preencher.
+
 ## Descartado
 
 - **Rotação da `FINVIEW_ENCRYPTION_KEY`** (versionar a chave e recifrar os dados). Decisão do dono em 30/11/2026: não
   fazer. Se a chave vazar, não há como trocá-la sem perder os textos cifrados; guarde-a só no `.env.local` e na Vercel.
 
 ## Concluído
+
+- [x] **QA do site inteiro**, em 4 lotes: cartão e dinheiro (PR #19), painel e datas (PR #20), conta e segurança
+      (PR #21), anexos e o resto (PR a definir: editar gasto pago não apaga mais o valor previsto nem o dia do pagamento;
+      arquivo grande recusado antes de criar o gasto; fila de arquivos em lotes de 100; datas absurdas no histórico;
+      formulários de pagamento mantêm o que foi digitado).
 
 - [x] **Captcha no cadastro, login e recuperação de senha** (Cloudflare Turnstile; só aparece com
       `NEXT_PUBLIC_TURNSTILE_SITE_KEY`). PR #15. Para ligar: chave no `.env.local` e na Vercel, deploy, e só depois o

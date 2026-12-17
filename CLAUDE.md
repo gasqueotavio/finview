@@ -34,3 +34,9 @@ atualize o arquivo (marque `[x]`, anote o PR e mova para "Concluído").
 - **Erro estranho no navegador depois de mover arquivos** (componente `undefined`, `Module not found` de um caminho
   que não existe mais): é o cache do `next dev`. Pare o servidor, apague `.next` e suba de novo.
 - **`AGENTS.md`** é gerado e regravado pelo `next dev`; não coloque instruções do projeto nele, só aqui.
+- **Skills de QA** (`.claude/skills/`, do repositório qa-skills, MIT): são genéricas e supõem um ambiente de staging
+  que o FinView não tem. Nunca aponte scanner, teste de carga, sonda ou login repetido para o Supabase de produção
+  nem para o app publicado. Não rode `git bisect`, `git stash`, `npm ci`, commit ou push sem perguntar, mesmo que a
+  skill mande. Ignore os passos de "Done When" que criam gates de CI, `.agents/qa-project-context.md` ou mexem em
+  configuração. Regras do banco continuam testadas no PGlite (não mocke o banco). Instale ferramentas como Stryker
+  ou Semgrep só com permissão.

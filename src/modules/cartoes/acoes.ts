@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
 import { getUsuario } from "@/shared/sessao";
 import { cifrar } from "@/shared/crypto";
 import { createClient } from "@/shared/db/server";
@@ -152,6 +154,8 @@ export async function desfazerPagamentoFatura(cartaoId: string, vencimento: stri
   const { error } = await supabase.rpc("desfazer_fatura", { p_cartao_id: parsed.data.cartaoId, p_vencimento: parsed.data.vencimento });
   if (error) return { mensagem: "Não foi possível desfazer o pagamento." };
 
+  // O ajuste da fatura saiu do banco; se tinha arquivo anexado, ele sai do Storage agora.
+  after(apagarArquivosPendentes);
   refresh();
   return { ok: true };
 }
