@@ -16,7 +16,7 @@ pedido. Valores, descrições, categorias e comprovantes das pessoas nunca apare
   da conta digitado. Não dá para agir na própria conta nem na de outro administrador.
 - Visual: os mesmos tokens, fontes (IBM Plex) e componentes do FinView, copiados para `src/app/globals.css` e
   `src/lib/ui.tsx` (o painel é outro app e não importa da raiz). Mudou o tema do FinView? Copie para cá.
-- Cabeçalhos: CSP estrita, `noindex`, sem `Referer`, sem abrir dentro de outro site, cookies `httpOnly` e `SameSite=Strict`.
+- Cabeçalhos: CSP estrita, `noindex`, sem `Referer`, sem abrir dentro de outro site, cookies `httpOnly` e `SameSite=Lax` (Strict quebraria a volta do login com Google).
 
 ## Colocar no ar (Vercel)
 

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { opcoesDosCookies } from "./lib/cookies";
 
 // Renova a sessão a cada pedido (o token dura 1 hora) e manda quem não entrou para /entrar.
 // A conferência de verdade (administrador com o segundo fator) é feita em cada página e no banco.
@@ -11,7 +12,7 @@ const PUBLICAS = ["/entrar", "/sair", "/auth/"];
 export async function proxy(request: NextRequest) {
   let resposta = NextResponse.next({ request });
   const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
-    cookieOptions: { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict", path: "/" },
+    cookieOptions: opcoesDosCookies,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (lista) => {

@@ -1,16 +1,10 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { opcoesDosCookies } from "./cookies";
 
 // Cliente com a chave pública e a sessão de quem está no painel. Tudo o que ele pode ver ou
 // fazer é decidido pelo banco (funções admin_*, ver a migration 29 do FinView).
-
-export const opcoesDosCookies = {
-  httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "strict" as const,
-  path: "/",
-};
 
 export async function criarCliente() {
   const loja = await cookies();
