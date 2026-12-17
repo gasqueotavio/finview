@@ -8,6 +8,7 @@ import { z } from "zod";
 import { getUsuario } from "@/shared/sessao";
 import { createClient } from "@/shared/db/server";
 import { apagarArquivosPendentes } from "@/modules/lancamentos/server";
+import { registrarEventoSeguranca } from "@/modules/monitoramento/server";
 import { moedaValida } from "@/shared/moeda";
 import { confirmarIdentidade } from "./identidade";
 import { COOKIE_EXPORTACAO, criarLiberacao, opcoesDaLiberacao } from "./liberacao";
@@ -36,6 +37,8 @@ export async function excluirConta(_prev: EstadoExclusao, formData: FormData): P
     return { mensagem: "Não foi possível excluir a conta. Tente novamente." };
   }
 
+  // A conta já não existe: o evento fica sem dono.
+  await registrarEventoSeguranca("conta_excluida", null);
   // Os comprovantes saíram em cascata do banco; os arquivos cifrados saem do Storage agora.
   after(() => apagarArquivosPendentes(5000));
 
@@ -53,6 +56,7 @@ export async function liberarExportacao(_prev: EstadoExportacao, formData: FormD
   if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
   await identidade.encerrar();
   (await cookies()).set(COOKIE_EXPORTACAO, criarLiberacao(identidade.userId), opcoesDaLiberacao);
+  await registrarEventoSeguranca("dados_exportados", { userId: identidade.userId });
   return { liberado: true };
 }
 
@@ -107,6 +111,7 @@ export async function concluirDuasEtapas(_prev: EstadoCodigo, formData: FormData
   const conferido = await conferirCodigo(supabase, fatorId.data, codigo);
   if (!conferido.ok) return { mensagem: conferido.mensagem };
 
+  await registrarEventoSeguranca("duas_etapas_ativada", { userId: usuario.id });
   const recuperacao = await trocarCodigoDeRecuperacao(supabase, usuario.id);
   // Os outros aparelhos entram de novo, já com o código.
   await supabase.auth.signOut({ scope: "others" });
@@ -137,6 +142,7 @@ export async function desativarDuasEtapas(_prev: EstadoCodigo, formData: FormDat
     if (error) return falha;
   }
   await supabase.from("codigos_recuperacao").delete().eq("user_id", identidade.userId);
+  await registrarEventoSeguranca("duas_etapas_desativada", { userId: identidade.userId });
   await supabase.auth.refreshSession();
   refresh();
   return { concluido: true };

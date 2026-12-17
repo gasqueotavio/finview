@@ -60,7 +60,36 @@ export async function registrarExecucao<T>(tarefa: string, executar: () => Promi
   }
 }
 
-/** Apaga o que passou de 30 dias (chamado pelo cron diário). */
+export type TipoEventoSeguranca =
+  | "login"
+  | "login_google"
+  | "login_falhou"
+  | "codigo_falhou"
+  | "codigo_recuperacao_usado"
+  | "senha_trocada"
+  | "duas_etapas_ativada"
+  | "duas_etapas_desativada"
+  | "dados_exportados"
+  | "conta_excluida";
+
+/**
+ * Grava um evento de segurança para o painel de administração (só o tipo, a conta e a hora).
+ * Numa falha de login passe o e-mail digitado: o banco acha a conta por ele e não o guarda.
+ * `null`: evento sem conta (a conta acabou de ser excluída).
+ */
+export async function registrarEventoSeguranca(tipo: TipoEventoSeguranca, conta: { userId: string } | { email: string } | null) {
+  try {
+    const { error } = await createAdminClient().rpc("registrar_evento_seguranca", {
+      p_tipo: tipo,
+      ...(conta === null ? {} : "userId" in conta ? { p_user: conta.userId } : { p_email: conta.email }),
+    });
+    if (error) console.error("registrarEventoSeguranca falhou", error.message);
+  } catch (falha) {
+    console.error("registrarEventoSeguranca falhou", falha);
+  }
+}
+
+/** Apaga o que passou de 30 dias, e os eventos de segurança e a auditoria do painel que passaram do prazo (cron diário). */
 export async function limparRegistrosAntigos() {
   try {
     const admin = createAdminClient();
@@ -68,6 +97,7 @@ export async function limparRegistrosAntigos() {
     await Promise.all([
       admin.from("monitor_erros").delete().lt("quando", limite),
       admin.from("monitor_execucoes").delete().lt("inicio", limite),
+      admin.rpc("limpar_eventos_antigos"),
     ]);
   } catch (falha) {
     console.error("limparRegistrosAntigos falhou", falha);

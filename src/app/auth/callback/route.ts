@@ -4,7 +4,7 @@ import type { NextRequest } from "next/server";
 import { COOKIE_VOLTA_CONTA } from "@/modules/auth/server";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { createClient } from "@/shared/db/server";
-import { registrarErro } from "@/modules/monitoramento/server";
+import { registrarErro, registrarEventoSeguranca } from "@/modules/monitoramento/server";
 import { destinoDepoisDeEntrar, fatorAtivo } from "@/modules/conta/server";
 
 // Volta do login com Google: troca o código de autorização pela sessão.
@@ -15,6 +15,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      await registrarEventoSeguranca("login_google", { userId: data.user.id });
       // Verificação em duas etapas: o resto (inclusive a volta a Minha conta) fica para depois do código.
       if (fatorAtivo(data.user)) redirect("/verificar");
 

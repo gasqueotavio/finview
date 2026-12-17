@@ -64,6 +64,11 @@ export default function PrivacidadePage() {
           (hash), nunca o código em si.
         </li>
         <li>
+          <strong>Registro de segurança:</strong> quando você entra, erra a senha ou o código, troca a senha, liga ou desliga a
+          verificação em duas etapas, baixa seus dados ou exclui a conta, guardamos o tipo do evento, a conta e o horário, para
+          detectar acessos indevidos e atender pedidos de suporte. Não guardamos o endereço IP nem o aparelho.
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> endereço IP, tipo de navegador e horários de acesso, registrados pelos provedores de
           hospedagem e autenticação para segurança e funcionamento do serviço.
         </li>
@@ -129,6 +134,12 @@ export default function PrivacidadePage() {
           um código do seu celular.
         </li>
       </ul>
+      <p>
+        O acesso administrativo ao FinView mostra só dados operacionais (e-mail, datas de cadastro e de acesso, formas de
+        login, uso da leitura com IA e o registro de segurança), nunca seus valores, descrições, categorias ou comprovantes. Ele
+        exige verificação em duas etapas, e cada ação feita por ele numa conta (como bloquear ou excluir a pedido) fica
+        registrada com o motivo.
+      </p>
       <p>
         Se ocorrer um incidente de segurança que possa trazer risco ou dano relevante a você, comunicaremos a Autoridade
         Nacional de Proteção de Dados (ANPD) e os titulares afetados, como determina o art. 48 da LGPD.
@@ -225,7 +236,8 @@ export default function PrivacidadePage() {
         dados na hora, e os arquivos anexados são apagados do armazenamento logo em seguida (no máximo em um dia). O mesmo
         vale para um arquivo que você remover ou para os anexos de um gasto que você excluir. Quando uma tela ou ação falha,
         o FinView registra a página, o horário e uma mensagem técnica do erro (sem o conteúdo dos seus dados) para poder
-        corrigir o problema; esses registros são apagados depois de 30 dias. Registros técnicos mantidos pelos provedores
+        corrigir o problema; esses registros são apagados depois de 30 dias. O registro de segurança é apagado depois de 180
+        dias; se você excluir a conta antes disso, os eventos deixam de ser ligados a ela. Registros técnicos mantidos pelos provedores
         (como logs de acesso) seguem os prazos de cada um e são eliminados ao fim deles.
       </p>
 

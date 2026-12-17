@@ -42,6 +42,22 @@ export type Database = {
         }
         Relationships: []
       }
+      administradores: {
+        Row: {
+          criado_em: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       agenda_links: {
         Row: {
           criado_em: string
@@ -74,6 +90,34 @@ export type Database = {
         Update: {
           caminho?: string
           criado_em?: string
+        }
+        Relationships: []
+      }
+      auditoria_admin: {
+        Row: {
+          acao: string
+          admin_id: string | null
+          alvo_id: string
+          id: number
+          motivo: string
+          quando: string
+        }
+        ComputedFields: never
+        Insert: {
+          acao: string
+          admin_id?: string | null
+          alvo_id: string
+          id?: never
+          motivo: string
+          quando?: string
+        }
+        Update: {
+          acao?: string
+          admin_id?: string | null
+          alvo_id?: string
+          id?: never
+          motivo?: string
+          quando?: string
         }
         Relationships: []
       }
@@ -318,6 +362,28 @@ export type Database = {
             referencedColumns: ["id", "user_id"]
           },
         ]
+      }
+      eventos_seguranca: {
+        Row: {
+          id: number
+          quando: string
+          tipo: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: never
+          quando?: string
+          tipo: string
+          user_id?: string | null
+        }
+        Update: {
+          id?: never
+          quando?: string
+          tipo?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       ia_consentimentos: {
         Row: {
@@ -906,6 +972,80 @@ export type Database = {
       }
     }
     Functions: {
+      admin_auditoria: {
+        Args: { p_limite?: number }
+        Returns: {
+          acao: string
+          admin_email: string
+          alvo_email: string
+          alvo_id: string
+          id: number
+          motivo: string
+          quando: string
+        }[]
+      }
+      admin_bloquear: {
+        Args: { p_motivo: string; p_user: string }
+        Returns: undefined
+      }
+      admin_cadastros_por_dia: {
+        Args: { p_dias?: number }
+        Returns: {
+          cadastros: number
+          dia: string
+        }[]
+      }
+      admin_desbloquear: {
+        Args: { p_motivo: string; p_user: string }
+        Returns: undefined
+      }
+      admin_desligar_duas_etapas: {
+        Args: { p_motivo: string; p_user: string }
+        Returns: undefined
+      }
+      admin_encerrar_sessoes: {
+        Args: { p_motivo: string; p_user: string }
+        Returns: undefined
+      }
+      admin_eventos: {
+        Args: { p_limite?: number; p_tipo?: string; p_user?: string }
+        Returns: {
+          email: string
+          id: number
+          quando: string
+          tipo: string
+          user_id: string
+        }[]
+      }
+      admin_excluir_conta: {
+        Args: { p_motivo: string; p_user: string }
+        Returns: undefined
+      }
+      admin_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
+      admin_registrar_acao: {
+        Args: { p_acao: string; p_motivo: string; p_user: string }
+        Returns: string
+      }
+      admin_resumo: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_saude: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_usuarios: {
+        Args: { p_busca?: string; p_limite?: number; p_pagina?: number }
+        Returns: {
+          administrador: boolean
+          bloqueado_ate: string
+          boas_vindas_feitas: boolean
+          criado_em: string
+          duas_etapas: boolean
+          email: string
+          email_confirmado: boolean
+          id: string
+          leituras_ia_30_dias: number
+          provedores: string[]
+          sessoes_ativas: number
+          total: number
+          ultimo_acesso: string
+        }[]
+      }
       cancelar_compromisso: {
         Args: { p_compromisso_id: string; p_data?: string }
         Returns: undefined
@@ -960,6 +1100,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: undefined
       }
+      exigir_admin: { Args: Record<PropertyKey, never>; Returns: undefined }
       feed_agenda: {
         Args: { p_token_hash: string }
         Returns: {
@@ -1002,6 +1143,10 @@ export type Database = {
           p_valor_total: number
         }
         Returns: number
+      }
+      limpar_eventos_antigos: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       meses_da_frequencia: {
         Args: { f: Database["public"]["Enums"]["frequencia"] }
@@ -1060,6 +1205,10 @@ export type Database = {
         }
         Returns: string
       }
+      registrar_evento_seguranca: {
+        Args: { p_email?: string; p_tipo: string; p_user?: string }
+        Returns: undefined
+      }
       registrar_push: {
         Args: {
           p_auth: string
@@ -1084,6 +1233,7 @@ export type Database = {
         Returns: number
       }
       segundo_fator_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
+      sou_administrador: { Args: Record<PropertyKey, never>; Returns: boolean }
       usar_codigo_recuperacao: { Args: { p_hash: string }; Returns: boolean }
       valor_da_parcela: {
         Args: { p_numero: number; p_parcelas: number; p_total: number }

@@ -37,6 +37,7 @@ Desenvolvido por Otávio Gasque.
 - **Senhas fortes** obrigatórias, cabeçalhos de segurança (HSTS, `X-Frame-Options`, `nosniff`) e sessões renovadas pelo `proxy.ts`, em cookies que o JavaScript da página não lê (`httpOnly`).
 - **Verificação em duas etapas** opcional (app autenticador, TOTP), com código de recuperação. Quem exige é o banco: sem o código, o RLS não mostra nada de quem ativou (migrations 27 e 28).
 - **Confirmação de identidade** para excluir a conta ou baixar os dados: a senha, ou entrar de novo com o Google em contas sem senha.
+- **Registro de segurança e painel de administração:** logins, recusas, troca de senha, duas etapas, exportação e exclusão ficam em `eventos_seguranca` (180 dias). O painel ([`admin/`](admin/README.md)) é um app separado, sem a chave secreta: o banco só responde a administrador com duas etapas, e cada ação fica em `auditoria_admin` (migration 29).
 - **Content-Security-Policy** em [`src/shared/csp.ts`](src/shared/csp.ts), por enquanto só observando (avisa no console, não bloqueia).
 - **LGPD:** [Política de Privacidade](src/app/(legal)/privacidade/page.tsx) e [Termos de Uso](src/app/(legal)/termos/page.tsx) públicos, portabilidade (exportar dados) e eliminação (excluir conta) dentro do app.
 
@@ -65,6 +66,7 @@ Pré-requisitos: Node.js 22+ e um projeto no Supabase.
    | `GEMINI_API_KEY` | Chave do Google AI Studio para ler boletos com IA ([criar](https://aistudio.google.com/apikey)). Só no servidor; sem ela o botão não aparece |
    | `GEMINI_MODEL` | Modelo "flash" gratuito usado na leitura (padrão: `gemini-3.6-flash`) |
    | `FINVIEW_EMAILS_DONO` | E-mail(s), separados por vírgula, de quem vê "Saúde do FinView" em Minha conta (crons e erros do servidor) e recebe o aviso de falha no celular |
+   | `FINVIEW_URL_ADMIN` | Endereço do painel de administração ([`admin/`](admin/README.md)). Quem está em `public.administradores` vê o botão "Abrir painel de administração" em Minha conta |
    | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Chave do site do Cloudflare Turnstile (captcha no cadastro, login e recuperação de senha). A chave secreta fica no painel do Supabase. Sem ela, o captcha não aparece |
 
 3. Aplique as migrations no banco e gere os tipos:
@@ -102,6 +104,8 @@ Invoke-RestMethod http://localhost:3000/api/cron/notificacoes -Headers @{ Author
 ## Arquitetura
 
 O FinView é um **monolito modular**: um único app Next.js, dividido em módulos de negócio com fronteiras explícitas.
+A pasta [`admin/`](admin/README.md) é outro app (o painel de administração), com as próprias dependências; ela fica fora
+do `tsconfig`, do ESLint e dos testes da raiz.
 
 ```
 src/
