@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { opcoesDosCookiesDeSessao } from "@/shared/db/cookies";
 import type { Database } from "@/shared/db/database";
 
 // /agenda e /api/cron se autenticam sozinhas (token do link e CRON_SECRET).
@@ -14,6 +15,7 @@ export async function atualizarSessao(request: NextRequest) {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
     {
+      cookieOptions: opcoesDosCookiesDeSessao,
       cookies: {
         getAll() {
           return request.cookies.getAll();

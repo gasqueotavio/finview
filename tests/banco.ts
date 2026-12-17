@@ -16,15 +16,17 @@ export const USUARIO_2 = "22222222-2222-2222-2222-222222222222";
  */
 export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
   const db = new PGlite();
-  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users e auth.uid().
+  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users, auth.uid() e auth.jwt().
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth;
     create table auth.users (id uuid primary key);
     create function auth.uid() returns uuid language sql stable
       as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select nullif(current_setting('request.jwt.claims', true), '')::jsonb $$;
     grant usage on schema public, auth to authenticated, anon, service_role;
-    grant execute on function auth.uid() to authenticated, anon, service_role;
+    grant execute on function auth.uid(), auth.jwt() to authenticated, anon, service_role;
     alter default privileges in schema public grant all on tables to authenticated, anon, service_role;
     insert into auth.users values ('${USUARIO_1}'), ('${USUARIO_2}');
   `);
@@ -42,9 +44,22 @@ export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
     for (const arquivo of depois.splice(0)) await db.exec(readFileSync(PASTA + arquivo, "utf8"));
   }
 
-  /** Executa como um papel do Supabase (authenticated, anon, service_role) e, opcionalmente, um usuário logado. */
-  async function como<T = Record<string, unknown>>(papel: string, userId: string | null, sql: string, params: unknown[] = []) {
-    await db.exec(`set role ${papel}; select set_config('request.jwt.claim.sub', '${userId ?? ""}', false);`);
+  /**
+   * Executa como um papel do Supabase (authenticated, anon, service_role) e, opcionalmente, um
+   * usuário logado. `amr`: como e quando ele entrou (padrão: com senha, agora mesmo).
+   */
+  async function como<T = Record<string, unknown>>(
+    papel: string,
+    userId: string | null,
+    sql: string,
+    params: unknown[] = [],
+    { amr = [{ method: "password", timestamp: Math.floor(Date.now() / 1000) }] }: { amr?: unknown } = {},
+  ) {
+    await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [
+      userId ?? "",
+      userId ? JSON.stringify({ sub: userId, amr }) : "",
+    ]);
+    await db.exec(`set role ${papel};`);
     try {
       return (await db.query<T>(sql, params)).rows;
     } finally {

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { COOKIE_RECUPERACAO, marcaDeRecuperacaoValida } from "./recuperacao";
+import { COOKIE_RECUPERACAO, COOKIE_VOLTA_CONTA, marcaDeRecuperacaoValida, opcoesDoCookieDeVolta } from "./recuperacao";
 import { garantirCategoriasPadrao } from "@/modules/categorias/server";
 import { CAMPO_ACEITE_CADASTRO, CAMPO_VERSAO_VISTA, VERSAO_POLITICA, VERSAO_TERMOS, type AceiteCadastro } from "@/modules/conta";
 import { destinoDepoisDeEntrar } from "@/modules/conta/server";
@@ -121,6 +121,15 @@ export async function entrarComGoogle() {
   });
   if (error || !data.url) redirect("/login?erro=google");
   redirect(data.url);
+}
+
+/**
+ * Para quem não tem senha (só entra com Google): entra de novo antes de excluir a conta ou baixar
+ * os dados. O /auth/callback vê o cookie e volta para Minha conta.
+ */
+export async function confirmarComGoogle() {
+  (await cookies()).set(COOKIE_VOLTA_CONTA, "1", opcoesDoCookieDeVolta);
+  await entrarComGoogle();
 }
 
 export async function pedirNovaSenha(_prev: EstadoForm, formData: FormData): Promise<EstadoForm> {

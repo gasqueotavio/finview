@@ -16,9 +16,29 @@ Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos
 - [ ] **Envio duplicado de lembrete** se dois disparos do cron rodarem ao mesmo tempo (falta uma trava por envio).
 - [ ] **Cartão, casos de borda:** fechamento em dia que não existe em fevereiro, fatura que vence no mesmo dia em que
       fecha e fatura de valor zero.
-- [ ] **Pedir a senha de novo antes de excluir a conta.**
 - [ ] **Compromissos no cartão criados antes da migration 22** não têm `data_cobranca`; conferir se algum ainda existe
       e preencher.
+
+Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
+
+- [ ] **Ligar a CSP de verdade.** Ela está só observando. Com o PR em produção, abrir o console do navegador e usar
+      login com captcha, Google, leitura de boleto, comprovante em PDF e notificações; sem avisos de
+      "Content-Security-Policy", trocar `CSP_SO_OBSERVA` para `false` em `src/shared/csp.ts`.
+- [ ] **Verificação em duas etapas** (app autenticador/TOTP, opcional por conta): ligar no Supabase, telas de ativar e
+      de digitar o código no login, e exigir `aal2` também no banco (RLS) para quem ativou. Definir como recuperar a
+      conta de quem perde o aparelho.
+- [ ] **Gemini no plano pago.** No gratuito, o Google pode usar o conteúdo dos boletos (nome, endereço). Depois de
+      trocar, atualizar a seção 6 da Política e o aviso da primeira leitura.
+- [ ] **Lembrete sem nome e valor por padrão** para contas novas (`mostrar_detalhes` nasce `true`; aparece na tela
+      bloqueada). Não mudar a escolha de quem já usa.
+- [ ] **Botão para retirar o aceite da leitura com IA** em Minha conta. Hoje é por e-mail; a LGPD (art. 8º, § 5º) pede
+      um procedimento facilitado. A policy de exclusão em `ia_consentimentos` já existe.
+- [ ] **Categoria padrão em texto puro:** `categorias.chave` (`saude`, `pets`...) liga cada gasto ao assunto, mesmo com o
+      nome cifrado. Trocar por um HMAC por usuário (mexe na criação das categorias, no catálogo e na leitura com IA).
+- [ ] **Sessão mais curta:** o cookie dura até 400 dias (padrão do Supabase). Decidir um prazo de inatividade.
+- [ ] **Fora do código:** verificação em duas etapas nas contas do Supabase, Vercel, GitHub e Google; cópia da
+      `FINVIEW_ENCRYPTION_KEY` num gerenciador de senhas; conferir backup e regras de senha no painel do Supabase;
+      roteiro de incidente (a ANPD dá 3 dias úteis para comunicar).
 
 ## Descartado
 
@@ -26,6 +46,12 @@ Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos
   fazer. Se a chave vazar, não há como trocá-la sem perder os textos cifrados; guarde-a só no `.env.local` e na Vercel.
 
 ## Concluído
+
+- [x] **Proteção da conta:** sessão fora do alcance do JavaScript (`httpOnly`); senha, ou novo login com Google, para
+      excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. A exclusão
+      exige login recente também no banco (migration 26, **a aplicar depois do deploy**: antes dele, a versão publicada
+      não conseguiria excluir contas). Corrigidos no caminho: erro de hidratação no seletor de moeda, `Date.now()` no
+      prerender das telas logadas e `npm test` em terminal aberto com `c:` minúsculo. PR #27.
 
 - [x] **Boas-vindas no primeiro acesso** (passo a passo animado: o que é o FinView, moeda, rendas, contas fixas,
       notificações, releitura dos Termos/LGPD e resumo para confirmar; moeda da pessoa em todo o app, no push e na

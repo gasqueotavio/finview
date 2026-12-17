@@ -1,19 +1,20 @@
 "use client";
 
-import { useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "sonner";
 import { Selecao } from "@/shared/componentes/campos";
 import { formatarMoeda } from "@/shared/formato";
-import { MOEDAS_PRINCIPAIS, listarMoedas } from "@/shared/moeda";
+import { MOEDAS_PRINCIPAIS } from "@/shared/moeda";
 import { salvarMoeda } from "../acoes";
 
-const PRINCIPAIS: readonly string[] = MOEDAS_PRINCIPAIS.map((m) => m.codigo);
-
-/** Moeda em que os valores aparecem. Salva ao escolher; os valores não são convertidos. */
-export function TrocarMoeda({ moeda }: { moeda: string }) {
+/**
+ * Moeda em que os valores aparecem. Salva ao escolher; os valores não são convertidos.
+ * `outras` vem pronta do servidor: o navegador pode conhecer menos moedas que o Node, e uma lista
+ * montada nos dois lados sairia diferente (erro de hidratação).
+ */
+export function TrocarMoeda({ moeda, outras }: { moeda: string; outras: { codigo: string; nome: string }[] }) {
   const [atual, setAtual] = useState(moeda);
   const [salvando, iniciar] = useTransition();
-  const outras = useMemo(() => listarMoedas().filter((m) => !PRINCIPAIS.includes(m.codigo)), []);
 
   function escolher(nova: string) {
     const anterior = atual;

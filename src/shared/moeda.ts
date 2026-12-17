@@ -67,6 +67,14 @@ export function listarMoedas(): OpcaoMoeda[] {
     .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
 }
 
+/** Código e nome das que não são as principais (para o seletor de Minha conta). */
+export function outrasMoedas(): { codigo: string; nome: string }[] {
+  const principais: readonly string[] = MOEDAS_PRINCIPAIS.map((m) => m.codigo);
+  return listarMoedas()
+    .filter((m) => !principais.includes(m.codigo))
+    .map(({ codigo, nome }) => ({ codigo, nome }));
+}
+
 const semAcento = (s: string) =>
   s
     .normalize("NFD")
