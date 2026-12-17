@@ -60,7 +60,8 @@ describe("limparNomeArquivo", () => {
 
 describe("código para pagamento", () => {
   const ler = (codigo: string) => codigoPagamentoSchema.safeParse({ id: ID, codigo });
-  const LINHA = "23793.38128 60082.677139 66000.063305 9 84410000012345";
+  // Códigos válidos (os dígitos verificadores são conferidos; ver codigo-pagamento.test.ts).
+  const LINHA = "00190.50095 40144.816069 06809.350314 3 37370000000100";
 
   it("linha digitável vira só números", () => {
     expect(ler(LINHA).data?.codigo).toBe(LINHA.replace(/\D/g, ""));
@@ -68,12 +69,12 @@ describe("código para pagamento", () => {
   });
 
   it("aceita contas de consumo (48) e código de barras (44)", () => {
-    expect(ler("8".repeat(48)).success).toBe(true);
-    expect(ler("8".repeat(44)).success).toBe(true);
+    expect(ler("836200000005667800481000180975657313001589636081").success).toBe(true);
+    expect(ler("00193373700000001000500940144816060680935031").success).toBe(true);
   });
 
   it("aceita Pix copia e cola como veio", () => {
-    const pix = "00020126580014BR.GOV.BCB.PIX0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano6008BRASILIA62070503***63041D3D";
+    const pix = "00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-4266554400005204000053039865802BR5913Fulano de Tal6008BRASILIA62070503***63041D3D";
     expect(ler(pix).data?.codigo).toBe(pix);
   });
 

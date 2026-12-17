@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { valorEmReais } from "@/shared/valores";
+import { digitosConferem } from "./codigo-pagamento";
 
 const opcional = (v: unknown) => (v === "" || v === null ? undefined : v);
 
@@ -17,6 +18,10 @@ export const codigoPagamento = z.preprocess(
     .transform((c) => (/^[\d\s.\-]+$/.test(c) ? c.replace(/\D/g, "") : c))
     .refine((c) => (/^\d+$/.test(c) ? [44, 47, 48].includes(c.length) : c.startsWith("000201")), {
       error: "Cole a linha digitável do boleto (47 ou 48 números) ou o Pix copia e cola",
+      abort: true,
+    })
+    .refine(digitosConferem, {
+      error: "Os dígitos do código não conferem. Copie de novo ou confira se algum número foi digitado errado",
     })
     .optional(),
 );
