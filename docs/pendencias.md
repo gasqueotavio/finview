@@ -30,7 +30,7 @@ Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos
 - [x] **Boas-vindas no primeiro acesso** (passo a passo animado: o que é o FinView, moeda, rendas, contas fixas,
       notificações, releitura dos Termos/LGPD e resumo para confirmar; moeda da pessoa em todo o app, no push e na
       agenda; aceite obrigatório no cadastro e registro de cada aceite em `aceites_termos`; migration 24 aplicada em
-      produção). PR a abrir.
+      produção). PR #26.
 
 - [x] **QA do site inteiro**, em 4 lotes: cartão e dinheiro (PR #19), painel e datas (PR #20), conta e segurança
       (PR #21), anexos e o resto (PR #24: editar gasto pago não apaga mais o valor previsto nem o dia do pagamento;
