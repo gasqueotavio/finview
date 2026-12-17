@@ -50,7 +50,7 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 - [x] **Verificação em duas etapas** (app autenticador, opcional, em Minha conta; código de recuperação; exigida no
       banco para quem ativou; também pedida para trocar a senha, excluir a conta e baixar os dados; migrations 27 e 28
-      aplicadas em produção). PR a abrir.
+      aplicadas em produção). PR #28.
 
 - [x] **Proteção da conta:** sessão fora do alcance do JavaScript (`httpOnly`); senha, ou novo login com Google, para
       excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. A exclusão
