@@ -1,6 +1,8 @@
 import "server-only";
 
 export { exportarMeusDados } from "./exportacao";
+export { obterAcessoAdmin } from "./administracao";
+export type { AcessoAdmin } from "./administracao";
 export { conferirCodigo, desligarComRecuperacao, faltaSegundoFator, fatorAtivo, obterSegundoFator } from "./segundo-fator";
 export type { ResultadoCodigo } from "./segundo-fator";
 export { digitosDoCodigo } from "./codigos";

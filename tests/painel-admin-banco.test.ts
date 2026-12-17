@@ -79,6 +79,17 @@ describe("quem pode usar o painel", () => {
   });
 });
 
+describe("sou_administrador (botão em Minha conta)", () => {
+  it("responde só sobre a própria conta, e pede o código de quem tem duas etapas", async () => {
+    const sou = async (id: string, aal: "aal1" | "aal2") =>
+      (await banco.como<{ r: boolean }>("authenticated", id, "select public.sou_administrador() as r", [], { aal }))[0].r;
+    expect(await sou(ADMIN, "aal2")).toBe(true);
+    expect(await sou(ADMIN, "aal1")).toBe(false);
+    expect(await sou(COMUM, "aal1")).toBe(false);
+    await expect(banco.como("anon", null, "select public.sou_administrador()")).rejects.toThrow(/permission denied/);
+  });
+});
+
 describe("o que o painel lê", () => {
   it("a lista de contas traz só dados operacionais", async () => {
     const [linha] = await comoAdmin<Record<string, unknown>>("select * from public.admin_usuarios('dois@')");

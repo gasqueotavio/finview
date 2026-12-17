@@ -19,10 +19,13 @@ pedido. Valores, descrições, categorias e comprovantes das pessoas nunca apare
 
 1. Na conta da Vercel onde está o FinView: **Add New → Project**, o mesmo repositório, **Root Directory: `admin`**.
 2. Variáveis (as mesmas públicas do FinView): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e
-   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. **Não** cadastre a `SUPABASE_SECRET_KEY`.
-3. Na Cloudflare, em Turnstile, acrescente o domínio do painel ao widget do FinView (sem isso o login falha no captcha).
-4. Ative a verificação em duas etapas na sua conta, em Minha conta, no FinView.
-5. Inclua sua conta como administradora, no SQL Editor do Supabase:
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, mais `NEXT_PUBLIC_FINVIEW_URL` (endereço do FinView, para o link de volta).
+   **Não** cadastre a `SUPABASE_SECRET_KEY`.
+3. No projeto do FinView na Vercel, cadastre `FINVIEW_URL_ADMIN` com o endereço do painel: o botão "Abrir painel de
+   administração" aparece em Minha conta para quem é administrador. Faça um novo deploy do FinView depois.
+4. Na Cloudflare, em Turnstile, acrescente o domínio do painel ao widget do FinView (sem isso o login falha no captcha).
+5. Ative a verificação em duas etapas na sua conta, em Minha conta, no FinView.
+6. Inclua sua conta como administradora, no SQL Editor do Supabase:
 
    ```sql
    insert into public.administradores (user_id)

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ArrowUpRight, CreditCard, LogOut, Tags } from "lucide-react";
+import { ArrowUpRight, CreditCard, LogOut, ShieldCheck, Tags } from "lucide-react";
 import { confirmarComGoogle, sair } from "@/modules/auth/acoes";
 import { GrupoFormulario } from "@/shared/componentes/campos";
 import { Skeleton } from "@/shared/ui/skeleton";
@@ -13,7 +13,7 @@ import { BaixarDados } from "@/modules/conta/ui/baixar-dados";
 import { DuasEtapas } from "@/modules/conta/ui/duas-etapas";
 import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
 import { TrocarMoeda } from "@/modules/conta/ui/trocar-moeda";
-import { obterConfirmacao, obterMoeda, obterSegundoFator } from "@/modules/conta/server";
+import { obterAcessoAdmin, obterConfirmacao, obterMoeda, obterSegundoFator } from "@/modules/conta/server";
 import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
@@ -42,6 +42,11 @@ export default function ContaPage() {
             </form>
           </div>
         </GrupoFormulario>
+
+        {/* Só aparece para quem está em public.administradores. */}
+        <Suspense fallback={null}>
+          <Administracao />
+        </Suspense>
 
         <GrupoFormulario titulo="Verificação em duas etapas" descricao="Protege sua conta mesmo se alguém descobrir sua senha.">
           <Suspense fallback={<Skeleton className="h-16 w-full max-w-sm rounded-md" />}>
@@ -127,6 +132,35 @@ async function Email() {
       <span className="text-muted-foreground">Conectado como </span>
       <span className="font-medium">{usuario.email}</span>
     </p>
+  );
+}
+
+async function Administracao() {
+  await connection();
+  const acesso = await obterAcessoAdmin();
+  if (!acesso) return null;
+  return (
+    <GrupoFormulario
+      titulo="Administração"
+      descricao="O painel abre em outro endereço, com login próprio (senha e código do app autenticador), válido por 8 horas."
+    >
+      {acesso.url ? (
+        <a href={acesso.url} className={botaoSecundario}>
+          <ShieldCheck className="size-4" />
+          Abrir painel de administração
+          <ArrowUpRight className="size-3.5" />
+        </a>
+      ) : (
+        <p className="text-sm text-muted-foreground">
+          Configure <code>FINVIEW_URL_ADMIN</code> com o endereço do painel para o botão aparecer aqui.
+        </p>
+      )}
+      {!acesso.duasEtapas && (
+        <p className="text-sm text-muted-foreground">
+          O painel exige a verificação em duas etapas: ative logo abaixo antes de entrar.
+        </p>
+      )}
+    </GrupoFormulario>
   );
 }
 

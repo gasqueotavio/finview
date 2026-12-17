@@ -1233,6 +1233,7 @@ export type Database = {
         Returns: number
       }
       segundo_fator_ok: { Args: Record<PropertyKey, never>; Returns: boolean }
+      sou_administrador: { Args: Record<PropertyKey, never>; Returns: boolean }
       usar_codigo_recuperacao: { Args: { p_hash: string }; Returns: boolean }
       valor_da_parcela: {
         Args: { p_numero: number; p_parcelas: number; p_total: number }
