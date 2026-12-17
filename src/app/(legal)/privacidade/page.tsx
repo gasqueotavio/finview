@@ -170,7 +170,7 @@ export default function PrivacidadePage() {
         </li>
         <li>
           <strong>O que fica no FinView:</strong> para a leitura, o arquivo passa pela memória do servidor e não vai para banco
-          de dados, disco ou registros (logs). Depois, o arquivo lido já aparece anexado ao gasto, e só fica guardado (cifrado,
+          de dados, disco ou registros (logs). Depois, o arquivo lido já aparece anexado ao gasto (se tiver até 4 MB), e só fica guardado (cifrado,
           ver seção 4) se você salvar o gasto com ele anexado; dá para tirar o anexo antes de salvar ou removê-lo depois.
           Ficam também os dados que você confirmar ao salvar, cifrados, e um contador de quantas leituras você fez em cada dia
           (limite de 10).
