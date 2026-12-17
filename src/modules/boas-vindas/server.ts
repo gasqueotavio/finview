@@ -1,3 +1,3 @@
 import "server-only";
 
-export { primeiroNome } from "./dados";
+export { cadastroAtual, primeiroNome } from "./dados";

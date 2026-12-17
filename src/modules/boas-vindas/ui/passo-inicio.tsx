@@ -27,7 +27,7 @@ const RECURSOS = [
 ];
 
 /** Primeiro passo: o que é o FinView e o que vem a seguir. */
-export function PassoInicio({ nome }: { nome: string | null }) {
+export function PassoInicio({ nome, jaUsa }: { nome: string | null; jaUsa: boolean }) {
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col gap-3">
@@ -38,13 +38,15 @@ export function PassoInicio({ nome }: { nome: string | null }) {
           <h1 className="text-[34px] leading-[1.05] font-semibold tracking-[-0.035em] text-balance md:text-[44px]">
             {nome ? `Olá, ${nome}.` : "Olá!"}
             <br />
-            <span className="text-muted-foreground">Vamos organizar o seu mês.</span>
+            <span className="text-muted-foreground">{jaUsa ? "O FinView ganhou boas-vindas." : "Vamos organizar o seu mês."}</span>
           </h1>
         </Surge>
         <Surge ordem={2}>
           <p className="max-w-prose text-[15px] text-pretty text-muted-foreground">
-            O FinView não é banco e não mexe no seu dinheiro: ele mostra o que vence, avisa a tempo e calcula quanto sobra. Em
-            uns dois minutos você deixa a conta pronta.
+            {jaUsa &&
+              "Você já usa o FinView: tudo o que cadastrou continua igual. Leva um minuto para escolher a moeda, rever os termos e, se quiser, completar suas rendas e contas. "}
+            O FinView não é banco e não mexe no seu dinheiro: ele mostra o que vence, avisa a tempo e calcula quanto sobra.
+            {!jaUsa && " Em uns dois minutos você deixa a conta pronta."}
           </p>
         </Surge>
       </header>
@@ -72,7 +74,9 @@ export function PassoInicio({ nome }: { nome: string | null }) {
             </li>
           ))}
         </ol>
-        <p className="mt-3 text-[13px] text-muted-foreground">Nada é salvo até você conferir o resumo no final.</p>
+        <p className="mt-3 text-[13px] text-muted-foreground">
+          Nada é salvo até você conferir o resumo no final{jaUsa && ", e nada do que você já tem é alterado ou apagado"}.
+        </p>
       </Surge>
     </div>
   );

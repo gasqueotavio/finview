@@ -13,6 +13,8 @@ import { CAMPO_ACEITE_CADASTRO, VERSAO_POLITICA, VERSAO_TERMOS, type AceiteCadas
 import { gravarPerfil, registrarAceites } from "@/modules/conta/server";
 import { registrarErro } from "@/modules/monitoramento/server";
 import { diaNoMes } from "./datas";
+import { cadastroAtual } from "./dados";
+import { descricoesRepetidas } from "./duplicadas";
 import { boasVindasSchema } from "./validacoes";
 
 export type EstadoBoasVindas = { mensagem?: string; erros?: string[] };
@@ -43,6 +45,30 @@ export async function concluirBoasVindas(dados: unknown): Promise<EstadoBoasVind
   // Clique duplo ou outra aba: quem já concluiu só vai para o início.
   const { data: perfil } = await supabase.from("perfis").select("onboarding_concluido_em").maybeSingle();
   if (perfil?.onboarding_concluido_em) redirect("/dashboard");
+
+  // Quem já usava o FinView também passa por aqui: o que já existe fica como está (as
+  // boas-vindas só criam, nunca alteram nem apagam), e nada é cadastrado duas vezes.
+  let atual;
+  try {
+    atual = await cadastroAtual();
+  } catch {
+    return { mensagem: "Não foi possível conferir o que você já tem cadastrado. Tente de novo." };
+  }
+  const repetidas = [
+    ...descricoesRepetidas(
+      d.rendas.map((r) => r.descricao),
+      atual.rendas.map((r) => r.descricao),
+    ),
+    ...descricoesRepetidas(
+      d.compromissos.map((c) => c.descricao),
+      atual.compromissos.map((c) => c.descricao),
+    ),
+  ];
+  if (repetidas.length > 0) {
+    return {
+      mensagem: `Já existe no FinView: ${repetidas.join(", ")}. Remova do resumo ou use outro nome; o que já está cadastrado continua igual.`,
+    };
+  }
 
   const hoje = hojeEmBrasilia();
   const rendasCriadas: string[] = [];

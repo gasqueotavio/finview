@@ -6,6 +6,7 @@ import { Valor, ValorDestaque } from "@/shared/componentes/dinheiro";
 import { nomeDaMoeda, simboloDaMoeda } from "@/shared/moeda";
 import { cn } from "@/shared/utils";
 import { diaNoMes, jaPassou } from "../datas";
+import type { Existentes } from "../existentes";
 import { Surge, TituloPasso } from "./comum";
 import { NOMES_TIPO, numero, type Rascunho } from "./rascunho";
 
@@ -32,9 +33,26 @@ function useContagem(alvo: number) {
 const diaCurto = (iso: string) => `${iso.slice(8, 10)}/${iso.slice(5, 7)}`;
 
 /** Tudo o que vai ser gravado, para conferir. Cada bloco leva de volta à etapa dele. */
-export function PassoResumo({ rascunho, hoje, irPara }: { rascunho: Rascunho; hoje: string; irPara: (e: Etapa) => void }) {
-  const renda = rascunho.rendas.reduce((s, r) => s + numero(r.valor), 0);
-  const contas = rascunho.compromissos.reduce((s, c) => s + numero(c.valor), 0);
+export function PassoResumo({
+  rascunho,
+  existentes,
+  hoje,
+  irPara,
+}: {
+  rascunho: Rascunho;
+  /** Já cadastrados: entram nos totais e aparecem marcados, mas não são gravados de novo. */
+  existentes: Existentes;
+  hoje: string;
+  irPara: (e: Etapa) => void;
+}) {
+  // Totais do mês: o que já existia + o que está sendo adicionado agora.
+  const renda =
+    existentes.rendas.reduce((s, r) => s + r.valor, 0) + rascunho.rendas.reduce((s, r) => s + numero(r.valor), 0);
+  const contas =
+    existentes.compromissos.filter((c) => c.mensal).reduce((s, c) => s + c.valor, 0) +
+    rascunho.compromissos.reduce((s, c) => s + numero(c.valor), 0);
+  const temRenda = rascunho.rendas.length + existentes.rendas.length > 0;
+  const outrasFrequencias = existentes.compromissos.some((c) => !c.mensal);
   const sobra = Math.round((renda - contas) * 100) / 100;
   const sobraAnimada = useContagem(sobra);
   const moeda = rascunho.moeda ?? "BRL";
@@ -46,15 +64,16 @@ export function PassoResumo({ rascunho, hoje, irPara }: { rascunho: Rascunho; ho
       <TituloPasso rotulo="Etapa 6 · Resumo" titulo="Confira e confirme." descricao="É isto que vai para a sua conta. Toque em um bloco para ajustar." />
 
       <Surge ordem={3} className="flex flex-col gap-1 rounded-xl border bg-card p-5">
-        <p className="text-[13px] text-muted-foreground">{rascunho.rendas.length > 0 ? "Sobra por mês, depois das contas fixas" : "Contas fixas por mês"}</p>
+        <p className="text-[13px] text-muted-foreground">{temRenda ? "Sobra por mês, depois das contas fixas" : "Contas fixas por mês"}</p>
         <ValorDestaque
-          valor={rascunho.rendas.length > 0 ? sobraAnimada : contas}
-          className={cn("text-[44px] leading-none font-semibold tracking-[-0.035em]", rascunho.rendas.length > 0 && sobra < 0 && "text-critico")}
+          valor={temRenda ? sobraAnimada : contas}
+          className={cn("text-[44px] leading-none font-semibold tracking-[-0.035em]", temRenda && sobra < 0 && "text-critico")}
         />
-        {rascunho.rendas.length > 0 && (
+        {temRenda && (
           <p className="mt-2 text-[13px] text-muted-foreground">
             <Valor valor={renda} /> de renda − <Valor valor={contas} /> em contas
-            {sobra < 0 && ". As contas passam da renda: vale rever os gastos."}
+            {sobra < 0 && ". As contas passam da renda: vale rever os gastos"}
+            {outrasFrequencias && ". Contas que não são mensais (anuais, semestrais…) ficam fora desta conta"}.
           </p>
         )}
       </Surge>
@@ -81,9 +100,18 @@ export function PassoResumo({ rascunho, hoje, irPara }: { rascunho: Rascunho; ho
           )}
         </Bloco>
 
-        <Bloco ordem={6} titulo={`Renda (${rascunho.rendas.length})`} onEditar={() => irPara("renda")}>
+        <Bloco ordem={6} titulo={`Renda (${rascunho.rendas.length + existentes.rendas.length})`} onEditar={() => irPara("renda")}>
+          {existentes.rendas.length > 0 && (
+            <ul className="flex flex-col gap-1.5 opacity-70">
+              {existentes.rendas.map((r, i) => (
+                <Linha key={`ja-${i}`} nome={r.descricao} detalhe="já cadastrada, continua igual" valor={r.valor} estimado={r.variavel} />
+              ))}
+            </ul>
+          )}
           {rascunho.rendas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma por enquanto. Você cadastra depois em Renda.</p>
+            existentes.rendas.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nenhuma por enquanto. Você cadastra depois em Renda.</p>
+            )
           ) : (
             <ul className="flex flex-col gap-1.5">
               {rascunho.rendas.map((r) => (
@@ -99,9 +127,22 @@ export function PassoResumo({ rascunho, hoje, irPara }: { rascunho: Rascunho; ho
           )}
         </Bloco>
 
-        <Bloco ordem={7} titulo={`Contas fixas (${rascunho.compromissos.length})`} onEditar={() => irPara("compromissos")}>
+        <Bloco
+          ordem={7}
+          titulo={`Contas (${rascunho.compromissos.length + existentes.compromissos.length})`}
+          onEditar={() => irPara("compromissos")}
+        >
+          {existentes.compromissos.length > 0 && (
+            <ul className="flex flex-col gap-1.5 opacity-70">
+              {existentes.compromissos.map((c, i) => (
+                <Linha key={`ja-${i}`} nome={c.descricao} detalhe="já cadastrada, continua igual" valor={c.valor} estimado={c.variavel} />
+              ))}
+            </ul>
+          )}
           {rascunho.compromissos.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma por enquanto. Você cadastra depois em Compromissos.</p>
+            existentes.compromissos.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nenhuma por enquanto. Você cadastra depois em Compromissos.</p>
+            )
           ) : (
             <ul className="flex flex-col gap-1.5">
               {rascunho.compromissos.map((c) => (

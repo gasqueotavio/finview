@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { obterPerfil } from "@/modules/conta/server";
-import { primeiroNome } from "@/modules/boas-vindas/server";
+import { cadastroAtual, primeiroNome } from "@/modules/boas-vindas/server";
 import { Assistente } from "@/modules/boas-vindas/ui/assistente";
 import { getUsuario } from "@/shared/sessao";
 import { hojeEmBrasilia } from "@/shared/formato";
@@ -28,8 +28,9 @@ export default function BoasVindasPage() {
 async function Conteudo() {
   await connection();
   await getUsuario();
-  const [perfil, nome] = await Promise.all([obterPerfil(), primeiroNome()]);
+  const [perfil, nome, existentes] = await Promise.all([obterPerfil(), primeiroNome(), cadastroAtual()]);
   // Já configurou (ou o perfil não pôde ser lido): segue para o início.
   if (!perfil || perfil.boasVindasConcluidas) redirect("/dashboard");
-  return <Assistente nome={nome} hoje={hojeEmBrasilia()} />;
+  // Quem já usava o FinView vê o que tem (só leitura) e começa com a moeda atual marcada.
+  return <Assistente nome={nome} hoje={hojeEmBrasilia()} existentes={existentes} moedaAtual={perfil.moeda} />;
 }

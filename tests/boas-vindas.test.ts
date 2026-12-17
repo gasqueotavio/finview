@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { diaNoMes, jaPassou } from "@/modules/boas-vindas/datas";
+import { descricoesRepetidas, normalizarDescricao } from "@/modules/boas-vindas/duplicadas";
 import { boasVindasSchema } from "@/modules/boas-vindas/validacoes";
 import { cadastroSchema } from "@/modules/auth/validacoes";
 import { montarMensagem } from "@/modules/notificacoes/mensagem";
@@ -111,5 +112,23 @@ describe("cadastro", () => {
   it("exige marcar o aceite dos Termos e da Política", () => {
     expect(cadastroSchema.safeParse(dados).success).toBe(false);
     expect(cadastroSchema.safeParse({ ...dados, aceite: "on" }).success).toBe(true);
+  });
+});
+
+describe("o que já está cadastrado não se repete", () => {
+  it("acha repetidas ignorando acento, caixa e espaços", () => {
+    expect(descricoesRepetidas(["Água e esgoto", "Internet"], ["agua  E ESGOTO"])).toEqual(["Água e esgoto"]);
+  });
+
+  it("acha repetidas dentro da própria lista nova", () => {
+    expect(descricoesRepetidas(["Aluguel", "aluguel "], [])).toEqual(["aluguel "]);
+  });
+
+  it("nomes diferentes passam", () => {
+    expect(descricoesRepetidas(["Aluguel do apto", "Luz"], ["Aluguel"])).toEqual([]);
+  });
+
+  it("normaliza a descrição", () => {
+    expect(normalizarDescricao("  Pró-labore   Mensal ")).toBe("pro-labore mensal");
   });
 });

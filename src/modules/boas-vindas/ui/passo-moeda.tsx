@@ -13,7 +13,16 @@ const PRINCIPAIS: readonly string[] = MOEDAS_PRINCIPAIS.map((m) => m.codigo);
  * Real, euro, dólar ou outra. Em "Outra moeda" a pessoa digita o nome, o código ou o
  * símbolo e escolhe na lista (só moedas que o app sabe formatar, ISO 4217).
  */
-export function PassoMoeda({ moeda, aoEscolher }: { moeda: string | null; aoEscolher: (codigo: string | null) => void }) {
+export function PassoMoeda({
+  moeda,
+  jaUsa,
+  aoEscolher,
+}: {
+  moeda: string | null;
+  /** Já tem valores cadastrados: avisa que eles não são convertidos. */
+  jaUsa: boolean;
+  aoEscolher: (codigo: string | null) => void;
+}) {
   const [outra, setOutra] = useState(() => moeda !== null && !PRINCIPAIS.includes(moeda));
   const [busca, setBusca] = useState("");
   const todas = useMemo(() => listarMoedas().filter((m) => !PRINCIPAIS.includes(m.codigo)), []);
@@ -122,6 +131,7 @@ export function PassoMoeda({ moeda, aoEscolher }: { moeda: string | null; aoEsco
       )}
       <p className="text-xs text-muted-foreground">
         O FinView não converte valores: é só a forma de mostrar. Cadastre tudo na moeda escolhida.
+        {jaUsa && " Os valores que você já tem continuam com os mesmos números, só mudam de símbolo."}
       </p>
     </div>
   );

@@ -76,3 +76,36 @@ export function Sugestao({
     </button>
   );
 }
+
+/**
+ * O que a pessoa já tinha cadastrado, só para ver: as boas-vindas não alteram nem apagam
+ * nada disso (editar continua nas telas de Renda e Compromissos).
+ */
+export function JaCadastrados({
+  titulo,
+  itens,
+}: {
+  titulo: string;
+  itens: { descricao: string; detalhe: string; valor: React.ReactNode }[];
+}) {
+  if (itens.length === 0) return null;
+  return (
+    <Surge ordem={3} className="flex flex-col gap-2 rounded-lg border border-dashed p-4">
+      <p className="flex items-center justify-between gap-2 text-[13px]">
+        <span className="font-medium">{titulo}</span>
+        <span className="text-muted-foreground">Continuam como estão</span>
+      </p>
+      <ul className="flex flex-col gap-1.5">
+        {itens.map((i, n) => (
+          <li key={`${i.descricao}-${n}`} className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate">{i.descricao}</span>
+              <span className="text-xs text-muted-foreground">{i.detalhe}</span>
+            </span>
+            <span className="shrink-0 text-muted-foreground">{i.valor}</span>
+          </li>
+        ))}
+      </ul>
+    </Surge>
+  );
+}

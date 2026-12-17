@@ -15,6 +15,7 @@ import { PassoRenda } from "./passo-renda";
 import { PassoResumo, type Etapa } from "./passo-resumo";
 import { PassoTermos } from "./passo-termos";
 import { paraEnvio, type ControlePasso, type Rascunho } from "./rascunho";
+import { temExistentes, type Existentes } from "../existentes";
 
 const PASSOS = ["inicio", "moeda", "renda", "compromissos", "notificacoes", "termos", "resumo"] as const;
 type Passo = (typeof PASSOS)[number];
@@ -23,12 +24,25 @@ type Passo = (typeof PASSOS)[number];
  * Boas-vindas do primeiro acesso: o que é o FinView, moeda, renda, contas fixas, avisos,
  * termos e resumo. Tudo fica no navegador até a pessoa confirmar o resumo.
  */
-export function Assistente({ nome, hoje }: { nome: string | null; hoje: string }) {
+export function Assistente({
+  nome,
+  hoje,
+  existentes,
+  moedaAtual,
+}: {
+  nome: string | null;
+  hoje: string;
+  /** O que a pessoa já tinha cadastrado: aparece nos passos e no resumo, sem ser alterado. */
+  existentes: Existentes;
+  moedaAtual: string;
+}) {
+  const jaUsa = temExistentes(existentes);
   const [indice, setIndice] = useState(0);
   // Para onde a transição desliza: avançar entra pela direita, voltar pela esquerda.
   const [sentido, setSentido] = useState<1 | -1>(1);
   const [rascunho, setRascunho] = useState<Rascunho>({
-    moeda: null,
+    // Conta nova escolhe do zero; quem já usava começa com a moeda de hoje marcada.
+    moeda: jaUsa ? moedaAtual : null,
     rendas: [],
     compromissos: [],
     notificacoes: null,
@@ -73,9 +87,9 @@ export function Assistente({ nome, hoje }: { nome: string | null; hoje: string }
   const textoAvancar =
     passo === "inicio"
       ? "Começar"
-      : passo === "renda" && rascunho.rendas.length === 0
+      : passo === "renda" && rascunho.rendas.length === 0 && existentes.rendas.length === 0
         ? "Pular por enquanto"
-        : passo === "compromissos" && rascunho.compromissos.length === 0
+        : passo === "compromissos" && rascunho.compromissos.length === 0 && existentes.compromissos.length === 0
           ? "Pular por enquanto"
           : passo === "notificacoes" && rascunho.notificacoes === null
             ? "Decidir depois"
@@ -122,18 +136,23 @@ export function Assistente({ nome, hoje }: { nome: string | null; hoje: string }
               sentido === 1 ? "slide-in-from-right-8" : "slide-in-from-left-8",
             )}
           >
-            {passo === "inicio" && <PassoInicio nome={nome} />}
-            {passo === "moeda" && <PassoMoeda moeda={rascunho.moeda} aoEscolher={(moeda) => mudar({ moeda })} />}
-            {passo === "renda" && <PassoRenda controle={controle} rendas={rascunho.rendas} aoMudar={(rendas) => mudar({ rendas })} />}
+            {passo === "inicio" && <PassoInicio nome={nome} jaUsa={jaUsa} />}
+            {passo === "moeda" && <PassoMoeda moeda={rascunho.moeda} jaUsa={jaUsa} aoEscolher={(moeda) => mudar({ moeda })} />}
+            {passo === "renda" && <PassoRenda controle={controle} existentes={existentes.rendas} rendas={rascunho.rendas} aoMudar={(rendas) => mudar({ rendas })} />}
             {passo === "compromissos" && (
-              <PassoCompromissos controle={controle} compromissos={rascunho.compromissos} aoMudar={(compromissos) => mudar({ compromissos })} />
+              <PassoCompromissos
+                controle={controle}
+                existentes={existentes}
+                compromissos={rascunho.compromissos}
+                aoMudar={(compromissos) => mudar({ compromissos })}
+              />
             )}
             {passo === "notificacoes" && (
               <PassoNotificacoes escolha={rascunho.notificacoes} aoEscolher={(notificacoes) => mudar({ notificacoes })} />
             )}
             {passo === "termos" && <PassoTermos aceite={rascunho.aceite} aoMudar={(aceite) => mudar({ aceite })} />}
             {passo === "resumo" && (
-              <PassoResumo rascunho={rascunho} hoje={hoje} irPara={(e: Etapa) => ir(PASSOS.indexOf(e))} />
+              <PassoResumo rascunho={rascunho} existentes={existentes} hoje={hoje} irPara={(e: Etapa) => ir(PASSOS.indexOf(e))} />
             )}
           </div>
 

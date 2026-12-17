@@ -9,8 +9,10 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { cn } from "@/shared/utils";
 import { TIPOS_INICIAIS, compromissoInicialSchema } from "../validacoes";
+import { descricoesRepetidas, normalizarDescricao } from "../duplicadas";
+import type { Existentes } from "../existentes";
 import { CampoDia, CampoDinheiro } from "./campos";
-import { Sugestao, Surge, TituloPasso } from "./comum";
+import { JaCadastrados, Sugestao, Surge, TituloPasso } from "./comum";
 import {
   NOMES_TIPO,
   errosPorCampo,
@@ -47,10 +49,13 @@ const VAZIO: Novo = { descricao: "", valor: "", dia: "10", tipo: "fixo", variave
 /** Contas que se repetem todo mês. Opcional: dá para pular e cadastrar depois em Compromissos. */
 export function PassoCompromissos({
   compromissos,
+  existentes,
   aoMudar,
   controle,
 }: {
   compromissos: CompromissoRascunho[];
+  /** Já cadastrados antes (só leitura): não repetem aqui. */
+  existentes: Pick<Existentes, "compromissos" | "modelos">;
   aoMudar: (lista: CompromissoRascunho[]) => void;
   controle: React.Ref<ControlePasso>;
 }) {
@@ -58,7 +63,10 @@ export function PassoCompromissos({
   const [erros, setErros] = useState<Record<string, string>>({});
   const valorRef = useRef<HTMLDivElement>(null);
   const total = compromissos.reduce((s, c) => s + numero(c.valor), 0);
-  const usados = new Set(compromissos.map((c) => c.modelo).filter(Boolean));
+  // Atalho já usado: no rascunho, cadastrado pelo catálogo ou com o mesmo nome.
+  const nomes = new Set([...existentes.compromissos, ...compromissos].map((c) => normalizarDescricao(c.descricao)));
+  const usados = new Set([...existentes.modelos, ...compromissos.map((c) => c.modelo)].filter(Boolean));
+  for (const m of SUGESTOES) if (nomes.has(normalizarDescricao(m.nome))) usados.add(m.chave);
 
   function sugerir(m: ModeloGasto & { tipo: TipoInicial }) {
     setNovo({ ...VAZIO, dia: novo.dia, modelo: m.chave, descricao: m.nome, tipo: m.tipo, variavel: Boolean(m.variavel) });
@@ -71,6 +79,10 @@ export function PassoCompromissos({
     const parsed = compromissoInicialSchema.safeParse(paraCompromisso(rascunho));
     if (!parsed.success) {
       setErros(errosPorCampo(parsed.error.issues));
+      return false;
+    }
+    if (descricoesRepetidas([rascunho.descricao], [...existentes.compromissos, ...compromissos].map((c) => c.descricao)).length > 0) {
+      setErros({ descricao: "Você já tem uma conta com esse nome. Use outro nome ou deixe como está." });
       return false;
     }
     aoMudar([...compromissos, rascunho]);
@@ -89,6 +101,15 @@ export function PassoCompromissos({
         rotulo="Etapa 3 · Contas fixas"
         titulo="Quais contas você paga todo mês?"
         descricao="Toque nas que você tem e informe o valor e o dia do vencimento. Financiamentos, contas anuais e cartões você cadastra depois, com mais detalhes."
+      />
+
+      <JaCadastrados
+        titulo="Já no FinView"
+        itens={existentes.compromissos.map((c) => ({
+          descricao: c.descricao,
+          detalhe: c.mensal ? "Todo mês" : "Outra frequência",
+          valor: <Valor valor={c.valor} estimado={c.variavel} />,
+        }))}
       />
 
       <Surge ordem={3} className="flex flex-wrap gap-2">
