@@ -54,7 +54,7 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 - [x] **Painel de administração** (app separado em `admin/`: visão geral, contas, segurança, auditoria e saúde; desligar
       duas etapas, bloquear, encerrar sessões e excluir a pedido, com motivo e auditoria; exige duas etapas; registro de
-      segurança no app). Migration 29 aplicada. PR #?.
+      segurança no app). Migration 29 aplicada. PR #29.
 
 - [x] **Verificação em duas etapas** (app autenticador, opcional, em Minha conta; código de recuperação; exigida no
       banco para quem ativou; também pedida para trocar a senha, excluir a conta e baixar os dados; migrations 27 e 28
