@@ -3,8 +3,6 @@ import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { FormEsqueciSenha } from "@/modules/auth/ui/form-esqueci-senha";
 
-export const metadata = { title: "Esqueci minha senha · FinView" };
-
 export default function EsqueciSenhaPage({ searchParams }: PageProps<"/esqueci-senha">) {
   return (
     <>

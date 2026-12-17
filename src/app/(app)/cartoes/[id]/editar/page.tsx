@@ -7,8 +7,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { obterCartao } from "@/modules/cartoes/server";
 import { FormCartao } from "@/modules/cartoes/ui/form-cartao";
 
-export const metadata = { title: "Editar cartão · FinView" };
-
 export default function EditarCartaoPage({ params }: PageProps<"/cartoes/[id]/editar">) {
   return (
     <Suspense

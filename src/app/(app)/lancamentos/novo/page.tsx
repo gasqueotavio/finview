@@ -10,8 +10,6 @@ import { hojeEmBrasilia } from "@/shared/formato";
 import { iaConfigurada } from "@/modules/leitura-ia/server";
 import { NovoGasto } from "@/modules/lancamentos/ui/novo-gasto";
 
-export const metadata = { title: "Novo gasto · FinView" };
-
 export default function NovoGastoPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">

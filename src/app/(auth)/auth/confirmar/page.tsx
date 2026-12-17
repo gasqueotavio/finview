@@ -1,8 +1,6 @@
 import { Suspense } from "react";
 import { Button } from "@/shared/ui/button";
 
-export const metadata = { title: "Confirmar · FinView" };
-
 // Destino do link do e-mail (via GET /auth/confirm). O link só é usado quando a pessoa clica:
 // o pré-carregamento de links do Outlook/Gmail/WhatsApp abre a página, mas não clica.
 export default function ConfirmarPage({ searchParams }: PageProps<"/auth/confirmar">) {

@@ -8,8 +8,6 @@ import { obterRenda } from "@/modules/renda/server";
 import { formatarData } from "@/shared/formato";
 import { FormEditarRenda } from "@/modules/renda/ui/form-editar-renda";
 
-export const metadata = { title: "Editar renda · FinView" };
-
 export default function EditarRendaPage({ params }: PageProps<"/renda/[id]/editar">) {
   return (
     <Suspense

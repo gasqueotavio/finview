@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { Documento } from "@/app/(legal)/documento";
 
-export const metadata = { title: "Política de Privacidade · FinView" };
-
 const CONTATO = "otavioscamattig@gmail.com";
 
 export default function PrivacidadePage() {

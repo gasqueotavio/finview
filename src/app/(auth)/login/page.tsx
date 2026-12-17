@@ -2,8 +2,6 @@ import { Suspense } from "react";
 import { AvisoTermos, BotaoGoogle, Divisor } from "@/modules/auth/ui/botao-google";
 import { LoginForm } from "@/modules/auth/ui/form-login";
 
-export const metadata = { title: "Entrar · FinView" };
-
 const ERROS: Record<string, React.ReactNode> = {
   google: (
     <>

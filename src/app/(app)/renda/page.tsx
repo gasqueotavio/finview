@@ -9,8 +9,6 @@ import type { Renda } from "@/modules/renda";
 import { formatarData } from "@/shared/formato";
 import { cn } from "@/shared/utils";
 
-export const metadata = { title: "Renda · FinView" };
-
 export default function RendaPage() {
   return (
     <div className="flex flex-col gap-8">

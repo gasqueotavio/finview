@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { ChevronLeft, ChevronRight, CircleCheck, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, CircleCheck } from "lucide-react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { listarCategorias } from "@/modules/categorias/server";
 import { listarCartoes } from "@/modules/cartoes/server";
@@ -19,8 +19,6 @@ import { GastosPorCategoria } from "@/modules/lancamentos/ui/gastos-categoria";
 import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
 import type { CartaoResumido } from "@/modules/lancamentos/ui/folha-fatura";
 import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
-
-export const metadata = { title: "Início · FinView" };
 
 const nomeDoMes = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 const nomeDoMesAno = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -150,10 +148,6 @@ function SeletorDeMes({ referencia, rotulo, mesAtual }: { referencia: string; ro
             Hoje
           </Link>
         )}
-        {/* No celular o histórico não está na barra de baixo: o acesso é por aqui. */}
-        <Link href="/lancamentos" aria-label="Histórico e busca" title="Histórico e busca" className={`${botao} mr-1 md:hidden`}>
-          <Search className="size-4" />
-        </Link>
         <Link href={`?mes=${anterior}`} aria-label="Mês anterior" className={botao} scroll={false}>
           <ChevronLeft className="size-4" />
         </Link>

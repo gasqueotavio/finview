@@ -12,8 +12,6 @@ import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
 import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
-export const metadata = { title: "Minha conta · FinView" };
-
 const botaoSecundario =
   "inline-flex h-9 w-fit items-center gap-2 rounded-md border bg-card px-3 text-sm font-medium transition-colors hover:bg-muted";
 

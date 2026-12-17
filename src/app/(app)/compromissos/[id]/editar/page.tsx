@@ -9,8 +9,6 @@ import { listarCartoes } from "@/modules/cartoes/server";
 import { obterCompromisso } from "@/modules/compromissos/server";
 import { FormEditarCompromisso } from "@/modules/compromissos/ui/form-editar-compromisso";
 
-export const metadata = { title: "Editar compromisso · FinView" };
-
 export default function EditarCompromissoPage({ params }: PageProps<"/compromissos/[id]/editar">) {
   return (
     <Suspense

@@ -10,8 +10,6 @@ import { hojeEmBrasilia } from "@/shared/formato";
 import { cn } from "@/shared/utils";
 import { Linha, Tabela, type Cat } from "@/modules/compromissos/ui/tabela";
 
-export const metadata = { title: "Compromissos · FinView" };
-
 export default function CompromissosPage() {
   return (
     <div className="flex flex-col gap-8">
@@ -76,7 +74,11 @@ async function Conteudo() {
       </dl>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[15px] font-semibold">Ativos</h2>
+        <h2 className="text-[15px] font-semibold">
+          Ativos
+          {/* No celular o indicador "Ativos" não cabe ao lado dos valores: a contagem fica no título. */}
+          <span className="font-normal text-muted-foreground md:hidden"> · {ativos.length}</span>
+        </h2>
         <Tabela>
           {ativos.map((c) => (
             <Linha key={c.id} c={c} categoria={c.categoriaId ? categorias.get(c.categoriaId) : undefined} hoje={hoje} />

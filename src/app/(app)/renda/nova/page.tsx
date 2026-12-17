@@ -5,8 +5,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { FormRenda } from "@/modules/renda/ui/form-renda";
 
-export const metadata = { title: "Nova renda · FinView" };
-
 export default function NovaRendaPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">

@@ -11,8 +11,6 @@ import { FiltrosHistoricoForm } from "@/modules/lancamentos/ui/filtros-historico
 import { ListaHistorico } from "@/modules/lancamentos/ui/lista-historico";
 import type { CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
 
-export const metadata = { title: "Histórico · FinView" };
-
 export default function HistoricoPage({ searchParams }: PageProps<"/lancamentos">) {
   return (
     <div className="flex flex-col gap-8">
