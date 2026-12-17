@@ -12,6 +12,8 @@ pedido. Valores, descrições, categorias e comprovantes das pessoas nunca apare
   em `public.administradores` **e** passou pela verificação em duas etapas nesta sessão (`aal2`). Sem isso, "Acesso negado".
 - Entrar é com a conta Google (a mesma do FinView) e o código do app autenticador. A sessão dura até 8 horas depois
   do código.
+- Entradas no painel (entrou, código errado, conta recusada) vão para o registro de segurança do FinView pela função
+  `registrar_evento_painel` (migration 31), que só grava eventos da própria conta, com limite de frequência.
 - Cada ação pede um motivo e fica em `auditoria_admin` (quem fez, em qual conta, quando e por quê). Excluir pede o e-mail
   da conta digitado. Não dá para agir na própria conta nem na de outro administrador.
 - Visual: os mesmos tokens, fontes (IBM Plex) e componentes do FinView, copiados para `src/app/globals.css` e

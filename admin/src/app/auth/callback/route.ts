@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { registrarNoPainel } from "@/lib/registro";
 import { criarCliente } from "@/lib/supabase";
 
 // Volta do Google: troca o código pela sessão e segue para o código do app autenticador.
@@ -17,6 +18,7 @@ export async function GET(request: NextRequest) {
   // O painel exige o app autenticador: sem ele, nem continua.
   const temFator = (data.user.factors ?? []).some((f) => f.factor_type === "totp" && f.status === "verified");
   if (!temFator) {
+    await registrarNoPainel(supabase, "painel_recusado");
     await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     return para("/entrar?motivo=sem-duas-etapas");
   }

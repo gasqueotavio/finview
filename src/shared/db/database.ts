@@ -1205,6 +1205,7 @@ export type Database = {
         }
         Returns: string
       }
+      registrar_evento_painel: { Args: { p_tipo: string }; Returns: undefined }
       registrar_evento_seguranca: {
         Args: { p_email?: string; p_tipo: string; p_user?: string }
         Returns: undefined

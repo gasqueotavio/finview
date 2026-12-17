@@ -176,3 +176,48 @@ describe("ações do painel", () => {
     expect(auditoria.at(-1)?.acao).toBe("excluir_conta");
   });
 });
+
+describe("entradas no painel no registro de segurança", () => {
+  // ALVO foi excluída acima: aqui entra uma conta nova, com duas etapas, que não é administradora.
+  const OUTRA = "44444444-4444-4444-4444-444444444444";
+  beforeAll(async () => {
+    await banco.db.exec(`
+      insert into auth.users (id, email) values ('${OUTRA}', 'outra@exemplo.com');
+      insert into auth.mfa_factors (user_id, status) values ('${OUTRA}', 'verified');
+    `);
+  });
+
+  const registrar = (user: string | null, tipo: string | null, aal: "aal1" | "aal2" = "aal1") =>
+    banco.como(user ? "authenticated" : "anon", user, "select public.registrar_evento_painel($1)", [tipo], { aal });
+  const eventosDe = async (user: string) =>
+    (await comoAdmin<{ tipo: string }>("select tipo from public.admin_eventos($1)", [user])).map((e) => e.tipo);
+
+  it("a própria sessão registra código errado e recusa, mesmo antes do segundo fator", async () => {
+    await registrar(OUTRA, "painel_codigo_falhou");
+    await registrar(OUTRA, "painel_recusado", "aal2");
+    expect(await eventosDe(OUTRA)).toEqual(expect.arrayContaining(["painel_codigo_falhou", "painel_recusado"]));
+  });
+
+  it("'entrou' só vale para administrador com o segundo fator", async () => {
+    await expect(registrar(OUTRA, "painel_entrou", "aal2")).rejects.toThrow("Acesso negado");
+    await expect(registrar(ADMIN, "painel_entrou", "aal1")).rejects.toThrow("Acesso negado");
+    await registrar(ADMIN, "painel_entrou", "aal2");
+    expect(await eventosDe(ADMIN)).toContain("painel_entrou");
+  });
+
+  it("só os tipos do painel, e nunca sem sessão", async () => {
+    await expect(registrar(COMUM, "login")).rejects.toThrow("Tipo de evento inválido");
+    await expect(registrar(COMUM, null)).rejects.toThrow("Tipo de evento inválido");
+    await expect(registrar(null, "painel_recusado")).rejects.toThrow(/permission denied/);
+  });
+
+  it("passado o limite, ignora sem erro", async () => {
+    for (let i = 0; i < 25; i++) await registrar(COMUM, "painel_codigo_falhou");
+    expect((await eventosDe(COMUM)).filter((t) => t === "painel_codigo_falhou")).toHaveLength(20);
+  });
+
+  it("códigos errados no painel contam nos logins falhos do resumo", async () => {
+    const [{ admin_resumo: resumo }] = await comoAdmin<{ admin_resumo: Record<string, number> }>("select public.admin_resumo()");
+    expect(resumo.logins_falhos_24h).toBeGreaterThanOrEqual(21);
+  });
+});
