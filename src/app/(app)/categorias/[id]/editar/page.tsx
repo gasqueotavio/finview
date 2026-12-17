@@ -7,8 +7,6 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { obterCategoria } from "@/modules/categorias/server";
 import { FormCategoria } from "@/modules/categorias/ui/form-categoria";
 
-export const metadata = { title: "Editar categoria · FinView" };
-
 export default function EditarCategoriaPage({ params }: PageProps<"/categorias/[id]/editar">) {
   return (
     <Suspense

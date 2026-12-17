@@ -15,7 +15,7 @@ export default function ErroGlobal({ error, retry }: { error: unknown; retry: ()
   return (
     <html lang="pt-BR" className={cn("h-full antialiased", plexSans.variable, plexMono.variable)}>
       <body className="flex min-h-full flex-col">
-        <title>Algo deu errado · FinView</title>
+        <title>FinView</title>
         <main className="flex min-h-dvh flex-1 flex-col px-5 py-6 md:px-10">
           <Marca />
           <div className="mx-auto flex w-full max-w-md flex-1 items-center">

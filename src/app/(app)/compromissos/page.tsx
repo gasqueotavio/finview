@@ -10,8 +10,6 @@ import { hojeEmBrasilia } from "@/shared/formato";
 import { cn } from "@/shared/utils";
 import { Linha, Tabela, type Cat } from "@/modules/compromissos/ui/tabela";
 
-export const metadata = { title: "Compromissos · FinView" };
-
 export default function CompromissosPage() {
   return (
     <div className="flex flex-col gap-8">

@@ -7,8 +7,6 @@ import { listarCartoes } from "@/modules/cartoes/server";
 import type { Cartao } from "@/modules/cartoes";
 import { cn } from "@/shared/utils";
 
-export const metadata = { title: "Cartões · FinView" };
-
 export default function CartoesPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">

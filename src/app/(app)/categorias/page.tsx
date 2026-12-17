@@ -8,8 +8,6 @@ import { listarCategorias } from "@/modules/categorias/server";
 import type { Categoria } from "@/modules/categorias";
 import { cn } from "@/shared/utils";
 
-export const metadata = { title: "Categorias · FinView" };
-
 export default function CategoriasPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">

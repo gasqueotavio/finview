@@ -8,8 +8,6 @@ import { obterCicloAnual } from "@/modules/compromissos/server";
 import { formatarData, formatarMoeda } from "@/shared/formato";
 import { FormPlanoAno } from "@/modules/compromissos/ui/form-plano-ano";
 
-export const metadata = { title: "Planejar conta anual · FinView" };
-
 const paramsSchema = z.object({ id: z.uuid(), ano: z.coerce.number().int().min(2000).max(2200) });
 
 export default function PlanejarAnoPage({ params }: PageProps<"/compromissos/[id]/ano/[ano]">) {

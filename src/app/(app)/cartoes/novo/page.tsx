@@ -1,8 +1,6 @@
 import { Cabecalho } from "@/shared/componentes/cabecalho";
 import { FormCartao } from "@/modules/cartoes/ui/form-cartao";
 
-export const metadata = { title: "Novo cartão · FinView" };
-
 export default function NovoCartaoPage() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">

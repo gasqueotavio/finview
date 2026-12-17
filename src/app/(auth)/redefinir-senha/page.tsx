@@ -6,8 +6,6 @@ import { FormNovaSenha } from "@/modules/auth/ui/form-redefinir-senha";
 import { COOKIE_RECUPERACAO, marcaDeRecuperacaoValida } from "@/modules/auth/server";
 import { createClient } from "@/shared/db/server";
 
-export const metadata = { title: "Criar nova senha · FinView" };
-
 export default function RedefinirSenhaPage() {
   return (
     <>

@@ -20,8 +20,6 @@ import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/li
 import type { CartaoResumido } from "@/modules/lancamentos/ui/folha-fatura";
 import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
 
-export const metadata = { title: "Início · FinView" };
-
 const nomeDoMes = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 const nomeDoMesAno = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
 

@@ -9,8 +9,6 @@ import { modelosCadastrados } from "@/modules/compromissos/server";
 import { Catalogo } from "@/modules/compromissos/ui/catalogo-modelos";
 import { FormCompromisso } from "@/modules/compromissos/ui/form-compromisso";
 
-export const metadata = { title: "Novo compromisso · FinView" };
-
 export default function NovoCompromissoPage({ searchParams }: PageProps<"/compromissos/novo">) {
   return (
     <Suspense fallback={<Esqueleto />}>
