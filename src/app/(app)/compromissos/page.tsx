@@ -76,7 +76,11 @@ async function Conteudo() {
       </dl>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[15px] font-semibold">Ativos</h2>
+        <h2 className="text-[15px] font-semibold">
+          Ativos
+          {/* No celular o indicador "Ativos" não cabe ao lado dos valores: a contagem fica no título. */}
+          <span className="font-normal text-muted-foreground md:hidden"> · {ativos.length}</span>
+        </h2>
         <Tabela>
           {ativos.map((c) => (
             <Linha key={c.id} c={c} categoria={c.categoriaId ? categorias.get(c.categoriaId) : undefined} hoje={hoje} />

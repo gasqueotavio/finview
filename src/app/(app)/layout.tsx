@@ -58,7 +58,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         </main>
       </div>
 
-      <NavegacaoInferior />
+      <NavegacaoInferior acaoSair={sair} />
     </div>
   );
 }
