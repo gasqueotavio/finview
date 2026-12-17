@@ -11,8 +11,6 @@ Ao concluir um item, marque `[x]`, anote o PR e mova-o para "Concluído".
 
 Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos lotes 1 a 4:
 
-- [ ] **Dígito verificador** da linha digitável do boleto e CRC do Pix copia-e-cola. Hoje só o formato é conferido;
-      validar o DV exige cuidado para não recusar código válido.
 - [ ] **Envio duplicado de lembrete** se dois disparos do cron rodarem ao mesmo tempo (falta uma trava por envio).
 - [ ] **Cartão, casos de borda:** fechamento em dia que não existe em fevereiro, fatura que vence no mesmo dia em que
       fecha e fatura de valor zero.
@@ -48,6 +46,9 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 ## Concluído
 
+- [x] **Dígito verificador** do boleto (linha digitável e código de barras, bancário e de arrecadação) e CRC do Pix
+      copia e cola, em `modules/lancamentos/codigo-pagamento.ts`. Na dúvida aceita (arrecadação fora do padrão, CRC do
+      Pix com acento calculado em UTF-8 ou por caractere); conferido com exemplos públicos. PR #35.
 - [x] **Login no painel no registro de segurança** (entrou, código errado e conta recusada, pela função
       `registrar_evento_painel`, sem a chave secreta; códigos errados no painel contam nos logins falhos do resumo).
       Migration 31. PR #34.
