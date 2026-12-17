@@ -19,13 +19,6 @@ Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos
 - [ ] **Compromissos no cartão criados antes da migration 22** não têm `data_cobranca`; conferir se algum ainda existe
       e preencher.
 
-Erros antigos vistos no teste da proteção da conta (17/12/2026):
-
-- [ ] **Minha conta: erro de hidratação (React #418)** no seletor de moeda. A lista vem do `Intl`, e o Node conhece moedas
-      que o navegador não conhece (SLE, XCG, ZWG). Montar a lista no servidor e passar pronta para o componente.
-- [ ] **`Date.now()` durante o prerender** no log do servidor, em todas as telas logadas: vem do cliente do Supabase
-      (`_emitInitialSession`). As telas funcionam; falta ver se enche o monitoramento de erros.
-
 Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 
 - [ ] **Ligar a CSP de verdade.** Ela está só observando. Com o PR em produção, abrir o console do navegador e usar
@@ -42,8 +35,6 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
       um procedimento facilitado. A policy de exclusão em `ia_consentimentos` já existe.
 - [ ] **Categoria padrão em texto puro:** `categorias.chave` (`saude`, `pets`...) liga cada gasto ao assunto, mesmo com o
       nome cifrado. Trocar por um HMAC por usuário (mexe na criação das categorias, no catálogo e na leitura com IA).
-- [ ] **Exigir a confirmação também no banco:** a senha para excluir a conta é conferida no servidor do app; a função
-      `excluir_minha_conta` ainda aceita qualquer sessão válida chamada direto pela API do Supabase.
 - [ ] **Sessão mais curta:** o cookie dura até 400 dias (padrão do Supabase). Decidir um prazo de inatividade.
 - [ ] **Fora do código:** verificação em duas etapas nas contas do Supabase, Vercel, GitHub e Google; cópia da
       `FINVIEW_ENCRYPTION_KEY` num gerenciador de senhas; conferir backup e regras de senha no painel do Supabase;
@@ -57,7 +48,10 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
 ## Concluído
 
 - [x] **Proteção da conta:** sessão fora do alcance do JavaScript (`httpOnly`); senha, ou novo login com Google, para
-      excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. Sem migration. PR a abrir.
+      excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. A exclusão
+      exige login recente também no banco (migration 26, **a aplicar depois do deploy**: antes dele, a versão publicada
+      não conseguiria excluir contas). Corrigidos no caminho: erro de hidratação no seletor de moeda, `Date.now()` no
+      prerender das telas logadas e `npm test` em terminal aberto com `c:` minúsculo. PR a abrir.
 
 - [x] **Boas-vindas no primeiro acesso** (passo a passo animado: o que é o FinView, moeda, rendas, contas fixas,
       notificações, releitura dos Termos/LGPD e resumo para confirmar; moeda da pessoa em todo o app, no push e na

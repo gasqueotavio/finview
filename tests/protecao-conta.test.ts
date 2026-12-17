@@ -13,12 +13,13 @@ const getClaims = vi.fn();
 const entrarComSenha = vi.fn();
 const sairAvulso = vi.fn();
 const rpc = vi.fn();
+const rpcAvulso = vi.fn();
 const sair = vi.fn();
 const gravarCookie = vi.fn();
 
 vi.mock("@/shared/db/server", () => ({ createClient: async () => ({ auth: { getClaims, signOut: sair }, rpc }) }));
 vi.mock("@/shared/db/publico", () => ({
-  createPublicClient: () => ({ auth: { signInWithPassword: entrarComSenha, signOut: sairAvulso } }),
+  createPublicClient: () => ({ auth: { signInWithPassword: entrarComSenha, signOut: sairAvulso }, rpc: rpcAvulso }),
 }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ set: gravarCookie }) }));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
@@ -47,16 +48,26 @@ beforeAll(() => {
 beforeEach(() => {
   vi.clearAllMocks();
   rpc.mockResolvedValue({ error: null });
+  rpcAvulso.mockResolvedValue({ error: null });
 });
 
 describe("excluir a conta", () => {
-  it("com a senha certa, apaga e encerra a sessão aberta só para conferir", async () => {
+  it("com a senha certa, apaga usando a sessão que acabou de entrar", async () => {
     logado(["email"]);
     entrarComSenha.mockResolvedValue({ data: { user: { id: DONO } }, error: null });
     await expect(excluirConta({}, formulario({ confirmacao: "excluir", senha: "certa", captchaToken: "t" }))).rejects.toThrow("redirect:/login?conta=excluida");
     expect(entrarComSenha).toHaveBeenCalledWith({ email: "ana@exemplo.com", password: "certa", options: { captchaToken: "t" } });
+    expect(rpcAvulso).toHaveBeenCalledWith("excluir_minha_conta");
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it("se o banco recusar, avisa e encerra a sessão aberta só para conferir", async () => {
+    logado(["email"]);
+    entrarComSenha.mockResolvedValue({ data: { user: { id: DONO } }, error: null });
+    rpcAvulso.mockResolvedValue({ error: { message: "x" } });
+    expect((await excluirConta({}, formulario({ confirmacao: "EXCLUIR", senha: "certa" }))).mensagem).toContain("Não foi possível");
     expect(sairAvulso).toHaveBeenCalledWith({ scope: "local" });
-    expect(rpc).toHaveBeenCalledWith("excluir_minha_conta");
+    expect(sair).not.toHaveBeenCalled();
   });
 
   it("com a senha errada ou sem senha, não apaga nada", async () => {
@@ -64,6 +75,7 @@ describe("excluir a conta", () => {
     entrarComSenha.mockResolvedValue({ data: { user: null }, error: { code: "invalid_credentials" } });
     expect(await excluirConta({}, formulario({ confirmacao: "EXCLUIR", senha: "errada" }))).toEqual({ mensagem: "Senha incorreta." });
     expect(await excluirConta({}, formulario({ confirmacao: "EXCLUIR" }))).toEqual({ mensagem: "Digite sua senha." });
+    expect(rpcAvulso).not.toHaveBeenCalled();
     expect(rpc).not.toHaveBeenCalled();
   });
 
@@ -94,6 +106,7 @@ describe("baixar os dados", () => {
 
     entrarComSenha.mockResolvedValue({ data: { user: { id: DONO } }, error: null });
     expect(await liberarExportacao({}, formulario({ senha: "certa" }))).toEqual({ liberado: true });
+    expect(sairAvulso).toHaveBeenCalledWith({ scope: "local" });
     const [, valor, opcoes] = gravarCookie.mock.calls[0];
     expect(liberacaoValida(valor, DONO)).toBe(true);
     expect(opcoes).toMatchObject({ httpOnly: true, sameSite: "strict" });

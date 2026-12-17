@@ -5,6 +5,7 @@ import { ArrowUpRight, CreditCard, LogOut, Tags } from "lucide-react";
 import { confirmarComGoogle, sair } from "@/modules/auth/acoes";
 import { GrupoFormulario } from "@/shared/componentes/campos";
 import { Skeleton } from "@/shared/ui/skeleton";
+import { outrasMoedas } from "@/shared/moeda";
 import { getUsuario } from "@/shared/sessao";
 import { obterLembretes } from "@/modules/notificacoes/server";
 import { Agenda } from "@/modules/notificacoes/ui/agenda";
@@ -156,5 +157,5 @@ async function Lembretes() {
 
 async function Moeda() {
   await connection();
-  return <TrocarMoeda moeda={await obterMoeda()} />;
+  return <TrocarMoeda moeda={await obterMoeda()} outras={outrasMoedas()} />;
 }

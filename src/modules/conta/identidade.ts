@@ -1,5 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/shared/db/database";
 import { createPublicClient } from "@/shared/db/publico";
 import { createClient } from "@/shared/db/server";
 import { entrouComGoogleAgora, metodoDe, type MetodoConfirmacao } from "./login-recente";
@@ -13,6 +15,7 @@ async function sessaoAtual() {
   if (error || !data?.claims) redirect("/login");
   const { sub, email, app_metadata, amr } = data.claims;
   return {
+    supabase: supabase as SupabaseClient<Database>,
     id: sub,
     email: String(email ?? ""),
     metodo: metodoDe(app_metadata?.providers),
@@ -28,12 +31,21 @@ export async function obterConfirmacao(): Promise<Confirmacao> {
   return { metodo, googleRecente };
 }
 
+export type IdentidadeConfirmada = {
+  userId: string;
+  /** Cliente com a sessão que acabou de entrar: é a que o banco aceita para excluir a conta. */
+  supabase: SupabaseClient<Database>;
+  /** Encerra a sessão aberta só para conferir a senha. Chame sempre que a conta continuar existindo. */
+  encerrar: () => Promise<void>;
+};
+
 /** Confere a senha (ou o login recente com Google). */
-export async function confirmarIdentidade(formData: FormData): Promise<{ userId: string } | { mensagem: string }> {
+export async function confirmarIdentidade(formData: FormData): Promise<IdentidadeConfirmada | { mensagem: string }> {
   const sessao = await sessaoAtual();
 
   if (sessao.metodo === "google") {
-    return sessao.googleRecente ? { userId: sessao.id } : { mensagem: "Para continuar, entre de novo com o Google." };
+    if (!sessao.googleRecente) return { mensagem: "Para continuar, entre de novo com o Google." };
+    return { userId: sessao.id, supabase: sessao.supabase, encerrar: async () => {} };
   }
 
   const senha = formData.get("senha");
@@ -56,7 +68,13 @@ export async function confirmarIdentidade(formData: FormData): Promise<{ userId:
     if (error.code === "invalid_credentials") return { mensagem: "Senha incorreta." };
     return { mensagem: "Não foi possível conferir a senha agora. Tente de novo." };
   }
-  // A conferência abriu uma sessão só dela: encerra (as outras continuam).
-  await avulso.auth.signOut({ scope: "local" });
-  return data.user.id === sessao.id ? { userId: sessao.id } : { mensagem: "Senha incorreta." };
+  // A conferência abriu uma sessão só dela: "local" encerra essa e mantém as outras.
+  const encerrar = async () => {
+    await avulso.auth.signOut({ scope: "local" });
+  };
+  if (data.user.id !== sessao.id) {
+    await encerrar();
+    return { mensagem: "Senha incorreta." };
+  }
+  return { userId: sessao.id, supabase: avulso, encerrar };
 }

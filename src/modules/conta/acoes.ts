@@ -26,14 +26,18 @@ export async function excluirConta(_prev: EstadoExclusao, formData: FormData): P
   const identidade = await confirmarIdentidade(formData);
   if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
 
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("excluir_minha_conta");
-  if (error) return { mensagem: "Não foi possível excluir a conta. Tente novamente." };
+  // Com a sessão que acabou de entrar: o banco também exige login recente (migration 26).
+  const { error } = await identidade.supabase.rpc("excluir_minha_conta");
+  if (error) {
+    await identidade.encerrar();
+    return { mensagem: "Não foi possível excluir a conta. Tente novamente." };
+  }
 
   // Os comprovantes saíram em cascata do banco; os arquivos cifrados saem do Storage agora.
   after(() => apagarArquivosPendentes(5000));
 
   // O usuário já não existe; só limpa os cookies de sessão deste navegador.
+  const supabase = await createClient();
   await supabase.auth.signOut({ scope: "local" });
   redirect("/login?conta=excluida");
 }
@@ -44,6 +48,7 @@ export type EstadoExportacao = { mensagem?: string; liberado?: boolean };
 export async function liberarExportacao(_prev: EstadoExportacao, formData: FormData): Promise<EstadoExportacao> {
   const identidade = await confirmarIdentidade(formData);
   if ("mensagem" in identidade) return { mensagem: identidade.mensagem };
+  await identidade.encerrar();
   (await cookies()).set(COOKIE_EXPORTACAO, criarLiberacao(identidade.userId), opcoesDaLiberacao);
   return { liberado: true };
 }
