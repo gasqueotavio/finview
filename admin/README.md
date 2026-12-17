@@ -10,20 +10,23 @@ pedido. Valores, descrições, categorias e comprovantes das pessoas nunca apare
 - O painel **não tem a chave secreta** do Supabase: usa a chave pública e a sessão de quem entrou, como o app.
 - Quem decide tudo é o banco (migration `20261217000029_painel_admin.sql`): cada função `admin_*` confere se a conta está
   em `public.administradores` **e** passou pela verificação em duas etapas nesta sessão (`aal2`). Sem isso, "Acesso negado".
-- Entrar pede e-mail, senha, captcha e o código do app autenticador. A sessão dura até 8 horas depois do código.
+- Entrar é com a conta Google (a mesma do FinView) e o código do app autenticador. A sessão dura até 8 horas depois
+  do código.
 - Cada ação pede um motivo e fica em `auditoria_admin` (quem fez, em qual conta, quando e por quê). Excluir pede o e-mail
   da conta digitado. Não dá para agir na própria conta nem na de outro administrador.
+- Visual: os mesmos tokens, fontes (IBM Plex) e componentes do FinView, copiados para `src/app/globals.css` e
+  `src/lib/ui.tsx` (o painel é outro app e não importa da raiz). Mudou o tema do FinView? Copie para cá.
 - Cabeçalhos: CSP estrita, `noindex`, sem `Referer`, sem abrir dentro de outro site, cookies `httpOnly` e `SameSite=Strict`.
 
 ## Colocar no ar (Vercel)
 
 1. Na conta da Vercel onde está o FinView: **Add New → Project**, o mesmo repositório, **Root Directory: `admin`**.
-2. Variáveis (as mesmas públicas do FinView): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e
-   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, mais `NEXT_PUBLIC_FINVIEW_URL` (endereço do FinView, para o link de volta).
-   **Não** cadastre a `SUPABASE_SECRET_KEY`.
+2. Variáveis (as mesmas públicas do FinView): `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`,
+   mais `NEXT_PUBLIC_FINVIEW_URL` (endereço do FinView, para o link de volta). **Não** cadastre a `SUPABASE_SECRET_KEY`.
 3. No projeto do FinView na Vercel, cadastre `FINVIEW_URL_ADMIN` com o endereço do painel: o botão "Abrir painel de
    administração" aparece em Minha conta para quem é administrador. Faça um novo deploy do FinView depois.
-4. Na Cloudflare, em Turnstile, acrescente o domínio do painel ao widget do FinView (sem isso o login falha no captcha).
+4. No Supabase, em **Authentication → URL Configuration → Redirect URLs**, acrescente
+   `https://<endereço-do-painel>/auth/callback` (sem isso o Google não volta para o painel).
 5. Ative a verificação em duas etapas na sua conta, em Minha conta, no FinView.
 6. Inclua sua conta como administradora, no SQL Editor do Supabase:
 
