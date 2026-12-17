@@ -51,7 +51,7 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
       excluir a conta e baixar os dados; CSP em modo de observação; `npm audit` zerado. A exclusão
       exige login recente também no banco (migration 26, **a aplicar depois do deploy**: antes dele, a versão publicada
       não conseguiria excluir contas). Corrigidos no caminho: erro de hidratação no seletor de moeda, `Date.now()` no
-      prerender das telas logadas e `npm test` em terminal aberto com `c:` minúsculo. PR a abrir.
+      prerender das telas logadas e `npm test` em terminal aberto com `c:` minúsculo. PR #27.
 
 - [x] **Boas-vindas no primeiro acesso** (passo a passo animado: o que é o FinView, moeda, rendas, contas fixas,
       notificações, releitura dos Termos/LGPD e resumo para confirmar; moeda da pessoa em todo o app, no push e na
