@@ -48,6 +48,13 @@ const LOTE = 150;
 
 export type ResultadoAnexo = { ok: true } | { ok: false; mensagem: string };
 
+/** Tamanho e tipo (pelos primeiros bytes) de um arquivo enviado; null se estiver tudo certo. */
+export async function problemaDoArquivo(arquivo: File): Promise<string | null> {
+  if (arquivo.size > TAMANHO_MAXIMO_COMPROVANTE) return "O arquivo passa de 4 MB. Envie uma foto ou um PDF menor.";
+  const validado = validarArquivo(new Uint8Array(await arquivo.arrayBuffer()), TAMANHO_MAXIMO_COMPROVANTE);
+  return validado.ok ? null : validado.mensagem;
+}
+
 /** Valida, cifra, envia ao Storage e registra. Se o registro falhar, o arquivo enviado é removido. */
 export async function salvarComprovante(
   supabase: Supabase,
@@ -78,11 +85,21 @@ export async function salvarComprovante(
     tamanho: bytes.length,
   });
   if (error) {
-    await supabase.storage.from(BUCKET).remove([caminho]);
+    const { error: erroRemocao } = await supabase.storage.from(BUCKET).remove([caminho]);
+    // Não deu para apagar agora: põe na fila, senão o arquivo cifrado fica no Storage sem registro.
+    if (erroRemocao) await enfileirarParaApagar(caminho);
     const limite = error.message.match(/Limite de \d+ arquivos por (lançamento|conta)/)?.[0];
     return { ok: false, mensagem: limite ? `${limite}.` : "Não foi possível anexar o arquivo." };
   }
   return { ok: true };
+}
+
+async function enfileirarParaApagar(caminho: string) {
+  try {
+    await createAdminClient().from("arquivos_para_apagar").upsert({ caminho }, { onConflict: "caminho", ignoreDuplicates: true });
+  } catch (erro) {
+    console.error("enfileirarParaApagar falhou", { caminho, erro });
+  }
 }
 
 /** Lê e decifra um comprovante do usuário logado (o RLS barra os de outras pessoas). */
@@ -111,20 +128,35 @@ export async function baixarComprovante(supabase: Supabase, id: string, userId: 
  * Nunca lança: é limpeza, não pode derrubar a ação que a chamou.
  */
 export async function apagarArquivosPendentes(limite = 500): Promise<{ apagados: number }> {
+  let apagados = 0;
   try {
     const admin = createAdminClient();
-    const { data, error } = await admin.from("arquivos_para_apagar").select("caminho").order("criado_em").limit(limite);
-    if (error || data.length === 0) return { apagados: 0 };
+    // Em lotes de 100: o delete da fila leva os caminhos na URL, e 500 de uma vez passavam do
+    // tamanho aceito. O erro era ignorado e os mesmos itens voltavam para sempre, travando a fila.
+    while (apagados < limite) {
+      const { data, error } = await admin
+        .from("arquivos_para_apagar")
+        .select("caminho")
+        .order("criado_em")
+        .limit(Math.min(LOTE_FILA, limite - apagados));
+      if (error) throw error;
+      if (data.length === 0) break;
 
-    const caminhos = data.map((a) => a.caminho);
-    // remove() ignora caminhos que já não existem: a fila pode ser processada mais de uma vez.
-    const { error: erroRemocao } = await admin.storage.from(BUCKET).remove(caminhos);
-    if (erroRemocao) return { apagados: 0 };
+      const caminhos = data.map((a) => a.caminho);
+      // remove() ignora caminhos que já não existem: a fila pode ser processada mais de uma vez.
+      const { error: erroRemocao } = await admin.storage.from(BUCKET).remove(caminhos);
+      if (erroRemocao) throw erroRemocao;
+      const { error: erroFila } = await admin.from("arquivos_para_apagar").delete().in("caminho", caminhos);
+      if (erroFila) throw erroFila;
 
-    await admin.from("arquivos_para_apagar").delete().in("caminho", caminhos);
-    return { apagados: caminhos.length };
+      apagados += caminhos.length;
+      if (data.length < LOTE_FILA) break;
+    }
   } catch (erro) {
+    // O que ficou na fila sai na próxima chamada (ou no cron diário).
     console.error("apagarArquivosPendentes falhou", erro);
-    return { apagados: 0 };
   }
+  return { apagados };
 }
+
+const LOTE_FILA = 100;

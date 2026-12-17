@@ -24,7 +24,8 @@ export type FiltrosHistorico = {
 
 type Parametros = Record<string, string | string[] | undefined>;
 
-const data = z.iso.date();
+// Anos de 2000 a 2100: o zod aceita "0000-01-01", que o Postgres recusa (a página caía).
+const data = z.iso.date().refine((d) => d >= "2000-01-01" && d <= "2100-12-31");
 const primeiro = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export function ultimoDiaDoMes(iso: string) {

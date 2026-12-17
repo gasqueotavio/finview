@@ -8,7 +8,8 @@ import { getUsuario } from "@/shared/sessao";
 import { cifrar, cifrarOpcional } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { createClient } from "@/shared/db/server";
-import { apagarArquivosPendentes, salvarComprovante } from "./comprovantes";
+import { apagarArquivosPendentes, problemaDoArquivo, salvarComprovante } from "./comprovantes";
+import { camposDaEdicao } from "./edicao";
 import { diasDoCartao } from "@/modules/cartoes/server";
 import { vencimentoDaCompra } from "@/modules/cartoes";
 import { avulsoSchema, codigoPagamentoSchema, edicaoAvulsoSchema, pagamentoSchema, valorRealSchema } from "./validacoes";
@@ -28,8 +29,10 @@ function valoresDo(formData: FormData) {
 
 export async function pagarLancamento(_prev: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
   await getUsuario();
-  const parsed = pagamentoSchema.safeParse(valoresDo(formData));
-  if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors };
+  // Devolvidos em todo erro: o formulário volta com o que a pessoa digitou, não com o previsto.
+  const valores = valoresDo(formData);
+  const parsed = pagamentoSchema.safeParse(valores);
+  if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors, valores };
 
   const supabase = await createClient();
   const { error } = await supabase.rpc("pagar_lancamento", {
@@ -37,7 +40,7 @@ export async function pagarLancamento(_prev: EstadoAcao, formData: FormData): Pr
     p_valor_pago: parsed.data.valorPago,
     p_data: parsed.data.dataPagamento,
   });
-  if (error) return { mensagem: "Não foi possível registrar o pagamento." };
+  if (error) return { mensagem: "Não foi possível registrar o pagamento.", valores };
 
   refresh();
   return { ok: true };
@@ -45,8 +48,9 @@ export async function pagarLancamento(_prev: EstadoAcao, formData: FormData): Pr
 
 export async function informarValorReal(_prev: EstadoAcao, formData: FormData): Promise<EstadoAcao> {
   await getUsuario();
-  const parsed = valorRealSchema.safeParse(valoresDo(formData));
-  if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors };
+  const valores = valoresDo(formData);
+  const parsed = valorRealSchema.safeParse(valores);
+  if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors, valores };
 
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -55,7 +59,7 @@ export async function informarValorReal(_prev: EstadoAcao, formData: FormData): 
     .eq("id", parsed.data.id)
     .eq("status", "pendente")
     .select("id");
-  if (error || data.length === 0) return { mensagem: "Não foi possível atualizar o valor." };
+  if (error || data.length === 0) return { mensagem: "Não foi possível atualizar o valor.", valores };
 
   refresh();
   return { ok: true };
@@ -114,6 +118,12 @@ export async function criarLancamentoAvulso(_prev: EstadoAcao, formData: FormDat
   if (!parsed.success) return { erros: z.flattenError(parsed.error).fieldErrors, valores };
   const d = parsed.data;
   const arquivo = arquivoDo(formData);
+  // Confere o arquivo ANTES de criar o gasto: se for recusado depois, o gasto criado teria de ser
+  // desfeito, e uma falha nesse desfazer deixaria um gasto sem o anexo (e um duplicado ao repetir).
+  if (arquivo) {
+    const problema = await problemaDoArquivo(arquivo);
+    if (problema) return { erros: { arquivo: [problema] }, valores };
+  }
 
   // No cartão: a data informada é a da compra, e o gasto vence com a fatura em que ela cai.
   let vencimento = d.dataVencimento;
@@ -161,7 +171,7 @@ export async function editarLancamentoAvulso(_prev: EstadoAcao, formData: FormDa
   const supabase = await createClient();
   const { data: atual, error: erroBusca } = await supabase
     .from("lancamentos")
-    .select("status, cartao_id, ajuste_fatura")
+    .select("status, cartao_id, ajuste_fatura, valor, valor_pago, data_vencimento, data_pagamento")
     .eq("id", d.id)
     .eq("tipo", "avulso")
     .single();
@@ -178,20 +188,29 @@ export async function editarLancamentoAvulso(_prev: EstadoAcao, formData: FormDa
     noCartao = { cartao_id: atual.cartao_id, data_compra: d.data, data_vencimento: vencimentoDaCompra(d.data, dias) };
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("lancamentos")
     .update({
       descricao_enc: cifrar(d.descricao, usuario.id),
       observacao_enc: cifrarOpcional(d.observacao, usuario.id),
       categoria_id: d.categoriaId ?? null,
-      valor: d.valor,
-      data_vencimento: d.data,
-      ...(atual.status === "pago" && { valor_pago: d.valor, data_pagamento: d.data }),
+      ...camposDaEdicao(
+        {
+          status: atual.status,
+          valor: Number(atual.valor),
+          valorPago: atual.valor_pago === null ? null : Number(atual.valor_pago),
+          dataVencimento: atual.data_vencimento,
+          dataPagamento: atual.data_pagamento,
+        },
+        { valor: d.valor, data: d.data },
+      ),
       ...noCartao,
     })
     .eq("id", d.id)
-    .eq("tipo", "avulso");
-  if (error) return { mensagem: "Não foi possível salvar as alterações.", valores };
+    .eq("tipo", "avulso")
+    .select("id");
+  // Sem linha alterada (ex.: excluído noutra aba): não dizer que salvou.
+  if (error || data.length === 0) return { mensagem: "Não foi possível salvar as alterações.", valores };
 
   refresh();
   return { ok: true };

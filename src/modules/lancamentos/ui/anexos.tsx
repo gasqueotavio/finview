@@ -41,7 +41,10 @@ function definirArquivo(input: HTMLInputElement, arquivo: File | null) {
 /** Anexo opcional do formulário de novo gasto. `inicial`: o boleto lido pela IA. */
 export function CampoArquivo({ inicial, erro, destaque }: { inicial?: File | null; erro?: string; destaque?: boolean }) {
   const entrada = useRef<HTMLInputElement>(null);
-  const [arquivo, setArquivo] = useState<File | null>(inicial ?? null);
+  // O boleto lido pela IA pode ter até 5 MB, mas o anexo aceita 4 MB (e a Vercel recusa o envio
+  // acima de 4,5 MB, derrubando o salvamento). Grande demais: não anexa sozinho e avisa.
+  const inicialGrandeDemais = Boolean(inicial && inicial.size > TAMANHO_MAXIMO);
+  const [arquivo, setArquivo] = useState<File | null>(inicialGrandeDemais ? null : (inicial ?? null));
   const [preparando, iniciar] = useTransition();
 
   // O arquivo vive no estado; o input só espelha. Sem lista de dependências de propósito: quando a
@@ -62,7 +65,11 @@ export function CampoArquivo({ inicial, erro, destaque }: { inicial?: File | nul
       htmlFor="arquivo"
       erro={erro}
       destaque={destaque && arquivo === inicial}
-      ajuda="Boleto, recibo ou nota. PDF ou foto, até 4 MB. Fica guardado cifrado."
+      ajuda={
+        inicialGrandeDemais && !arquivo
+          ? `O boleto lido tem ${formatarTamanho(inicial!.size)} e não foi anexado: o limite é 4 MB. Os campos lidos continuam preenchidos.`
+          : "Boleto, recibo ou nota. PDF ou foto, até 4 MB. Fica guardado cifrado."
+      }
     >
       <input
         ref={entrada}

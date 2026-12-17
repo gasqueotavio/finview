@@ -368,14 +368,14 @@ function FormPagar({ l, hoje, aoConcluir }: { l: Lancamento; hoje: string; aoCon
           <InputValor
             id="valorPago"
             name="valorPago"
-            defaultValue={formatarValor(l.valor)}
+            defaultValue={estado.valores?.valorPago ?? formatarValor(l.valor)}
             aria-invalid={Boolean(estado.erros?.valorPago)}
             className={estiloInput}
             autoFocus
           />
         </Campo>
         <Campo rotulo="Data" htmlFor="dataPagamento" erro={estado.erros?.dataPagamento?.[0]}>
-          <CampoData id="dataPagamento" name="dataPagamento" defaultValue={hoje} invalido={Boolean(estado.erros?.dataPagamento)} />
+          <CampoData id="dataPagamento" name="dataPagamento" defaultValue={estado.valores?.dataPagamento ?? hoje} invalido={Boolean(estado.erros?.dataPagamento)} />
         </Campo>
       </div>
       <p className="text-xs text-muted-foreground">Pagou com juros, multa ou desconto? Ajuste o valor que saiu da conta.</p>
@@ -409,7 +409,7 @@ function FormValorReal({ l, aoConcluir }: { l: Lancamento; aoConcluir: () => voi
         <InputValor
           id="valor"
           name="valor"
-          defaultValue={formatarValor(l.valor)}
+          defaultValue={estado.valores?.valor ?? formatarValor(l.valor)}
           aria-invalid={Boolean(estado.erros?.valor)}
           className={estiloInput}
           autoFocus
