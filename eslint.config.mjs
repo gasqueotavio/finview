@@ -35,6 +35,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Skills de terceiros (qa-skills); não são código do app.
     ".claude/**",
+    // Painel de administração: app separado, com as próprias dependências e checagens.
+    "admin/**",
   ]),
 ]);
 

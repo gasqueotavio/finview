@@ -1,0 +1,44 @@
+# FinView · Administração
+
+Painel separado do FinView, para hospedar em outro endereço. Mostra só dados operacionais (contas, cadastros por dia,
+último acesso, quem usa duas etapas, uso da leitura com IA, saúde das tarefas e erros, eventos de segurança) e faz quatro
+ações de suporte: desligar a verificação em duas etapas, bloquear e desbloquear, encerrar sessões e excluir a conta a
+pedido. Valores, descrições, categorias e comprovantes das pessoas nunca aparecem.
+
+## Como a segurança funciona
+
+- O painel **não tem a chave secreta** do Supabase: usa a chave pública e a sessão de quem entrou, como o app.
+- Quem decide tudo é o banco (migration `20261217000029_painel_admin.sql`): cada função `admin_*` confere se a conta está
+  em `public.administradores` **e** passou pela verificação em duas etapas nesta sessão (`aal2`). Sem isso, "Acesso negado".
+- Entrar pede e-mail, senha, captcha e o código do app autenticador. A sessão dura até 8 horas depois do código.
+- Cada ação pede um motivo e fica em `auditoria_admin` (quem fez, em qual conta, quando e por quê). Excluir pede o e-mail
+  da conta digitado. Não dá para agir na própria conta nem na de outro administrador.
+- Cabeçalhos: CSP estrita, `noindex`, sem `Referer`, sem abrir dentro de outro site, cookies `httpOnly` e `SameSite=Strict`.
+
+## Colocar no ar (Vercel)
+
+1. Na conta da Vercel onde está o FinView: **Add New → Project**, o mesmo repositório, **Root Directory: `admin`**.
+2. Variáveis (as mesmas públicas do FinView): `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e
+   `NEXT_PUBLIC_TURNSTILE_SITE_KEY`. **Não** cadastre a `SUPABASE_SECRET_KEY`.
+3. Na Cloudflare, em Turnstile, acrescente o domínio do painel ao widget do FinView (sem isso o login falha no captcha).
+4. Ative a verificação em duas etapas na sua conta, em Minha conta, no FinView.
+5. Inclua sua conta como administradora, no SQL Editor do Supabase:
+
+   ```sql
+   insert into public.administradores (user_id)
+   select id from auth.users where email = 'seu-email@exemplo.com';
+   ```
+
+   Para tirar alguém: `delete from public.administradores where user_id = '...';`
+
+## Rodando localmente
+
+```bash
+cd admin
+npm install
+cp .env.example .env.local   # preencha com os valores públicos
+npm run dev                  # http://localhost:3100
+```
+
+Checagens: `npm run typecheck` e `npm run build`. As regras do banco são testadas no FinView
+(`tests/painel-admin-banco.test.ts`, com `npm test` na raiz).

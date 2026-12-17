@@ -16,11 +16,25 @@ export const USUARIO_2 = "22222222-2222-2222-2222-222222222222";
  */
 export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
   const db = new PGlite();
-  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users, auth.mfa_factors, auth.uid() e auth.jwt().
+  // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users, auth.sessions,
+  // auth.mfa_factors, auth.uid() e auth.jwt().
   await db.exec(`
     create role anon; create role authenticated; create role service_role bypassrls;
     create schema auth;
-    create table auth.users (id uuid primary key);
+    create table auth.users (
+      id uuid primary key,
+      email text,
+      created_at timestamptz not null default now(),
+      last_sign_in_at timestamptz,
+      email_confirmed_at timestamptz,
+      banned_until timestamptz,
+      raw_app_meta_data jsonb not null default '{}'
+    );
+    create table auth.sessions (
+      id uuid primary key default gen_random_uuid(),
+      user_id uuid not null references auth.users (id) on delete cascade,
+      not_after timestamptz
+    );
     create table auth.mfa_factors (
       id uuid primary key default gen_random_uuid(),
       user_id uuid not null references auth.users (id) on delete cascade,
@@ -33,7 +47,7 @@ export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
     grant usage on schema public, auth to authenticated, anon, service_role;
     grant execute on function auth.uid(), auth.jwt() to authenticated, anon, service_role;
     alter default privileges in schema public grant all on tables to authenticated, anon, service_role;
-    insert into auth.users values ('${USUARIO_1}'), ('${USUARIO_2}');
+    insert into auth.users (id, email) values ('${USUARIO_1}', 'um@exemplo.com'), ('${USUARIO_2}', 'dois@exemplo.com');
   `);
   // pg_cron e o schema storage do Supabase não existem no PGlite.
   const arquivos = readdirSync(PASTA)

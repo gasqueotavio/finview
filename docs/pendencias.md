@@ -26,8 +26,12 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
       "Content-Security-Policy", trocar `CSP_SO_OBSERVA` para `false` em `src/shared/csp.ts`.
 - [ ] **Avisar por e-mail** quando a verificação em duas etapas for ativada, desativada ou desligada pelo código de
       recuperação. Precisa de um envio de e-mail próprio (hoje só o Supabase envia).
-- [ ] **Roteiro para quem perdeu o celular e o código de recuperação:** só o dono do FinView consegue desligar (painel do
-      Supabase, Authentication > Users). Definir como confirmar que o pedido é mesmo da pessoa.
+- [ ] **Roteiro para quem perdeu o celular e o código de recuperação:** o painel de administração desliga (fica na
+      auditoria). Falta definir como confirmar que o pedido é mesmo da pessoa.
+- [ ] **Painel de administração no ar:** importar `admin/` na Vercel (Root Directory `admin`), liberar o domínio no
+      widget do Turnstile e incluir a conta do dono em `public.administradores` (passo a passo em `admin/README.md`).
+- [ ] **Login no painel não entra no registro de segurança** (o painel não tem a chave secreta). As ações ficam na
+      auditoria; tentativas erradas de entrar no painel, não.
 - [ ] **Gemini no plano pago.** No gratuito, o Google pode usar o conteúdo dos boletos (nome, endereço). Depois de
       trocar, atualizar a seção 6 da Política e o aviso da primeira leitura.
 - [ ] **Lembrete sem nome e valor por padrão** para contas novas (`mostrar_detalhes` nasce `true`; aparece na tela
@@ -47,6 +51,10 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
   fazer. Se a chave vazar, não há como trocá-la sem perder os textos cifrados; guarde-a só no `.env.local` e na Vercel.
 
 ## Concluído
+
+- [x] **Painel de administração** (app separado em `admin/`: visão geral, contas, segurança, auditoria e saúde; desligar
+      duas etapas, bloquear, encerrar sessões e excluir a pedido, com motivo e auditoria; exige duas etapas; registro de
+      segurança no app). Migration 29 aplicada. PR #?.
 
 - [x] **Verificação em duas etapas** (app autenticador, opcional, em Minha conta; código de recuperação; exigida no
       banco para quem ativou; também pedida para trocar a senha, excluir a conta e baixar os dados; migrations 27 e 28

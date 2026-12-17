@@ -60,6 +60,10 @@ export async function exportarMeusDados() {
   // Avisos enviados: a tabela é só do servidor (o RLS não deixa o usuário ler). Busca com a chave
   // de serviço, sempre filtrando pelo id de quem está logado.
   const admin = createAdminClient();
+  // Eventos de segurança (logins, troca de senha...): também só do servidor.
+  const eventosSeguranca = await todas((de, ate) =>
+    admin.from("eventos_seguranca").select("quando, tipo").eq("user_id", usuario.id).order("quando").range(de, ate),
+  );
   const avisosEnviados = await todas((de, ate) =>
     admin
       .from("notificacoes_enviadas")
@@ -141,6 +145,7 @@ export async function exportarMeusDados() {
       aceito_em: a.aceito_em,
     })),
     link_de_agenda: { ativo: agenda !== null, criado_em: agenda?.criado_em ?? null },
+    eventos_de_seguranca: eventosSeguranca.map((e) => ({ quando: e.quando, tipo: e.tipo })),
     avisos_enviados: avisosEnviados.map((a) => ({ lancamento_id: a.lancamento_id, tipo: a.tipo, dia: a.dia })),
     notificacoes: {
       preferencias,

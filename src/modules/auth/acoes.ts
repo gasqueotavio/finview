@@ -15,7 +15,7 @@ import {
   type ResultadoCodigo,
 } from "@/modules/conta/server";
 import { createClient } from "@/shared/db/server";
-import { registrarErro } from "@/modules/monitoramento/server";
+import { registrarErro, registrarEventoSeguranca } from "@/modules/monitoramento/server";
 import { cadastroSchema, esqueciSenhaSchema, loginSchema, novaSenhaSchema } from "./validacoes";
 
 export type EstadoForm = {
@@ -58,6 +58,7 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
 
   if (error) {
     if (error.code === "captcha_failed") return recusaDoCaptcha("/login", error.message);
+    await registrarEventoSeguranca("login_falhou", { email: parsed.data.email });
     // Mensagem genérica para não revelar se o e-mail existe.
     if (error.code === "email_not_confirmed") {
       return { mensagem: "Confirme seu e-mail antes de entrar." };
@@ -65,6 +66,7 @@ export async function entrar(_prev: EstadoForm, formData: FormData): Promise<Est
     return { mensagem: "E-mail ou senha inválidos." };
   }
 
+  await registrarEventoSeguranca("login", { userId: data.user.id });
   // Verificação em duas etapas: antes do código, o banco não deixa ler nem preparar nada.
   if (fatorAtivo(data.user)) redirect("/verificar");
 
@@ -83,7 +85,10 @@ export async function verificarCodigo(_prev: EstadoForm, formData: FormData): Pr
   if (error) redirect("/login");
   const fator = fatorAtivo(data.user);
   const conferido: ResultadoCodigo = fator ? await conferirCodigo(supabase, fator.id, codigo) : { ok: true };
-  if (!conferido.ok) return { mensagem: conferido.mensagem };
+  if (!conferido.ok) {
+    await registrarEventoSeguranca("codigo_falhou", { userId: data.user.id });
+    return { mensagem: conferido.mensagem };
+  }
   redirect(await destinoDepoisDoCodigo(supabase, data.user.id));
 }
 
@@ -93,7 +98,11 @@ export async function usarRecuperacao(_prev: EstadoForm, formData: FormData): Pr
   const { data, error } = await supabase.auth.getUser();
   if (error) redirect("/login");
   const conferido = await desligarComRecuperacao(supabase, formData.get("recuperacao"));
-  if (!conferido.ok) return { mensagem: conferido.mensagem };
+  if (!conferido.ok) {
+    await registrarEventoSeguranca("codigo_falhou", { userId: data.user.id });
+    return { mensagem: conferido.mensagem };
+  }
+  await registrarEventoSeguranca("codigo_recuperacao_usado", { userId: data.user.id });
   const destino = await destinoDepoisDoCodigo(supabase, data.user.id);
   // Minha conta mostra que a verificação está desligada e deixa ativar no celular novo.
   redirect(destino === "/dashboard" ? "/conta" : destino);
@@ -238,6 +247,7 @@ export async function definirNovaSenha(_prev: EstadoForm, formData: FormData): P
     return { mensagem: "Não foi possível trocar a senha. Tente novamente." };
   }
 
+  await registrarEventoSeguranca("senha_trocada", { userId: sessao.claims.sub });
   // Encerra as sessões nos outros aparelhos: quem pediu a troca pode ter perdido o controle da senha antiga.
   await supabase.auth.signOut({ scope: "others" });
   // A marca vale uma troca só.
