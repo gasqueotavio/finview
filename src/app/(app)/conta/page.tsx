@@ -9,6 +9,8 @@ import { getUsuario } from "@/shared/sessao";
 import { obterLembretes } from "@/modules/notificacoes/server";
 import { Agenda } from "@/modules/notificacoes/ui/agenda";
 import { ExcluirConta } from "@/modules/conta/ui/excluir-conta";
+import { TrocarMoeda } from "@/modules/conta/ui/trocar-moeda";
+import { obterMoeda } from "@/modules/conta/server";
 import { SaudeDoSistema } from "@/modules/monitoramento/ui/saude";
 import { Notificacoes } from "@/modules/notificacoes/ui/notificacoes";
 
@@ -48,6 +50,12 @@ export default function ContaPage() {
         >
           <Lembretes />
         </Suspense>
+
+        <GrupoFormulario titulo="Moeda" descricao="Em que moeda os valores aparecem para você.">
+          <Suspense fallback={<Skeleton className="h-10 w-full max-w-sm rounded-md" />}>
+            <Moeda />
+          </Suspense>
+        </GrupoFormulario>
 
         <GrupoFormulario titulo="Organização" descricao="Categorias dos gastos e cartões de crédito com o dia da fatura.">
           <div className="flex flex-wrap gap-2">
@@ -132,4 +140,9 @@ async function Lembretes() {
       </GrupoFormulario>
     </>
   );
+}
+
+async function Moeda() {
+  await connection();
+  return <TrocarMoeda moeda={await obterMoeda()} />;
 }

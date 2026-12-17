@@ -7,6 +7,7 @@ import { getUsuario } from "@/shared/sessao";
 import { cifrar } from "@/shared/crypto";
 import { hojeEmBrasilia } from "@/shared/formato";
 import { createClient } from "@/shared/db/server";
+import { inserirRendaMensal } from "./criacao";
 import { edicaoRecebimentoSchema, edicaoRendaSchema, recebimentoSchema, rendaSchema } from "./validacoes";
 
 export type EstadoRenda = {
@@ -34,26 +35,8 @@ export async function criarRenda(_prev: EstadoRenda, formData: FormData): Promis
 
   const supabase = await createClient();
   if (d.recorrente) {
-    const { data: renda, error } = await supabase
-      .from("rendas")
-      .insert({
-        user_id: usuario.id,
-        descricao_enc: descricaoEnc,
-        valor: d.valor,
-        valor_variavel: d.valorVariavel,
-        dia_recebimento: Number(d.data.slice(8, 10)),
-        inicio: competenciaDe(d.data),
-      })
-      .select("id")
-      .single();
-    if (error) return { mensagem: "Não foi possível salvar a renda.", valores };
-
-    const { error: erroGeracao } = await supabase.rpc("gerar_recebimentos", { p_renda_id: renda.id });
-    if (erroGeracao) {
-      // Sem os recebimentos a renda não aparece em lugar nenhum: desfaz em vez de deixar pela metade.
-      await supabase.from("rendas").delete().eq("id", renda.id);
-      return { mensagem: "Não foi possível salvar a renda.", valores };
-    }
+    const id = await inserirRendaMensal(supabase, usuario.id, d);
+    if (!id) return { mensagem: "Não foi possível salvar a renda.", valores };
   } else {
     const { error } = await supabase.from("recebimentos").insert({
       user_id: usuario.id,

@@ -20,7 +20,8 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { InputValor } from "@/shared/componentes/campo-valor";
 import type { Recebimento, ResumoRenda } from "../dominio";
-import { formatarData, formatarMoeda } from "@/shared/formato";
+import { formatarData } from "@/shared/formato";
+import { useFormatarMoeda } from "@/shared/componentes/moeda";
 import { cn } from "@/shared/utils";
 
 type Props = {
@@ -37,6 +38,7 @@ type Modo = "resumo" | "editar" | "receber";
 const emReais = (n: number) => n.toFixed(2).replace(".", ",");
 
 export function RendaDoMes({ recebimentos, resumo, temRenda, hoje }: Props) {
+  const formatarMoeda = useFormatarMoeda();
   const [, iniciar] = useTransition();
   const [lista, marcarRecebido] = useOptimistic(recebimentos, (atual, id: string) =>
     atual.map((r) => (r.id === id ? { ...r, dataRecebimento: hoje, valorRecebido: r.valor } : r)),

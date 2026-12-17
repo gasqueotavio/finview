@@ -51,6 +51,14 @@ export default function PrivacidadePage() {
           um código derivado dele (hash), nunca o link em si.
         </li>
         <li>
+          <strong>Preferências da conta:</strong> a moeda em que os valores aparecem para você (por exemplo, real ou euro) e
+          quando você concluiu a configuração inicial (boas-vindas).
+        </li>
+        <li>
+          <strong>Registro do seu aceite:</strong> a versão dos Termos de Uso e desta política que você aceitou, quando e onde
+          (no cadastro ou nas boas-vindas).
+        </li>
+        <li>
           <strong>Dados técnicos:</strong> endereço IP, tipo de navegador e horários de acesso, registrados pelos provedores de
           hospedagem e autenticação para segurança e funcionamento do serviço.
         </li>
@@ -76,6 +84,10 @@ export default function PrivacidadePage() {
         <li>
           <strong>Proteger a conta e o serviço</strong> (registros de acesso, prevenção de fraude e abuso): legítimo interesse
           (art. 7º, IX) e segurança do titular.
+        </li>
+        <li>
+          <strong>Guardar o registro do seu aceite</strong> dos Termos de Uso e desta política, para comprovar o que foi
+          combinado: cumprimento de obrigação legal (art. 7º, II) e exercício regular de direitos (art. 7º, VI).
         </li>
         <li>
           <strong>Cumprir obrigações legais</strong> ou atender autoridades, quando exigido: art. 7º, II.

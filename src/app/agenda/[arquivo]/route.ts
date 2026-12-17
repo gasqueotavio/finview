@@ -12,7 +12,12 @@ export async function GET(_request: NextRequest, { params }: RouteContext<"/agen
   if (!token) return new Response("Não encontrado", { status: 404 });
 
   const supabase = createPublicClient();
-  const { data, error } = await supabase.rpc("feed_agenda", { p_token_hash: hashDoToken(token) });
+  const hash = hashDoToken(token);
+  const [{ data, error }, { data: moeda }] = await Promise.all([
+    supabase.rpc("feed_agenda", { p_token_hash: hash }),
+    // Sem a moeda (falha da consulta), os valores saem em reais.
+    supabase.rpc("moeda_da_agenda", { p_token_hash: hash }),
+  ]);
   if (error) return new Response("Erro ao gerar a agenda", { status: 500 });
   // Link trocado/desativado e conta sem lançamentos dão a mesma agenda vazia:
   // a resposta não revela se um token existe.
@@ -29,7 +34,7 @@ export async function GET(_request: NextRequest, { params }: RouteContext<"/agen
       cartao: l.cartao_id && l.cartao_nome_enc ? { id: l.cartao_id, nome: decifrar(l.cartao_nome_enc, l.user_id) } : null,
     })),
   );
-  const ics = gerarIcs(eventos, { siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "" });
+  const ics = gerarIcs(eventos, { siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? "", moeda: moeda ?? undefined });
 
   return new Response(ics, {
     headers: {

@@ -7,6 +7,17 @@
 /** AAAA-MM-DD: a vigência da versão atual. */
 export const VERSAO_POLITICA = "2026-11-30";
 
+/** AAAA-MM-DD: a vigência dos Termos de Uso (src/app/(legal)/termos/page.tsx). */
+export const VERSAO_TERMOS = "2026-10-27";
+
+/**
+ * Campo do user_metadata com o aceite marcado no cadastro (a conta ainda não tem sessão ali,
+ * então não dá para gravar no banco). Nas boas-vindas ele vira um registro em aceites_termos.
+ */
+export const CAMPO_ACEITE_CADASTRO = "termos_aceitos";
+
+export type AceiteCadastro = { termos: string; politica: string; em: string };
+
 export const MUDANCA_POLITICA =
   "Agora, se você anexar um boleto ou comprovante a um gasto, o arquivo fica guardado com criptografia. É opcional: sem anexar, nada muda.";
 

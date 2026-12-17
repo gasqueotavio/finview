@@ -15,11 +15,15 @@ export const loginSchema = z.object({
   senha: z.string().min(1, "Informe a senha"),
 });
 
+export const MENSAGEM_ACEITE = "Para criar a conta, leia e aceite os Termos de Uso e a Política de Privacidade.";
+
 export const cadastroSchema = z
   .object({
     email: z.email("E-mail inválido").trim().toLowerCase(),
     senha: senhaSchema,
     confirmacao: z.string(),
+    // Caixa "Li e aceito" (checkbox nativo: "on" quando marcada, ausente quando não).
+    aceite: z.literal("on", { error: MENSAGEM_ACEITE }),
   })
   .refine((d) => d.senha === d.confirmacao, {
     message: "As senhas não conferem",

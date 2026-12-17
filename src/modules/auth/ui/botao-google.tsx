@@ -4,9 +4,18 @@ import Link from "next/link";
 import { useFormStatus } from "react-dom";
 import { entrarComGoogle } from "../acoes";
 
-export function BotaoGoogle() {
+/**
+ * `podeContinuar`: no cadastro, confere o aceite dos Termos antes de sair para o Google
+ * (devolve false para não enviar; quem chama mostra o motivo).
+ */
+export function BotaoGoogle({ podeContinuar }: { podeContinuar?: () => boolean } = {}) {
   return (
-    <form action={entrarComGoogle}>
+    <form
+      action={entrarComGoogle}
+      onSubmit={(e) => {
+        if (podeContinuar && !podeContinuar()) e.preventDefault();
+      }}
+    >
       <Botao />
     </form>
   );

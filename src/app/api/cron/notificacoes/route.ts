@@ -63,6 +63,10 @@ async function enviarLembretes(hoje: string) {
   const porUsuario = new Map<string, typeof pendentes>();
   for (const p of pendentes) porUsuario.set(p.user_id, [...(porUsuario.get(p.user_id) ?? []), p]);
 
+  // Moeda de cada pessoa, para o valor na notificação (sem perfil: real).
+  const { data: perfis } = await supabase.from("perfis").select("user_id, moeda").in("user_id", [...porUsuario.keys()]);
+  const moedas = new Map((perfis ?? []).map((p) => [p.user_id, p.moeda]));
+
   let enviadas = 0;
   let expiradas = 0;
   let falhas = 0;
@@ -91,7 +95,7 @@ async function enviarLembretes(hoje: string) {
       falhas++;
       continue;
     }
-    const mensagem = montarMensagem(avisos, contas[0].mostrar_detalhes);
+    const mensagem = montarMensagem(avisos, contas[0].mostrar_detalhes, moedas.get(userId));
 
     let algumEntregue = false;
     for (const inscricao of inscricoes) {

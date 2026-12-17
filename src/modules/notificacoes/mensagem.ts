@@ -19,14 +19,15 @@ const QUANDO: Record<TipoAviso, string> = {
   tres_dias: "Em 3 dias",
 };
 
-const valor = (c: ContaAvisada) => `${c.estimado ? "≈ " : ""}${formatarMoeda(c.valor)}`;
+const valorEm = (moeda: string) => (c: ContaAvisada) => `${c.estimado ? "≈ " : ""}${formatarMoeda(c.valor, moeda)}`;
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
 
 /**
  * Uma notificação por pessoa por dia, juntando todas as contas (evita uma enxurrada de avisos).
  * O título fala da mais urgente; o corpo lista as demais.
  */
-export function montarMensagem(contas: ContaAvisada[], mostrarDetalhes: boolean): MensagemPush {
+export function montarMensagem(contas: ContaAvisada[], mostrarDetalhes: boolean, moeda = "BRL"): MensagemPush {
+  const valor = valorEm(moeda);
   const ordenadas = [...contas].sort((a, b) => ORDEM.indexOf(a.tipo) - ORDEM.indexOf(b.tipo) || a.vencimento.localeCompare(b.vencimento));
   const urgente = ordenadas[0];
   const mes = urgente.vencimento.slice(0, 7);

@@ -19,6 +19,7 @@ import { GastosPorCategoria } from "@/modules/lancamentos/ui/gastos-categoria";
 import { ListaContas, type CategoriaResumida } from "@/modules/lancamentos/ui/lista-contas";
 import type { CartaoResumido } from "@/modules/lancamentos/ui/folha-fatura";
 import { RendaDoMes } from "@/modules/renda/ui/renda-do-mes";
+import { obterMoeda } from "@/modules/conta/server";
 
 const nomeDoMes = new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" });
 const nomeDoMesAno = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -34,7 +35,7 @@ export default function DashboardPage({ searchParams }: PageProps<"/dashboard">)
 async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
   await connection();
   const hoje = hojeEmBrasilia();
-  const { mes: mesParam, senha, fatura } = await searchParams;
+  const { mes: mesParam, senha, fatura, "boas-vindas": boasVindas } = await searchParams;
   // ?mes=AAAA-MM; sem parâmetro (ou inválido), mês atual
   const referencia = mesDaUrl(mesParam, hoje);
   const [ano, mes] = referencia.split("-").map(Number);
@@ -47,7 +48,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
   const meses = mesesAoRedor(referencia, 5, 2);
   const periodo = [`${meses[0]}-01`, `${meses.at(-1)}-01`] as const;
 
-  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes, entradas, saidas] = await Promise.all([
+  const [resumo, lancamentos, lancamentosAnteriores, listaCategorias, recebimentos, rendas, listaCartoes, entradas, saidas, moeda] = await Promise.all([
     resumoDoMes(ano, mes),
     listarLancamentosDoMes(ano, mes),
     // Para comparar os gastos por categoria com o mês anterior.
@@ -60,6 +61,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     listarCartoes({ incluirArquivados: true }),
     entradasPorMes(...periodo),
     saidasPorMes(...periodo),
+    obterMoeda(),
   ]);
   const balanco = montarBalanco(meses, entradas, saidas, hoje);
   // O mês escolhido é o 6º da janela (5 antes); o find é só para não depender disso.
@@ -79,6 +81,16 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
     <div className="flex flex-col gap-8 md:gap-10">
       <SeletorDeMes referencia={referencia} rotulo={nomeDoMesAno.format(dataRef)} mesAtual={mesAtual} />
 
+      {boasVindas === "1" && (
+        <p
+          role="status"
+          className="-mt-4 flex items-center gap-2 border-l-2 border-sucesso py-0.5 pl-3 text-sm text-sucesso animate-in fade-in slide-in-from-left-2 duration-500"
+        >
+          <CircleCheck className="size-4" />
+          Tudo pronto. Suas contas e rendas já estão no mês; marque como pagas conforme for pagando.
+        </p>
+      )}
+
       {senha === "alterada" && (
         <p role="status" className="-mt-4 flex items-center gap-2 border-l-2 border-sucesso py-0.5 pl-3 text-sm text-sucesso">
           <CircleCheck className="size-4" />
@@ -89,7 +101,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
       {/* Painel: como o mês está (ou fechou) e a sobra dos meses ao redor. */}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:gap-12">
         <BalancoDoMes mes={balancoDoMes} temRenda={rendas.length > 0} />
-        <GraficoMeses meses={balanco} selecionado={referencia} />
+        <GraficoMeses meses={balanco} selecionado={referencia} moeda={moeda} />
       </div>
 
       <DestaqueDoMes
@@ -114,6 +126,7 @@ async function Conteudo({ searchParams }: Pick<PageProps<"/dashboard">, "searchP
         <aside className="flex min-w-0 flex-col gap-10">
           <RendaDoMes recebimentos={recebimentos} resumo={resumoRenda} temRenda={rendas.length > 0} hoje={hoje} />
           <GastosPorCategoria
+            moeda={moeda}
             lancamentos={lancamentos}
             categorias={categorias}
             mes={referencia}

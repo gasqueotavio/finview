@@ -15,7 +15,8 @@ const mesLongo = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeri
 const data = (mes: string) => new Date(`${mes}-01T00:00:00Z`);
 const rotuloCurto = (mes: string) => mesCurto.format(data(mes)).replace(".", "");
 
-export function GraficoMeses({ meses, selecionado }: { meses: MesDoBalanco[]; selecionado: string }) {
+/** `moeda`: código ISO da pessoa (só para o texto lido pelos leitores de tela). */
+export function GraficoMeses({ meses, selecionado, moeda }: { meses: MesDoBalanco[]; selecionado: string; moeda: string }) {
   const comRenda = meses.filter((m) => m.situacao !== "sem_renda");
   if (comRenda.length === 0) return <GraficoVazio />;
 
@@ -70,7 +71,7 @@ export function GraficoMeses({ meses, selecionado }: { meses: MesDoBalanco[]; se
                 href={`?mes=${m.mes}`}
                 scroll={false}
                 aria-current={atual ? "date" : undefined}
-                aria-label={`${mesLongo.format(data(m.mes))}: ${semRenda ? "sem renda cadastrada" : `${sobrou ? "sobrou" : "faltou"} ${formatarMoeda(Math.abs(m.sobra))}`}${previsao ? " (previsão)" : ""}`}
+                aria-label={`${mesLongo.format(data(m.mes))}: ${semRenda ? "sem renda cadastrada" : `${sobrou ? "sobrou" : "faltou"} ${formatarMoeda(Math.abs(m.sobra), moeda)}`}${previsao ? " (previsão)" : ""}`}
                 className="flex flex-col items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-foreground/30"
               >
                 {/* Metade de cima: sobras. Metade de baixo: faltas. A borda entre elas é a linha do zero. */}

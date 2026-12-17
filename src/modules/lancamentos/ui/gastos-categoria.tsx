@@ -18,6 +18,7 @@ export function GastosPorCategoria({
   categorias,
   mes,
   anterior,
+  moeda,
 }: {
   lancamentos: Lancamento[];
   categorias: Record<string, CategoriaResumida>;
@@ -25,6 +26,8 @@ export function GastosPorCategoria({
   mes: string;
   /** Lançamentos do mês anterior, para comparar. */
   anterior?: { nome: string; lancamentos: Lancamento[] };
+  /** Código ISO da moeda da pessoa (para o texto de dica de cada categoria). */
+  moeda: string;
 }) {
   const totais = totaisPorCategoria(lancamentos);
   const totaisAnteriores = anterior ? totaisPorCategoria(anterior.lancamentos) : null;
@@ -87,7 +90,7 @@ export function GastosPorCategoria({
             </>
           );
           return (
-            <li key={f.id} title={`${f.nome}: ${formatarMoeda(f.total)} (${pct.toFixed(0)}% do mês)`}>
+            <li key={f.id} title={`${f.nome}: ${formatarMoeda(f.total, moeda)} (${pct.toFixed(0)}% do mês)`}>
               {f.id === "outras" ? (
                 conteudo
               ) : (
@@ -112,7 +115,7 @@ export function GastosPorCategoria({
   );
 }
 
-/** "R$ 120,00 a mais que em outubro". Mais gasto em vermelho discreto, menos em verde. */
+/** "R$ 120,00 a mais que em outubro" (na moeda da pessoa). Mais gasto em vermelho discreto, menos em verde. */
 function Variacao({ atual, anterior, nomeDoMes }: { atual: number; anterior: number; nomeDoMes: string }) {
   const diferenca = Math.round((atual - anterior) * 100) / 100;
   if (anterior === 0) {

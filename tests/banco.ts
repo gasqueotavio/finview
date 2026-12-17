@@ -10,7 +10,11 @@ const PASTA = fileURLToPath(new URL("../supabase/migrations/", import.meta.url))
 export const USUARIO_1 = "11111111-1111-1111-1111-111111111111";
 export const USUARIO_2 = "22222222-2222-2222-2222-222222222222";
 
-export async function criarBanco() {
+/**
+ * `antesDe`: para antes da migration cujo nome começa assim (ex.: "20261217000024"), para
+ * montar dados "de antes" e depois chamar `aplicarRestantes()`.
+ */
+export async function criarBanco({ antesDe }: { antesDe?: string } = {}) {
   const db = new PGlite();
   // O mínimo do ambiente do Supabase que as migrations usam: papéis, auth.users e auth.uid().
   await db.exec(`
@@ -24,10 +28,18 @@ export async function criarBanco() {
     alter default privileges in schema public grant all on tables to authenticated, anon, service_role;
     insert into auth.users values ('${USUARIO_1}'), ('${USUARIO_2}');
   `);
-  for (const arquivo of readdirSync(PASTA).filter((f) => f.endsWith(".sql")).sort()) {
-    // pg_cron e o schema storage do Supabase não existem no PGlite.
-    if (arquivo.includes("cron") || arquivo.includes("storage")) continue;
-    await db.exec(readFileSync(PASTA + arquivo, "utf8"));
+  // pg_cron e o schema storage do Supabase não existem no PGlite.
+  const arquivos = readdirSync(PASTA)
+    .filter((f) => f.endsWith(".sql") && !f.includes("cron") && !f.includes("storage"))
+    .sort();
+  const corte = antesDe ? arquivos.findIndex((f) => f.startsWith(antesDe)) : -1;
+  const agora = corte === -1 ? arquivos : arquivos.slice(0, corte);
+  const depois = corte === -1 ? [] : arquivos.slice(corte);
+  for (const arquivo of agora) await db.exec(readFileSync(PASTA + arquivo, "utf8"));
+
+  /** Aplica as migrations que ficaram para depois de `antesDe`. */
+  async function aplicarRestantes() {
+    for (const arquivo of depois.splice(0)) await db.exec(readFileSync(PASTA + arquivo, "utf8"));
   }
 
   /** Executa como um papel do Supabase (authenticated, anon, service_role) e, opcionalmente, um usuário logado. */
@@ -40,5 +52,5 @@ export async function criarBanco() {
     }
   }
 
-  return { db, como };
+  return { db, como, aplicarRestantes };
 }

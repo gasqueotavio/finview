@@ -8,7 +8,7 @@ import { Campo, estiloInput } from "@/shared/componentes/campos";
 import { Painel } from "@/shared/componentes/painel";
 import { Button } from "@/shared/ui/button";
 import { InputValor } from "@/shared/componentes/campo-valor";
-import { formatarMoeda } from "@/shared/formato";
+import { useFormatarMoeda } from "@/shared/componentes/moeda";
 import { cancelarCompromisso, quitarCompromisso, type EstadoForm } from "../acoes";
 
 type Props = { id: string; descricao: string; ativo: boolean; podeQuitar: boolean; saldoDevedor: number | null; hoje: string };
@@ -62,6 +62,7 @@ export function AcoesCompromisso({ id, descricao, ativo, podeQuitar, saldoDevedo
 }
 
 function FormQuitar({ id, saldoDevedor, hoje, aoConcluir }: { id: string; saldoDevedor: number | null; hoje: string; aoConcluir: () => void }) {
+  const formatarMoeda = useFormatarMoeda();
   const [estado, acao, pendente] = useActionState(async (prev: EstadoForm, formData: FormData) => {
     const r = await quitarCompromisso(prev, formData);
     if (!r.mensagem && !r.erros) {

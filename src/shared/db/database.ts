@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      aceites_termos: {
+        Row: {
+          aceito_em: string
+          id: string
+          origem: string
+          politica_versao: string
+          termos_versao: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceito_em?: string
+          id?: string
+          origem: string
+          politica_versao: string
+          termos_versao: string
+          user_id?: string
+        }
+        Update: {
+          aceito_em?: string
+          id?: string
+          origem?: string
+          politica_versao?: string
+          termos_versao?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       agenda_links: {
         Row: {
           criado_em: string
@@ -536,6 +564,31 @@ export type Database = {
           },
         ]
       }
+      perfis: {
+        Row: {
+          atualizado_em: string
+          criado_em: string
+          moeda: string
+          onboarding_concluido_em: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          atualizado_em?: string
+          criado_em?: string
+          moeda?: string
+          onboarding_concluido_em?: string | null
+          user_id?: string
+        }
+        Update: {
+          atualizado_em?: string
+          criado_em?: string
+          moeda?: string
+          onboarding_concluido_em?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       push_inscricoes: {
         Row: {
           auth: string
@@ -935,6 +988,7 @@ export type Database = {
         Args: { f: Database["public"]["Enums"]["frequencia"] }
         Returns: number
       }
+      moeda_da_agenda: { Args: { p_token_hash: string }; Returns: string }
       monitor_tarefas_agendadas: {
         Args: Record<PropertyKey, never>
         Returns: {
