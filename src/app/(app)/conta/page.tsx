@@ -142,7 +142,7 @@ async function Administracao() {
   return (
     <GrupoFormulario
       titulo="Administração"
-      descricao="O painel abre em outro endereço, com login próprio (senha e código do app autenticador), válido por 8 horas."
+      descricao="O painel abre em outro endereço, com login próprio (Google e código do app autenticador), válido por 8 horas."
     >
       {acesso.url ? (
         <a href={acesso.url} className={botaoSecundario}>
