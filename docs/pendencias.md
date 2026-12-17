@@ -28,7 +28,7 @@ Sobras do QA do site inteiro (dezembro/2026), deixadas de fora de propósito nos
 ## Concluído
 
 - [x] **QA do site inteiro**, em 4 lotes: cartão e dinheiro (PR #19), painel e datas (PR #20), conta e segurança
-      (PR #21), anexos e o resto (PR a definir: editar gasto pago não apaga mais o valor previsto nem o dia do pagamento;
+      (PR #21), anexos e o resto (PR #24: editar gasto pago não apaga mais o valor previsto nem o dia do pagamento;
       arquivo grande recusado antes de criar o gasto; fila de arquivos em lotes de 100; datas absurdas no histórico;
       formulários de pagamento mantêm o que foi digitado).
 
