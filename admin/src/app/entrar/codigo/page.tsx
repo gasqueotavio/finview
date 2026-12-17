@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { criarCliente } from "@/lib/supabase";
+import { TelaEntrada } from "../tela";
 import { FormCodigo } from "./form-codigo";
 
 export default async function Codigo() {
@@ -7,13 +8,13 @@ export default async function Codigo() {
   const { data } = await supabase.auth.getClaims();
   if (!data?.claims) redirect("/entrar");
   return (
-    <main className="entrada">
-      <h1>Verificação em duas etapas</h1>
-      <p className="apoio">Abra o app autenticador e digite o código do FinView.</p>
+    <TelaEntrada>
+      <h1 className="mb-1.5 text-2xl font-semibold tracking-[-0.02em]">Verificação em duas etapas</h1>
+      <p className="mb-7 text-sm text-muted-foreground">Abra o app autenticador no celular e digite o código do FinView.</p>
       <FormCodigo />
-      <form action="/sair" method="post">
-        <button type="submit" className="link">Usar outra conta</button>
+      <form action="/sair" method="post" className="mt-5 text-[13px] text-muted-foreground">
+        <button className="underline-offset-4 transition-colors hover:text-foreground hover:underline">Usar outra conta</button>
       </form>
-    </main>
+    </TelaEntrada>
   );
 }

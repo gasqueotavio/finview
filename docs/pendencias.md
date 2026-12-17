@@ -28,8 +28,9 @@ Proteção dos dados (revisão de segurança de 17/12/2026), por prioridade:
       recuperação. Precisa de um envio de e-mail próprio (hoje só o Supabase envia).
 - [ ] **Roteiro para quem perdeu o celular e o código de recuperação:** o painel de administração desliga (fica na
       auditoria). Falta definir como confirmar que o pedido é mesmo da pessoa.
-- [ ] **Painel de administração no ar:** importar `admin/` na Vercel (Root Directory `admin`), liberar o domínio no
-      widget do Turnstile e incluir a conta do dono em `public.administradores` (passo a passo em `admin/README.md`).
+- [ ] **Painel de administração no ar:** importar `admin/` na Vercel (Root Directory `admin`) e pôr
+      `https://<painel>/auth/callback` nas Redirect URLs do Supabase (o login é com o Google). A conta do dono já está
+      em `public.administradores`. Passo a passo em `admin/README.md`.
 - [ ] **Login no painel não entra no registro de segurança** (o painel não tem a chave secreta). As ações ficam na
       auditoria; tentativas erradas de entrar no painel, não.
 - [ ] **Gemini no plano pago.** No gratuito, o Google pode usar o conteúdo dos boletos (nome, endereço). Depois de

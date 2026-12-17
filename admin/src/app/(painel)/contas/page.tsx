@@ -1,7 +1,10 @@
 import Link from "next/link";
+import { Search } from "lucide-react";
 import { consultar } from "@/lib/consultar";
 import { formatarData, haQuanto, numero } from "@/lib/formato";
 import type { Conta } from "@/lib/tipos";
+import { formasDeLogin, situacao } from "@/lib/contas";
+import { Aviso, Botao, Selo, Tabela, Titulo, cn, estiloBotao, estiloCampo } from "@/lib/ui";
 
 const POR_PAGINA = 50;
 
@@ -14,70 +17,66 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
   const link = (p: number) => `/contas?${new URLSearchParams({ ...(busca ? { busca } : {}), pagina: String(p) })}`;
 
   return (
-    <section>
-      <h1>Contas</h1>
-      {excluida && <p className="sucesso" role="status">Conta excluída. A ação está na auditoria.</p>}
-      <form className="busca" role="search">
-        <input name="busca" defaultValue={busca} placeholder="E-mail ou id" aria-label="Buscar por e-mail ou id" />
-        <button type="submit">Buscar</button>
-        {busca && <Link href="/contas">Limpar</Link>}
+    <>
+      <Titulo subtitulo={`${numero(total)} ${total === 1 ? "conta" : "contas"}${busca ? ` para “${busca}”` : ""}`}>Contas</Titulo>
+      {excluida && (
+        <div className="mb-5">
+          <Aviso tipo="sucesso">Conta excluída. A ação está na auditoria.</Aviso>
+        </div>
+      )}
+
+      <form role="search" className="mb-4 flex max-w-md gap-2">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input name="busca" defaultValue={busca} placeholder="E-mail ou id" aria-label="Buscar por e-mail ou id" className={cn(estiloCampo, "pl-9")} />
+        </div>
+        <Botao tamanho="grande">Buscar</Botao>
+        {busca && (
+          <Link href="/contas" className={estiloBotao("fantasma", "grande")}>
+            Limpar
+          </Link>
+        )}
       </form>
 
-      <p className="apoio">{numero(total)} {total === 1 ? "conta" : "contas"}</p>
+      <Tabela
+        colunas={["E-mail", "Criada", "Último acesso", "Login", "Duas etapas", "Sessões", "IA (30 d)", "Situação"]}
+        vazia={contas.length === 0 && "Nenhuma conta encontrada."}
+      >
+        {contas.map((c) => (
+          <tr key={c.id}>
+            <td>
+              <span className="flex items-center gap-2">
+                <Link href={`/contas/${c.id}`} className="font-medium underline-offset-4 hover:underline">
+                  {c.email ?? c.id}
+                </Link>
+                {c.administrador && <Selo>admin</Selo>}
+              </span>
+            </td>
+            <td className="dinheiro whitespace-nowrap">{formatarData(c.criado_em)}</td>
+            <td className="whitespace-nowrap text-muted-foreground" title={c.ultimo_acesso ?? undefined}>
+              {haQuanto(c.ultimo_acesso, agora)}
+            </td>
+            <td>{formasDeLogin(c)}</td>
+            <td>{c.duas_etapas ? <Selo tipo="sucesso">ativa</Selo> : <span className="text-muted-foreground">não</span>}</td>
+            <td className="dinheiro">{c.sessoes_ativas}</td>
+            <td className="dinheiro">{c.leituras_ia_30_dias}</td>
+            <td>{situacao(c)}</td>
+          </tr>
+        ))}
+      </Tabela>
 
-      <div className="tabela">
-        <table>
-          <thead>
-            <tr>
-              <th>E-mail</th>
-              <th>Criada</th>
-              <th>Último acesso</th>
-              <th>Login</th>
-              <th>Duas etapas</th>
-              <th>Sessões</th>
-              <th>IA (30 d)</th>
-              <th>Situação</th>
-            </tr>
-          </thead>
-          <tbody>
-            {contas.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <Link href={`/contas/${c.id}`}>{c.email ?? c.id}</Link>
-                  {c.administrador && <span className="selo">admin</span>}
-                </td>
-                <td>{formatarData(c.criado_em)}</td>
-                <td title={c.ultimo_acesso ?? undefined}>{haQuanto(c.ultimo_acesso, agora)}</td>
-                <td>{c.provedores.map((p) => (p === "email" ? "senha" : p)).join(", ") || "—"}</td>
-                <td>{c.duas_etapas ? "sim" : "não"}</td>
-                <td>{c.sessoes_ativas}</td>
-                <td>{c.leituras_ia_30_dias}</td>
-                <td>
-                  {c.bloqueado_ate ? (
-                    <span className="selo alerta">bloqueada</span>
-                  ) : !c.email_confirmado ? (
-                    <span className="selo">e-mail não confirmado</span>
-                  ) : !c.boas_vindas_feitas ? (
-                    <span className="selo">sem boas-vindas</span>
-                  ) : (
-                    "ok"
-                  )}
-                </td>
-              </tr>
-            ))}
-            {contas.length === 0 && (
-              <tr>
-                <td colSpan={8}>Nenhuma conta encontrada.</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <nav className="paginas" aria-label="Páginas">
-        {pagina > 0 && <Link href={link(pagina - 1)}>← Anteriores</Link>}
-        {(pagina + 1) * POR_PAGINA < total && <Link href={link(pagina + 1)}>Próximas →</Link>}
+      <nav className="mt-4 flex gap-2" aria-label="Páginas">
+        {pagina > 0 && (
+          <Link href={link(pagina - 1)} className={estiloBotao("contorno")}>
+            ← Anteriores
+          </Link>
+        )}
+        {(pagina + 1) * POR_PAGINA < total && (
+          <Link href={link(pagina + 1)} className={estiloBotao("contorno")}>
+            Próximas →
+          </Link>
+        )}
       </nav>
-    </section>
+    </>
   );
 }

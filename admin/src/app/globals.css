@@ -1,144 +1,154 @@
+@import "tailwindcss";
+
+/* Os mesmos tokens do FinView (src/app/globals.css na raiz): mude lá e copie para cá. */
+
+/* Modo escuro segue o sistema operacional. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-plex-sans);
+  --font-mono: var(--font-plex-mono);
+  --font-heading: var(--font-plex-sans);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar: var(--sidebar);
+  --color-chart-1: var(--chart-1);
+  --color-chart-track: var(--chart-track);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  /* Status: sempre acompanhados de ícone + rótulo, nunca só a cor. */
+  --color-sucesso: var(--sucesso);
+  --color-alerta: var(--alerta);
+  --color-critico: var(--critico);
+  --color-critico-suave: var(--critico-suave);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
 :root {
-  --fundo: #f6f7f9;
-  --superficie: #ffffff;
-  --borda: #e3e6ea;
-  --texto: #16191d;
-  --apoio: #5d6670;
-  --marca: #1f6f5c;
-  --marca-forte: #17574a;
-  --alerta: #b4232a;
-  --alerta-fundo: #fdf0f0;
-  --sucesso: #1d6b3a;
-  --raio: 10px;
   color-scheme: light;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  font-size: 15px;
-  line-height: 1.5;
-  color: var(--texto);
-  background: var(--fundo);
+  --radius: 0.5rem;
+
+  /* Papel e tinta: neutros quentes, sem azul genérico. A hierarquia vem da tipografia e de linhas finas. */
+  --background: #f7f7f4;
+  --foreground: #1b1b18;
+  --card: #ffffff;
+  --card-foreground: #1b1b18;
+  --popover: #ffffff;
+  --popover-foreground: #1b1b18;
+
+  /* Ação principal em tinta (preto quente): 16:1 com o texto claro. */
+  --primary: #1b1b18;
+  --primary-foreground: #fafaf7;
+  --secondary: #efeee9;
+  --secondary-foreground: #1b1b18;
+  --muted: #efeee9;
+  --muted-foreground: #66655e;
+  --destructive: #b42318;
+  --border: #e5e4de;
+  --input: #d9d8d1;
+  --ring: #1b1b18;
+
+  /* Magnitude em um tom só: tinta suavizada sobre trilho claro. */
+  --chart-1: #3a3934;
+  --chart-track: #ebeae4;
+  /* Par divergente (sobrou / faltou), validado para daltonismo e contraste no cartão claro e no escuro. */
+  --grafico-sobra: #257de0;
+  --grafico-falta: #ec4647;
+
+  --sucesso: #15703c;
+  --alerta: #8a5300;
+  --critico: #b42318;
+  --critico-suave: #fbeceb;
+
+  --sidebar: #f7f7f4;
+  --sidebar-accent: #ebeae4;
 }
 
-* { box-sizing: border-box; }
-body { margin: 0; }
-h1 { font-size: 1.5rem; margin: 0 0 1rem; }
-h2 { font-size: 1.1rem; margin: 2rem 0 0.75rem; }
-h3 { font-size: 1rem; margin: 0 0 0.25rem; }
-a { color: var(--marca); }
-code { font-family: ui-monospace, Consolas, monospace; font-size: 0.85em; }
-.apoio { color: var(--apoio); margin: 0 0 1rem; }
-.erro { color: var(--alerta); margin: 0; }
-.sucesso { color: var(--sucesso); margin: 0 0 1rem; }
-.aviso { background: #fff8e6; border: 1px solid #f0dca4; padding: 0.6rem 0.8rem; border-radius: var(--raio); }
-.linha { display: flex; gap: 1rem; align-items: center; }
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --background: #10100f;
+    --foreground: #ecebe6;
+    --card: #181816;
+    --card-foreground: #ecebe6;
+    --popover: #1c1c1a;
+    --popover-foreground: #ecebe6;
 
-button {
-  font: inherit;
-  background: var(--marca);
-  color: #fff;
-  border: 0;
-  border-radius: 8px;
-  padding: 0.55rem 1rem;
-  cursor: pointer;
+    --primary: #ecebe6;
+    --primary-foreground: #10100f;
+    --secondary: #222220;
+    --secondary-foreground: #ecebe6;
+    --muted: #222220;
+    --muted-foreground: #9c9b94;
+    --destructive: #f0857a;
+    --border: #2a2a27;
+    --input: #373733;
+    --ring: #ecebe6;
+
+    --chart-1: #c9c8c1;
+    --chart-track: #2a2a27;
+    --grafico-sobra: #338ced;
+    --grafico-falta: #eb6263;
+
+    --sucesso: #5cc184;
+    --alerta: #e5b04f;
+    --critico: #f0857a;
+    --critico-suave: #2c1715;
+
+    --sidebar: #10100f;
+    --sidebar-accent: #222220;
+  }
 }
-button:hover:not(:disabled) { background: var(--marca-forte); }
-button:disabled { opacity: 0.55; cursor: default; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--marca); outline-offset: 2px; }
-button.perigo { background: var(--alerta); }
-button.link { background: none; color: var(--marca); padding: 0; text-decoration: underline; }
 
-input {
-  font: inherit;
-  width: 100%;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  background: #fff;
-  color: var(--texto);
+/* Rótulo de seção: versalete pequeno, como cabeçalho de extrato. */
+@utility rotulo {
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
 }
-input.codigo { font-size: 1.4rem; letter-spacing: 0.3em; text-align: center; }
 
-/* Entrada */
-.entrada { max-width: 380px; margin: 12vh auto; padding: 0 1rem; }
-.formulario { display: flex; flex-direction: column; gap: 0.9rem; margin-bottom: 1rem; }
-.formulario label, .acao label { display: flex; flex-direction: column; gap: 0.3rem; font-weight: 500; }
-
-/* Painel */
-.painel header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1.5rem;
-  padding: 0.75rem 1.5rem;
-  background: var(--superficie);
-  border-bottom: 1px solid var(--borda);
+/* Valores em dinheiro: monoespaçada, dígitos alinhados coluna a coluna. */
+@utility dinheiro {
+  font-family: var(--font-plex-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
-.painel header nav { display: flex; flex-wrap: wrap; gap: 0.25rem; flex: 1; }
-.painel header nav a, .filtros a {
-  padding: 0.35rem 0.7rem;
-  border-radius: 8px;
-  text-decoration: none;
-  color: var(--apoio);
-}
-.painel header nav a[aria-current="page"], .filtros a[aria-current="page"] { background: #e7f1ee; color: var(--marca-forte); font-weight: 600; }
-.quem { display: flex; gap: 0.75rem; align-items: center; color: var(--apoio); font-size: 0.9rem; }
-.painel main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 
-.cartoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem; }
-.cartao {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  padding: 0.9rem 1rem;
-}
-.cartao .nome { color: var(--apoio); font-size: 0.85rem; }
-.cartao .valor { font-size: 1.6rem; font-weight: 650; font-variant-numeric: tabular-nums; }
-.cartao .detalhe { color: var(--apoio); font-size: 0.8rem; }
-.cartao.alerta { border-color: #efc2c4; background: var(--alerta-fundo); }
-.cartao.alerta .valor { color: var(--alerta); }
-
-.grafico { margin: 0; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 1rem; }
-.barras { display: flex; align-items: flex-end; gap: 3px; height: 140px; }
-.barra { flex: 1; height: 100%; display: flex; align-items: flex-end; }
-.barra span { display: block; width: 100%; min-height: 2px; background: var(--marca); border-radius: 3px 3px 0 0; }
-.grafico figcaption { display: flex; justify-content: space-between; color: var(--apoio); font-size: 0.8rem; margin-top: 0.5rem; }
-
-.tabela { overflow-x: auto; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); }
-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-th, td { text-align: left; padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--borda); vertical-align: top; }
-th { color: var(--apoio); font-weight: 600; background: #fafbfc; white-space: nowrap; }
-tbody tr:last-child td { border-bottom: 0; }
-tr.alerta td { background: var(--alerta-fundo); }
-td.mensagem { max-width: 480px; word-break: break-word; }
-
-.selo { display: inline-block; margin-left: 0.4rem; padding: 0 0.45rem; border-radius: 99px; background: #eef0f3; color: var(--apoio); font-size: 0.75rem; }
-.selo.alerta { background: var(--alerta-fundo); color: var(--alerta); }
-
-.busca { display: flex; gap: 0.5rem; align-items: center; max-width: 520px; margin-bottom: 0.75rem; }
-.filtros { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-bottom: 0.75rem; }
-.paginas { display: flex; gap: 1rem; margin-top: 0.75rem; }
-
-.ficha { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1.25rem; margin: 0; }
-.ficha dt { color: var(--apoio); }
-.ficha dd { margin: 0; }
-
-.acoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0.75rem; }
-.acao {
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  background: var(--superficie);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-  padding: 1rem;
-}
-.acao .apoio { margin: 0; }
-.acao button { align-self: flex-start; }
-.acao.perigosa { border-color: #efc2c4; }
-
-@media (max-width: 640px) {
-  .painel main { padding: 1rem; }
-  .painel header { padding: 0.75rem 1rem; }
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }

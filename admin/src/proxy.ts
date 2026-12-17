@@ -6,7 +6,7 @@ import { NextResponse, type NextRequest } from "next/server";
 // /entrar?motivo=... (sessão vencida, conta sem acesso) encerra a sessão aqui, onde dá para
 // apagar os cookies também quando quem mandou para lá foi uma página ou uma server action.
 
-const PUBLICAS = ["/entrar", "/sair"];
+const PUBLICAS = ["/entrar", "/sair", "/auth/"];
 
 export async function proxy(request: NextRequest) {
   let resposta = NextResponse.next({ request });
@@ -38,5 +38,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots.txt).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|robots.txt).*)"],
 };

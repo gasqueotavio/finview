@@ -6,13 +6,13 @@ import path from "node:path";
 const desenvolvimento = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
-  // O Next põe scripts inline na página; o Turnstile vem da Cloudflare.
-  `script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com${desenvolvimento ? " 'unsafe-eval'" : ""}`,
+  // O Next põe scripts inline na página.
+  `script-src 'self' 'unsafe-inline'${desenvolvimento ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data:",
   "font-src 'self'",
   "connect-src 'self'",
-  "frame-src https://challenges.cloudflare.com",
+  "frame-src 'none'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -22,7 +22,11 @@ const csp = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // O repositório do FinView fica na pasta de cima, com outro package-lock: o painel é só esta pasta.
-  turbopack: { root: path.join(__dirname) },
+  turbopack: {
+    root: path.join(__dirname),
+    // Tailwind, como no FinView.
+    rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } },
+  },
   async headers() {
     return [
       {
